@@ -28,8 +28,6 @@ This is the falsifiable claim AMTSA exists to prove. Every module in this repo i
 | Sensor Trust Score (STS) | `layer-2-edge-ai/sensor-trust-score` | 🔴 Not started |
 | Degradation-Aware Inference (DAI) | `layer-2-edge-ai/yolo-inference` | 🟡 In progress |
 | Adaptive Query Generation (AQG) | `layer-3-trust-inference/rag-pipeline` | 🔴 Not started |
-| rPPG + Hardware Kalman Fusion | `layer-2-edge-ai/kalman-fusion` | 🔴 Not started |
-| RAG Confidence Gating | `layer-3-trust-inference/rag-pipeline` | 🟡 In progress |
 | Federated Sensor Calibration | `scripts/federated-learning` | 🔴 Not started |
 | ε-DP Outbreak Maps | `layer-4-cloud/outbreak-analytics` | 🔴 Not started |
 | OCR Prescription Parsing | `layer-3-trust-inference/ocr-prescription-nlp` | 🔴 Not started |
@@ -41,12 +39,12 @@ This is the falsifiable claim AMTSA exists to prove. Every module in this repo i
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │  L1: PERCEPTION LAYER                                           │
-│  MAX30102 · Temp/BP · Sophgo AI Camera · WebCam (rPPG) · ECG   │
+│  MAX30102 · Temp/BP · Sophgo AI Camera · ECG                  │
 └──────────────────────────┬──────────────────────────────────────┘
                            ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  L2: EDGE AI LAYER  (Electron.js + Sophgo TPU)                 │
-│  YOLO11n INT8 · rPPG Module · ★ Sensor Trust Score · Kalman    │
+│  YOLO11n INT8 · ★ Sensor Trust Score · DSP/Filtering          │
 └──────────────────────────┬──────────────────────────────────────┘
                            ▼
 ┌─────────────────────────────────────────────────────────────────┐
@@ -73,7 +71,7 @@ This is the falsifiable claim AMTSA exists to prove. Every module in this repo i
 | Module | Owner | Week 1–2 Goal |
 |---|---|---|
 | WebRTC E2EE + STS Pipeline + OCR NLP | **Haseeb** | TURN server live, WebRTC Insertable Streams E2EE, OCR Prescription Parsing |
-| rPPG + Kalman + Outbreak Analytics | **Saurabh** | rPPG baseline on 5 subjects, FAISS threshold, ε-DP outbreak heatmap |
+| RAG + AQG + Outbreak Analytics | **Saurabh** | FAISS routing threshold, AQG LLM agent, ε-DP outbreak heatmap |
 | FHIR R4 + Drug NLP + Dashboards | **Hameed** | FHIR Patient+Observation resources, CYP450 severity output |
 | YOLO benchmarks + Hardware Testbed | **Vijay** | ESP32-S3 DMA, INT8 mAP on SCIN, Sophgo Thermal Profiling |
 

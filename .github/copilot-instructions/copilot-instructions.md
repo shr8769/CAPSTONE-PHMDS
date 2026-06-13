@@ -24,8 +24,7 @@ Always use these exact technologies. Do not suggest alternatives unless explicit
 - Model: `YOLO11n` (Ultralytics)
 - Hardware target: Sophgo TPU (primary), Raspberry Pi 4 (fallback), CPU (dev)
 - Precision: FP32 for training, INT8 for deployment (ONNX → MLIR → INT8)
-- rPPG: `rppg-toolbox` (PyTorch), methods: CHROM, POS, ICA, DeepPhys
-- Fusion: Kalman filter (scipy.signal or custom)
+- Filtering: Butterworth high-pass filtering (scipy.signal)
 - Language: Python 3.11
 
 ### Backend
@@ -57,8 +56,7 @@ When generating code, always place files in the correct owner's module:
 | `layer-4-cloud/webrtc/` | **Haseeb** | WebRTC E2EE (Insertable Streams), STUN/TURN, network-adaptive switching |
 | `layer-2-edge-ai/sensor-trust-score/` | **Haseeb** | STS computation, Firestore STS logging |
 | `layer-3-trust-inference/ocr-prescription-nlp/` | **Haseeb** | OCR parsing, TrOCR, BioBERT, handwritten notes |
-| `layer-2-edge-ai/rppg/` | **Saurabh** | rPPG algorithms, signal quality analysis |
-| `layer-2-edge-ai/kalman-fusion/` | **Saurabh** | Kalman filter for rPPG+HR fusion |
+| `layer-3-trust-inference/aqg-llm-agent/` | **Saurabh** | Adaptive Query Generation, LLM agent, Flesch-Kincaid Grade 6 |
 | `layer-3-trust-inference/rag-pipeline/` | **Saurabh** | FAISS, LlamaIndex, confidence gating, Tavily fallback |
 | `layer-3-trust-inference/fhir-r4/` | **Hameed** | FHIR R4 resources, ABDM compliance |
 | `layer-3-trust-inference/drug-interaction-nlp/` | **Hameed** | BioBERT NER, CYP450 severity scoring |
@@ -78,10 +76,9 @@ These are the novel research contributions. When working in these files, priorit
 ### 1. Sensor Trust Score (STS) — `layer-2-edge-ai/sensor-trust-score/`
 
 ```
-STS = f(SNR, dropout_rate, cross_modal_consistency)
+STS = f(SNR, dropout_rate)
      where SNR = signal-to-noise ratio of raw sensor reading
            dropout_rate = fraction of samples lost in last N-second window
-           cross_modal_consistency = Pearson correlation between modalities (e.g., rPPG vs MAX30102 HR)
 
 STS ∈ [0.0, 1.0]
 ```
@@ -156,13 +153,11 @@ def compute_sensor_trust_score(
     Compute the Sensor Trust Score (STS) for a single sensor stream.
 
     STS quantifies real-time sensor reliability as a composite of signal-to-noise
-    ratio, dropout rate, and cross-modal consistency. Used as an input feature in
+    ratio and dropout rate. Used as an input feature in
     the Degradation-Aware Inference (DAI) pipeline.
 
     Args:
         signal: Raw sensor time series (shape: [N]).
-        reference_signal: Optional correlated modality (e.g., rPPG HR for cross-validation
-                          against MAX30102 HR). If None, cross-modal consistency = 1.0.
         window_seconds: Rolling window for dropout rate calculation.
 
     Returns:
@@ -187,7 +182,7 @@ def compute_sensor_trust_score(
 ```
 
 Types: `feat`, `fix`, `bench`, `research`, `docs`, `refactor`, `test`, `chore`  
-Scopes: `sts`, `dai`, `rppg`, `kalman`, `rag`, `fhir`, `webrtc`, `yolo`, `drug-nlp`, `frontend`, `firmware`
+Scopes: `sts`, `dai`, `rag`, `aqg`, `fhir`, `webrtc`, `yolo`, `drug-nlp`, `frontend`, `firmware`
 
 Examples:
 ```
@@ -195,7 +190,7 @@ feat(sts): add cross-modal consistency using Pearson correlation
 
 bench(yolo): add FP32 vs INT8 mAP comparison on SCIN test set
 
-research(rppg): log STS per-frame for Fitzpatrick analysis dataset
+research(rag): log FAISS thresholds for hallucination dataset
 ```
 
 ---

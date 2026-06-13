@@ -5,7 +5,7 @@
 | Member | GitHub Handle | Primary Domain | Secondary |
 |---|---|---|---|
 | Haseeb | `@haseeb` | WebRTC, STS pipeline, Firestore integration | Research paper lead |
-| Saurabh | `@saurabh` | AI/ML — rPPG, Kalman fusion, RAG pipeline | Federated learning |
+| Saurabh | `@saurabh` | AI/ML — RAG Confidence Gating, AQG | Federated learning, Outbreak Analytics |
 | Hameed | `@hameed` | Cloud/Backend — FHIR R4, Drug NLP, Dashboards | Firebase security |
 | Vijay | `@vijay` | Hardware — YOLO, Sophgo TPU, IoT firmware | Benchmarks |
 
@@ -18,9 +18,8 @@ main          ← stable, paper-submittable state
   └── dev     ← integration branch, all PRs merge here first
         ├── haseeb/webrtc-turn
         ├── haseeb/sts-logging
-        ├── saurabh/rppg-baseline
-        ├── saurabh/kalman-fusion
         ├── saurabh/rag-confidence-gating
+        ├── saurabh/aqg-llm-agent
         ├── hameed/fhir-r4-resources
         ├── hameed/drug-nlp-cyp450
         ├── vijay/yolo-int8-benchmark
@@ -44,8 +43,8 @@ main          ← stable, paper-submittable state
 |---|---|---|
 | **Haseeb** | Add Coturn TURN server to WebRTC config | WebRTC call works under simulated CGNAT |
 | **Haseeb** | Implement STS logging schema in Firestore | `sts_readings` collection with correct schema |
-| **Saurabh** | Set up rppg-toolbox, run baseline on 5 subjects | HR extraction running, STS logged per frame |
 | **Saurabh** | RAG confidence gating — FAISS threshold + Tavily fallback | 50 queries logged with routing decisions |
+| **Saurabh** | Develop AQG LLM agent for patient query generation | Agent generates Flesch-Kincaid Grade 6 questions |
 | **Hameed** | FHIR R4 Patient + Observation resources | FHIR validation passes on write |
 | **Hameed** | PDPB consent modal on both dashboards | Consent stored in Firestore with timestamp |
 | **Vijay** | YOLO11n FP32 vs INT8 accuracy comparison on SCIN test set | mAP numbers in `scripts/benchmarks/results.csv` |
@@ -57,7 +56,7 @@ main          ← stable, paper-submittable state
 |---|---|---|
 | **Haseeb** | Implement WebRTC Insertable Streams for E2EE (SFrame) | E2EE video/vitals stream |
 | **Haseeb** | Develop OCR-based handwritten prescription parser (TrOCR + BioBERT) | JSON prescription output |
-| **Saurabh** | Kalman filter fusion of rPPG + MAX30102 HR on 10 subjects | RMSE vs ground-truth pulse oximeter |
+| **Saurabh** | AQG validation on 50 simulated low-STS scenarios | LLM output meets clinical safety bounds |
 | **Hameed** | Drug interaction NLP: CYP450 pathway + 3-tier severity output | JSON response with `cyp450_pathway`, `severity` fields |
 | **Hameed** | Grad-CAM overlay on YOLO output in doctor dashboard | Colored pixel-attention overlay renders in UI |
 | **Vijay** | INT8 model tested on 3 real skin conditions | Per-class sensitivity/specificity table |
@@ -92,7 +91,7 @@ main          ← stable, paper-submittable state
 |---|---|---|
 | **Haseeb** | End-to-end hardware test + demo video | 3-minute demo recorded |
 | **Haseeb** | Write WebRTC QoE section for paper | Section draft in `docs/research/amtsa-paper-draft.md` |
-| **Saurabh** | Write rPPG + RAG gating results sections | Results tables in paper draft |
+| **Saurabh** | Write RAG Gating + AQG results sections | Results tables in paper draft |
 | **Saurabh** | CHI LBW abstract (2 pages) | Submitted to Overleaf |
 | **Hameed** | Cloud security audit, drug NLP paper section | Section draft complete |
 | **Hameed** | Final presentation slides | Deck ready for defense |

@@ -15,7 +15,7 @@
 
 | Dataset | Size | Responsible | Deadline |
 |---|---|---|---|
-| rPPG subjects (Fitzpatrick 3-6, varied lighting) | 20 subjects | Saurabh + Vijay | Week 3 |
+| AQG Clinical Safety Scenarios | 50 simulated scenarios | Saurabh | Week 3 |
 | SCIN test set (skin conditions, 5 classes) | existing | Vijay | Week 1 |
 | STS sensor sessions (varied degradation conditions) | 20 sessions | Haseeb | Week 3 |
 | RAG query log (annotated by doctor) | 100 queries | Saurabh | Week 4 |
@@ -61,10 +61,7 @@ Paper draft lives in: `docs/research/amtsa-paper-draft.md` (Overleaf sync TBD)
 - Bhatt et al., "Telemedicine in Rural India," Lancet Digital Health 2022
 - eSanjeevani technical reports (NIC India)
 
-### rPPG
-- De Haan & Jeanne, "Robust Pulse Rate From Chrominance-Based rPPG," IEEE TBME 2013 (CHROM)
-- Wang et al., "Algorithmic Principles of Remote PPG," IEEE TBME 2017 (POS)
-- rPPG-toolbox (CVPR 2023)
+
 
 ### Edge AI Quantization
 - Nagel et al., "Data-Free Quantization," CVPR 2020
