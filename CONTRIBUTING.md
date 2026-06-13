@@ -55,11 +55,13 @@ main          ← stable, paper-submittable state
 
 | Owner | Task | Deliverable |
 |---|---|---|
-| **Haseeb** | Network-adaptive stream switching (video → AI snapshot at <512kbps) | MOS score measured at 3 bandwidth levels |
+| **Haseeb** | Implement WebRTC Insertable Streams for E2EE (SFrame) | E2EE video/vitals stream |
+| **Haseeb** | Develop OCR-based handwritten prescription parser (TrOCR + BioBERT) | JSON prescription output |
 | **Saurabh** | Kalman filter fusion of rPPG + MAX30102 HR on 10 subjects | RMSE vs ground-truth pulse oximeter |
 | **Hameed** | Drug interaction NLP: CYP450 pathway + 3-tier severity output | JSON response with `cyp450_pathway`, `severity` fields |
 | **Hameed** | Grad-CAM overlay on YOLO output in doctor dashboard | Colored pixel-attention overlay renders in UI |
 | **Vijay** | INT8 model tested on 3 real skin conditions | Per-class sensitivity/specificity table |
+| **Vijay** | ESP32-S3 I2S DMA optimization for MAX30102 | Zero-dropout 100Hz sampling |
 
 ### Week 3 (Jun 30–Jul 6)
 
@@ -70,6 +72,7 @@ main          ← stable, paper-submittable state
 | **Saurabh** | Degradation-Aware Inference module | YOLO accepts STS as weighting factor |
 | **Hameed** | SHAP values for vital sign alerts in doctor UI | Bar chart shows feature contribution % |
 | **Vijay** | Cross-dataset YOLO test: SCIN train → HAM10000 test | Distribution shift mAP documented |
+| **Vijay** | Sophgo TPU Thermal & Power Profiling under 40°C | Latency vs Temp curve |
 
 ### Weeks 4–5 (Jul 7–18)
 
@@ -81,6 +84,7 @@ main          ← stable, paper-submittable state
 | **Saurabh** | Federated learning simulation: 2 nodes using Flower | Accuracy vs centralized baseline logged |
 | **Hameed** | Doctor + Patient dashboards complete | SUS usability walkthrough with team |
 | **Vijay** | PHMDS-India dataset: 20+ subjects collected | Dataset on HuggingFace with data card |
+| **Vijay** | Construct L1 Perception Rig with controlled lighting | Rig ready for dataset collection |
 
 ### Week 6 (Jul 19–24)
 

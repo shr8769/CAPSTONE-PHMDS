@@ -54,8 +54,9 @@ When generating code, always place files in the correct owner's module:
 
 | Directory | Owner | Domain |
 |---|---|---|
-| `layer-4-cloud/webrtc/` | **Haseeb** | WebRTC, STUN/TURN, network-adaptive switching, WebSocket |
+| `layer-4-cloud/webrtc/` | **Haseeb** | WebRTC E2EE (Insertable Streams), STUN/TURN, network-adaptive switching |
 | `layer-2-edge-ai/sensor-trust-score/` | **Haseeb** | STS computation, Firestore STS logging |
+| `layer-3-trust-inference/ocr-prescription-nlp/` | **Haseeb** | OCR parsing, TrOCR, BioBERT, handwritten notes |
 | `layer-2-edge-ai/rppg/` | **Saurabh** | rPPG algorithms, signal quality analysis |
 | `layer-2-edge-ai/kalman-fusion/` | **Saurabh** | Kalman filter for rPPG+HR fusion |
 | `layer-3-trust-inference/rag-pipeline/` | **Saurabh** | FAISS, LlamaIndex, confidence gating, Tavily fallback |
@@ -64,7 +65,7 @@ When generating code, always place files in the correct owner's module:
 | `layer-5-presentation/doctor-dashboard/` | **Hameed** | Doctor UI, Grad-CAM overlay, SHAP charts |
 | `layer-5-presentation/patient-dashboard/` | **Hameed** | Patient UI, STS confidence display |
 | `layer-2-edge-ai/yolo-inference/` | **Vijay** | YOLO11n INT8, Sophgo deployment, mAP benchmarks |
-| `layer-1-perception/iot-firmware/` | **Vijay** | ESP32-S3, MAX30102, Arduino, MQTT |
+| `layer-1-perception/iot-firmware/` | **Vijay** | ESP32-S3 DMA, MAX30102, MQTT, Thermal Profiling, Physical Rig |
 | `scripts/benchmarks/` | **Vijay** | FPS/mAP/latency tables, quantization study |
 | `scripts/federated-learning/` | **Saurabh** | Flower (flwr), FedAvg, federated sensor calibration |
 

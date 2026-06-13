@@ -32,6 +32,7 @@ This is the falsifiable claim AMTSA exists to prove. Every module in this repo i
 | RAG Confidence Gating | `layer-3-trust-inference/rag-pipeline` | 🟡 In progress |
 | Federated Sensor Calibration | `scripts/federated-learning` | 🔴 Not started |
 | ε-DP Outbreak Maps | `layer-4-cloud/outbreak-analytics` | 🔴 Not started |
+| OCR Prescription Parsing | `layer-3-trust-inference/ocr-prescription-nlp` | 🔴 Not started |
 
 ---
 
@@ -71,10 +72,10 @@ This is the falsifiable claim AMTSA exists to prove. Every module in this repo i
 
 | Module | Owner | Week 1–2 Goal |
 |---|---|---|
-| WebRTC + TURN + STS logging | **Haseeb** | TURN server live, network MOS measured at 250/512/1000 kbps |
-| rPPG + Kalman fusion + RAG gating | **Saurabh** | rPPG baseline on 5 subjects, FAISS threshold + Tavily fallback |
+| WebRTC E2EE + STS Pipeline + OCR NLP | **Haseeb** | TURN server live, WebRTC Insertable Streams E2EE, OCR Prescription Parsing |
+| rPPG + Kalman + Outbreak Analytics | **Saurabh** | rPPG baseline on 5 subjects, FAISS threshold, ε-DP outbreak heatmap |
 | FHIR R4 + Drug NLP + Dashboards | **Hameed** | FHIR Patient+Observation resources, CYP450 severity output |
-| YOLO benchmarks + Hardware | **Vijay** | FP32 vs INT8 mAP on SCIN, Sophgo FPS/latency table |
+| YOLO benchmarks + Hardware Testbed | **Vijay** | ESP32-S3 DMA, INT8 mAP on SCIN, Sophgo Thermal Profiling |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/research/6-week-plan.md](docs/research/6-week-plan.md) for the full week-by-week breakdown.
 
