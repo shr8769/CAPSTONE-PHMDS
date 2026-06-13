@@ -1,0 +1,16 @@
+component,metric,baseline_value,amtsa_value,improvement_pct,date,hardware,dataset,notes
+yolo_int8_quantization,mAP@0.5,,,,,Sophgo TPU,SCIN test set,Vijay W1 — FP32 vs INT8 baseline needed
+yolo_int8_quantization,fps_inference,,,,,Sophgo TPU,SCIN test set,Vijay W1
+yolo_int8_quantization,latency_ms,,,,,Sophgo TPU,SCIN test set,Vijay W1
+yolo_int8_quantization,power_draw_watts,,,,,Sophgo TPU,SCIN test set,Vijay W1
+rppg_kalman_fusion,rmse_vs_ground_truth,,,,,MacBook + MAX30102,10 subjects,Saurabh W2
+sts_framework,brier_score,,,,,CPU,20 test sessions,Haseeb W3 — with vs without STS
+sts_framework,ece_expected_calibration_error,,,,,CPU,20 test sessions,Haseeb W3
+rag_confidence_gating,precision_at_threshold,,,,,CPU,100 queries,Saurabh W2
+rag_confidence_gating,recall_at_threshold,,,,,CPU,100 queries,Saurabh W2
+rag_confidence_gating,hallucination_rate,,,,,CPU,100 queries,Saurabh W2
+webrtc_qoe,mos_score_250kbps,,,,,LAN simulated,netem,Haseeb W2
+webrtc_qoe,mos_score_512kbps,,,,,LAN simulated,netem,Haseeb W2
+webrtc_qoe,mos_score_1mbps,,,,,LAN simulated,netem,Haseeb W2
+cross_dataset_dermatology,map_scin_to_ham10000,,,,,Sophgo TPU,HAM10000,Vijay W3
+cross_dataset_dermatology,map_scin_to_isic2019,,,,,Sophgo TPU,ISIC 2019,Vijay W3
