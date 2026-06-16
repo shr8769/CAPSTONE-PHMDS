@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc } from 'firebase/firestore';
-import './index.css';
+import '../index.css';
 
 // Component 7: Human Review Queue Frontend
 export default function HumanReviewQueue({ patientId = "test-patient-001" }) {
