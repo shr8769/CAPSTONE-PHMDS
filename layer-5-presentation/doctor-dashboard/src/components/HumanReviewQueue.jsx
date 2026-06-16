@@ -20,18 +20,24 @@ export default function HumanReviewQueue({ patientId = "test-patient-001" }) {
         items.push({ id: doc.id, ...doc.data() });
       });
       setQueueItems(items);
-      if (items.length > 0 && !selectedItem) {
-        setSelectedItem(items[0]);
-      } else if (items.length === 0) {
+      
+      // Auto-select if nothing is selected or if the selected item was removed from the queue
+      if (items.length > 0) {
+        setSelectedItem(prev => {
+           if (!prev || !items.find(i => i.id === prev.id)) {
+               return items[0];
+           }
+           return prev;
+        });
+      } else {
         setSelectedItem(null);
       }
     });
 
     return () => unsubscribe();
-  }, [patientId, selectedItem]);
+  }, [patientId]);
 
   const handleAction = (medIndex, field, action) => {
-    // In production, this logs reviewer identity, timestamp, and specific action to Firestore
     console.log(`Reviewer Action Captured: ${action} on med ${medIndex}, field ${field}`);
   };
 
@@ -45,58 +51,88 @@ export default function HumanReviewQueue({ patientId = "test-patient-001" }) {
         "warnings": ["Manually approved by human reviewer"]
       });
       console.log("Prescription Approved!");
-      setSelectedItem(null);
+      // The onSnapshot will automatically detect the removal and switch to the next item
     } catch (err) {
       console.error("Failed to approve prescription:", err);
     }
   };
 
   return (
-    <div className="review-queue-container" style={{ display: 'flex', gap: '20px', padding: '20px', background: 'white', borderRadius: '8px' }}>
-      <div className="image-pane" style={{ flex: 1, border: '1px solid #ccc', padding: '10px' }}>
-        <h3>Original Image Context</h3>
-        {selectedItem ? (
-          <img src={selectedItem.image_url || "/placeholder.jpg"} alt="Prescription" style={{ width: '100%', maxHeight: '500px', objectFit: 'contain' }} />
-        ) : (
-          <p>Queue is empty.</p>
-        )}
+    <div className="review-queue-container" style={{ background: 'white', borderRadius: '8px', padding: '20px', marginTop: '20px' }}>
+      
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+        <h2 style={{ margin: 0 }}>Human Review Queue</h2>
+        <span style={{ background: queueItems.length > 0 ? '#ef4444' : '#10b981', color: 'white', padding: '5px 12px', borderRadius: '20px', fontWeight: 'bold' }}>
+          {queueItems.length} Pending
+        </span>
       </div>
 
-      <div className="fields-pane" style={{ flex: 1, border: '1px solid #ccc', padding: '10px' }}>
-        <h3>Extracted Fields (Human-in-the-Loop)</h3>
-        {selectedItem?.prescriptions && selectedItem.prescriptions.length > 0 ? (
-          selectedItem.prescriptions.map((med, idx) => (
-            <div key={idx} className="med-review-card" style={{ marginBottom: '15px', padding: '10px', background: med.lasa_flag ? '#fee2e2' : '#f9f9f9', borderRadius: '4px' }}>
-              <h4 style={{ color: med.lasa_flag ? '#dc2626' : 'black', margin: '0 0 10px 0' }}>
-                {med.medicine_name} {med.lasa_flag && '(LASA WARNING)'}
-              </h4>
-              
-              <div className="field-row" style={{ display: 'flex', gap: '10px', marginBottom: '8px' }}>
-                <strong>Dosage: </strong>
-                <input type="text" defaultValue={med.strength} style={{ flex: 1 }} />
-                <button onClick={() => handleAction(idx, 'strength', 'accept')}>Accept</button>
-              </div>
-              
-              <div className="field-row" style={{ display: 'flex', gap: '10px' }}>
-                <strong>Frequency: </strong>
-                <input type="text" defaultValue={med.frequency} style={{ flex: 1 }} />
-                <button onClick={() => handleAction(idx, 'frequency', 'accept')}>Accept</button>
-              </div>
+      {queueItems.length > 1 && (
+        <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', marginBottom: '20px', paddingBottom: '10px' }}>
+          {queueItems.map((item, idx) => (
+             <button 
+                key={item.id} 
+                onClick={() => setSelectedItem(item)}
+                style={{ 
+                  padding: '5px 10px', 
+                  border: selectedItem?.id === item.id ? '2px solid #2563eb' : '1px solid #ccc',
+                  background: selectedItem?.id === item.id ? '#eff6ff' : 'white',
+                  borderRadius: '4px',
+                  cursor: 'pointer'
+                }}
+             >
+               Prescription {idx + 1}
+             </button>
+          ))}
+        </div>
+      )}
 
-              <p style={{ fontSize: '0.8em', color: '#666', marginTop: '10px' }}>
-                <strong>OCR Source Trace:</strong> "{med.source_text || "Extracted from raw line"}"
-              </p>
-            </div>
-          ))
-        ) : (
-          <p>{selectedItem ? "No structured medications extracted. Please review raw OCR." : "Nothing to review."}</p>
-        )}
-        
-        {selectedItem && (
-          <button className="submit-btn" onClick={handleSignOff} style={{ background: '#2563eb', color: 'white', padding: '10px', width: '100%', border: 'none', borderRadius: '4px', cursor: 'pointer', marginTop: '20px' }}>
-            Sign Off & Commit to Patient Record
-          </button>
-        )}
+      <div style={{ display: 'flex', gap: '20px' }}>
+        <div className="image-pane" style={{ flex: 1, border: '1px solid #ccc', padding: '10px' }}>
+          <h3>Original Image Context</h3>
+          {selectedItem ? (
+            <img src={selectedItem.image_url || "/placeholder.jpg"} alt="Prescription" style={{ width: '100%', maxHeight: '500px', objectFit: 'contain' }} />
+          ) : (
+            <p>Queue is empty. Excellent work!</p>
+          )}
+        </div>
+
+        <div className="fields-pane" style={{ flex: 1, border: '1px solid #ccc', padding: '10px' }}>
+          <h3>Extracted Fields (Human-in-the-Loop)</h3>
+          {selectedItem?.prescriptions && selectedItem.prescriptions.length > 0 ? (
+            selectedItem.prescriptions.map((med, idx) => (
+              <div key={idx} className="med-review-card" style={{ marginBottom: '15px', padding: '10px', background: med.lasa_flag ? '#fee2e2' : '#f9f9f9', borderRadius: '4px' }}>
+                <h4 style={{ color: med.lasa_flag ? '#dc2626' : 'black', margin: '0 0 10px 0' }}>
+                  {med.medicine_name} {med.lasa_flag && '(LASA WARNING)'}
+                </h4>
+                
+                <div className="field-row" style={{ display: 'flex', gap: '10px', marginBottom: '8px' }}>
+                  <strong>Dosage: </strong>
+                  <input type="text" defaultValue={med.strength} style={{ flex: 1 }} />
+                  <button onClick={() => handleAction(idx, 'strength', 'accept')}>Accept</button>
+                </div>
+                
+                <div className="field-row" style={{ display: 'flex', gap: '10px' }}>
+                  <strong>Frequency: </strong>
+                  <input type="text" defaultValue={med.frequency} style={{ flex: 1 }} />
+                  <button onClick={() => handleAction(idx, 'frequency', 'accept')}>Accept</button>
+                </div>
+
+                <p style={{ fontSize: '0.8em', color: '#666', marginTop: '10px' }}>
+                  <strong>OCR Source Trace:</strong> "{med.source_text || "Extracted from raw line"}"
+                </p>
+              </div>
+            ))
+          ) : (
+            <p>{selectedItem ? "No structured medications extracted. Please review raw OCR." : "Nothing to review."}</p>
+          )}
+          
+          {selectedItem && (
+            <button className="submit-btn" onClick={handleSignOff} style={{ background: '#2563eb', color: 'white', padding: '10px', width: '100%', border: 'none', borderRadius: '4px', cursor: 'pointer', marginTop: '20px', fontWeight: 'bold' }}>
+              Sign Off & Commit to Patient Record
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
