@@ -1,128 +1,77 @@
 # PHMDS 2.0 — Patient Health Monitoring & Diagnosis System
 
-> **Adaptive Multimodal Triage with Sensor-Degradation Awareness (AMTSA)**  
-> A degradation-aware diagnostic pipeline for low-resource rural telemedicine.
+> **Architecture Status:** LOCKED (v2.0)  
+> Refer strictly to `docs/architecture/PHMDS_MASTER_ARCHITECTURE.md` as the single source of truth for all workflows.
 
-[![IEEE JBHI Target](https://img.shields.io/badge/Target-IEEE%20JBHI-blue)](https://www.embs.org/jbhi/)
-[![ABDM Compliance](https://img.shields.io/badge/Compliance-FHIR%20R4%20%2F%20ABDM-green)](https://abdm.gov.in)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PES University](https://img.shields.io/badge/PES%20University-Capstone%202026-purple)](https://pes.edu)
 
-**Team 169** · Vijay · Saurabh · Haseeb · Hameed  
-Deadline: **July 24, 2026** (internal target: July 15, 2026)
+**Team 169** · Haseeb · Vijay · Saurabh · Hameed  
+Deadline: **July 24, 2026**
 
 ---
 
-## Research Hypothesis
+## 🏥 The PHMDS Vision
 
-> _In low-resource rural IoT telemedicine deployments, explicitly modeling per-sensor reliability as an input feature to the diagnostic pipeline — rather than assuming sensor integrity — improves diagnostic confidence calibration by a measurable, statistically significant margin compared to baseline systems that treat sensor output as ground truth._
+PHMDS is a full-scope, AI + IoT powered telemedicine platform targeted at rural healthcare clinics, specializing in dermatology and continuous vitals monitoring.
 
-This is the falsifiable claim AMTSA exists to prove. Every module in this repo is either generating evidence for it or infrastructure that enables that evidence to be collected.
+It enforces a strict 12-step **Unified Patient Flow**:
+1. Helper registers patient dynamically.
+2. System retrieves longitudinal history.
+3. Multilingual dynamic intake form.
+4. Ride-hailing style **Doctor Matching**.
+5. Live **WebRTC Consultation**.
+6. **Edge AI Evidence:** YOLO skin inference + STS IoT Vitals streamed live.
+7. **Clinical Assistant:** RAG synthesizes history, intake, and AI signals.
+8. Doctor reviews AI evidence (never replaced by it).
+9. Doctor prescribes medicine.
+10. **OCR Pipeline** extracts the structured prescription.
+11. Securely logged to Firestore with immutable audit trails.
+12. Follow-up integration.
 
 ---
 
-## Novel Contributions
+## 🛠️ Repository Structure & Governance
 
-| Contribution | Component | Status |
+This repository enforces a strict, zero-overlap ownership model. See `docs/governance/REPOSITORY_RULES.md` before making any pull requests.
+
+| Domain | Owner | Directory |
 |---|---|---|
-| Sensor Trust Score (STS) | `layer-2-edge-ai/sensor-trust-score` | 🔴 Not started |
-| Degradation-Aware Inference (DAI) | `layer-2-edge-ai/yolo-inference` | 🟡 In progress |
-| Adaptive Query Generation (AQG) | `layer-3-trust-inference/rag-pipeline` | 🔴 Not started |
-| Federated Sensor Calibration | `scripts/federated-learning` | 🔴 Not started |
-| ε-DP Outbreak Maps | `layer-4-cloud/outbreak-analytics` | 🔴 Not started |
-| OCR Prescription Parsing | `layer-3-trust-inference/ocr-prescription-nlp` | 🔴 Not started |
+| **System Architecture & Pipeline** | Haseeb | `services/ocr/`, `services/webrtc/`, `infrastructure/` |
+| **Edge AI & IoT** | Vijay | `services/skin_inference/`, `services/vitals/` |
+| **Knowledge Systems** | Saurabh | `services/clinical_assistant/` |
+| **UI/UX Dashboards** | Hameed | `apps/doctor-dashboard/`, `apps/patient-dashboard/` |
 
 ---
 
-## Architecture Overview
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  L1: PERCEPTION LAYER                                           │
-│  MAX30102 · Temp/BP · Sophgo AI Camera · ECG                  │
-└──────────────────────────┬──────────────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  L2: EDGE AI LAYER  (Electron.js + Sophgo TPU)                 │
-│  YOLO11n INT8 · ★ Sensor Trust Score · DSP/Filtering          │
-└──────────────────────────┬──────────────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  L3: TRUST + INFERENCE LAYER                                    │
-│  Degradation-Aware Inference · AQG · RAG+Confidence Gate       │
-│  Drug Interaction NLP (CYP450) · FHIR R4                       │
-└──────────────────────────┬──────────────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  L4: CLOUD LAYER  (Firebase + ABDM-compliant data residency)   │
-│  Firestore · RBAC · WebRTC + STUN/TURN · Offline Queue · ε-DP  │
-└──────────────────────────┬──────────────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  L5: PRESENTATION LAYER                                         │
-│  Doctor Dashboard · Patient Dashboard · STS Display · Heatmap  │
-└─────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Team Ownership
-
-| Module | Owner | Week 1–2 Goal |
-|---|---|---|
-| WebRTC E2EE + STS Pipeline + OCR NLP | **Haseeb** | TURN server live, WebRTC Insertable Streams E2EE, OCR Prescription Parsing |
-| RAG + AQG + Outbreak Analytics | **Saurabh** | FAISS routing threshold, AQG LLM agent, ε-DP outbreak heatmap |
-| FHIR R4 + Drug NLP + Dashboards | **Hameed** | FHIR Patient+Observation resources, CYP450 severity output |
-| YOLO benchmarks + Hardware Testbed | **Vijay** | ESP32-S3 DMA, INT8 mAP on SCIN, Sophgo Thermal Profiling |
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/research/6-week-plan.md](docs/research/6-week-plan.md) for the full week-by-week breakdown.
-
----
-
-## Quick Start
+## 🚀 Quick Start
 
 ```bash
-git clone https://github.com/your-org/phmds.git
-cd phmds
+git clone https://github.com/shr8769/CAPSTONE-PHMDS.git
+cd CAPSTONE-PHMDS
 
-# Trust & Inference Layer
-cd layer-3-trust-inference && pip install -r requirements.txt
-cp ../.env.example .env  # fill Firebase + OpenAI keys
+# 1. Start the React Dashboards (Hameed)
+cd apps/doctor-dashboard
+npm install && npm run dev
 
-# Presentation Layer
-cd layer-5-presentation && npm install && npm run dev
-
-# Edge AI Layer (requires Sophgo TPU or falls back to CPU)
-cd layer-2-edge-ai && pip install -r requirements.txt
-python sensor_trust_score.py --demo
+# 2. Run the Core Daemon (Haseeb)
+# (In a new terminal)
+python infrastructure/daemon/firestore_daemon.py
 ```
 
----
-
-## Research Data & Ethics
-
-All patient data collection is conducted under informed consent per PES University IRB guidelines.  
-Dataset releases follow the PHMDS-India Data Card (see `datasets/`).  
-All ABDM health records are stored on Indian servers only (PDPB 2023 compliance).
+> **Note:** Do not use `pip install` globally. Ensure you are using your local `venv/` for all Python scripts.
 
 ---
 
-## Citation
-
-If you use AMTSA or this codebase in your research:
+## 📜 Citation & License
 
 ```bibtex
 @misc{phmds2026,
-  title   = {AMTSA: Adaptive Multimodal Triage with Sensor-Degradation Awareness for Low-Resource Telemedicine},
-  author  = {Vijay, T. and Saurabh, ... and Haseeb, ... and Hameed, ...},
+  title   = {PHMDS 2.0: Full-Scope Telemedicine Architecture for Low-Resource Environments},
+  author  = {Haseeb, Vijay, Saurabh, Hameed},
   year    = {2026},
   note    = {PES University Capstone, Team 169}
 }
 ```
 
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).  
-Clinical use requires additional regulatory clearance under India's CDSS guidelines.
+MIT — see [LICENSE](LICENSE).
