@@ -29,8 +29,8 @@ class FirestoreWriter:
         # Component 8: Immutable Audit Log
         audit_log = {
             "timestamp": datetime.utcnow().isoformat(),
-            "ocr_engine_primary": "PaddleOCR vMock",
-            "ocr_engine_secondary": "EasyOCR vMock",
+            "ocr_engine_primary": "PaddleOCR v3.7",
+            "ocr_engine_secondary": "EasyOCR v1.7.1",
             "lexicon_version": "1.0",
             "grammar_parser_version": "1.0",
             "raw_ocr_lines": payload.get("raw_ocr_text", ""),
