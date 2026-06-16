@@ -6,9 +6,9 @@ import logging
 import firebase_admin
 from firebase_admin import credentials, firestore, storage
 
-# Add parent directory to path so we can import the pipeline
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from robust_prescription_parser import RobustPrescriptionParser
+# Add repo root to path so we can import services
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from services.ocr.robust_prescription_parser import RobustPrescriptionParser
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -57,10 +57,20 @@ class FirestoreDaemon:
             logger.info(f"Downloading image to {local_filename}...")
             blob.download_to_filename(local_filename)
             
-            # 3. Run Pipeline
-            logger.info("Executing ML Pipeline... (NOTE: PaddleOCR may take up to 60 seconds to load models into memory the first time. DO NOT CANCEL!)")
+            # 3. Route based on type
+            ticket_type = data.get("type", "prescription") # Default for backwards compat
             image_url = data.get('image_url')
-            result = self.pipeline.parse(local_filename, image_url=image_url)
+
+            if ticket_type == "skin":
+                logger.info("Routing to Skin Inference Service...")
+                # TODO(vijay): Initialize SkinInferenceService and call it here once built
+                # result = self.skin_service.predict(local_filename)
+                # self.db.collection("patients").document(patient_id).collection("consultations").document(doc_id).set({"skinResult": result}, merge=True)
+                logger.warning("Skin inference service not yet implemented. Simulating work and skipping...")
+                time.sleep(2)
+            else:
+                logger.info("Routing to OCR Pipeline... (NOTE: PaddleOCR may take up to 60 seconds to load models into memory the first time. DO NOT CANCEL!)")
+                result = self.pipeline.parse(local_filename, image_url=image_url)
             
             # 4. Mark as complete
             self.db.collection("processing_queue").document(doc_id).update({"status": "completed"})
