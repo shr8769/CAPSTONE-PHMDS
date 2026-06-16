@@ -86,10 +86,57 @@ class FirestoreDaemon:
                 # Process the ticket in a new thread to avoid blocking the listener
                 threading.Thread(target=self.process_ticket, args=(change.document,)).start()
 
+    def process_matching_ticket(self, doc_snapshot):
+        doc_id = doc_snapshot.id
+        data = doc_snapshot.to_dict()
+        patient_id = data.get("patient_id")
+        
+        logger.info(f"Processing new doctor matching request: {doc_id} for patient: {patient_id}")
+        
+        try:
+            # Simple mock matching algorithm
+            assigned_doctor = "doctor-001"
+            
+            # Update the ticket with the assigned doctor
+            self.db.collection("matching_queue").document(doc_id).update({
+                "status": "assigned",
+                "assigned_to": assigned_doctor,
+                "consultation_id": doc_id  # The ticket ID becomes the consultation ID
+            })
+            
+            # Create the initial consultation document scaffolding
+            consultation_data = {
+                "status": "active",
+                "assigned_doctor": assigned_doctor,
+                "intake": {
+                    "language": data.get("language", "en"),
+                    "symptoms": data.get("symptom_summary", ""),
+                    "image_url": None
+                },
+                "live_vitals": {"hr": None, "spo2": None, "sts": None},
+                "skin_inference": {"prediction": None, "confidence": None},
+                "clinical_assistant_summary": None,
+                "prescription_structured": None
+            }
+            self.db.collection("patients").document(patient_id).collection("consultations").document(doc_id).set(consultation_data)
+            
+            logger.info(f"Successfully assigned doctor {assigned_doctor} to patient {patient_id}. Consultation created.")
+        except Exception as e:
+            logger.error(f"Failed to process matching ticket {doc_id}: {e}")
+
+    def on_matching_snapshot(self, col_snapshot, changes, read_time):
+        for change in changes:
+            if change.type.name == 'ADDED':
+                threading.Thread(target=self.process_matching_ticket, args=(change.document,)).start()
+
     def start(self):
         logger.info("Listening for new uploads on 'processing_queue'...")
         col_query = self.db.collection("processing_queue").where("status", "==", "pending")
         col_watch = col_query.on_snapshot(self.on_snapshot)
+        
+        logger.info("Listening for dynamic intake tickets on 'matching_queue'...")
+        match_query = self.db.collection("matching_queue").where("status", "==", "pending_match")
+        match_watch = match_query.on_snapshot(self.on_matching_snapshot)
         
         # Keep the main thread alive
         try:

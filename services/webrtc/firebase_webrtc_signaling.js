@@ -4,29 +4,13 @@
  * Uses Firestore to exchange Session Description Protocol (SDP) offers, 
  * answers, and ICE candidates between peers.
  * 
- * Target: layer-4-cloud/firebase_webrtc_signaling.js
+ * Target: services/webrtc/firebase_webrtc_signaling.js
  * Owner: Haseeb
  */
 
-import { initializeApp } from 'firebase/app';
-import { 
-  getFirestore, collection, doc, setDoc, getDoc, updateDoc, onSnapshot, addDoc 
-} from 'firebase/firestore';
+import { collection, doc, setDoc, getDoc, updateDoc, onSnapshot, addDoc } from 'firebase/firestore';
 
-// Initialize Firebase
-const firebaseConfig = {
-  apiKey: "AIzaSyBtC0FAaTBYqfmXDfoaPnflYESUuikY1b0",
-  authDomain: "cap-final-work.firebaseapp.com",
-  projectId: "cap-final-work",
-  storageBucket: "cap-final-work.firebasestorage.app",
-  messagingSenderId: "971997964051",
-  appId: "1:971997964051:web:6a84a09369a98b8aba1ce6",
-  measurementId: "G-EP1YDD0TLP"
-};
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
-// TURN Server configuration
+// TURN Server configuration (Update later when Coturn is deployed)
 export const rtcConfig = {
   iceServers: [
     {
@@ -47,13 +31,14 @@ export const rtcConfig = {
 /**
  * Creates an offer and saves it to Firestore to initiate a call.
  * 
+ * @param {import('firebase/firestore').Firestore} db - The initialized Firestore instance
  * @param {RTCPeerConnection} peerConnection 
- * @param {string} callId 
+ * @param {string} roomId - Corresponds to the consultation_id
  */
-export async function createOffer(peerConnection, callId) {
-  const callDoc = doc(collection(db, 'calls'), callId);
-  const offerCandidates = collection(callDoc, 'offerCandidates');
-  const answerCandidates = collection(callDoc, 'answerCandidates');
+export async function createOffer(db, peerConnection, roomId) {
+  const roomDoc = doc(collection(db, 'webrtc_rooms'), roomId);
+  const offerCandidates = collection(roomDoc, 'offerCandidates');
+  const answerCandidates = collection(roomDoc, 'answerCandidates');
 
   peerConnection.onicecandidate = (event) => {
     if (event.candidate) {
@@ -69,10 +54,10 @@ export async function createOffer(peerConnection, callId) {
     type: offerDescription.type,
   };
 
-  await setDoc(callDoc, { offer });
+  await setDoc(roomDoc, { offer });
 
   // Listen for remote answer
-  onSnapshot(callDoc, (snapshot) => {
+  onSnapshot(roomDoc, (snapshot) => {
     const data = snapshot.data();
     if (!peerConnection.currentRemoteDescription && data?.answer) {
       const answerDescription = new RTCSessionDescription(data.answer);
@@ -94,13 +79,14 @@ export async function createOffer(peerConnection, callId) {
 /**
  * Answers a call by providing an answer SDP to Firestore.
  * 
+ * @param {import('firebase/firestore').Firestore} db - The initialized Firestore instance
  * @param {RTCPeerConnection} peerConnection 
- * @param {string} callId 
+ * @param {string} roomId - Corresponds to the consultation_id
  */
-export async function answerCall(peerConnection, callId) {
-  const callDoc = doc(collection(db, 'calls'), callId);
-  const offerCandidates = collection(callDoc, 'offerCandidates');
-  const answerCandidates = collection(callDoc, 'answerCandidates');
+export async function answerCall(db, peerConnection, roomId) {
+  const roomDoc = doc(collection(db, 'webrtc_rooms'), roomId);
+  const offerCandidates = collection(roomDoc, 'offerCandidates');
+  const answerCandidates = collection(roomDoc, 'answerCandidates');
 
   peerConnection.onicecandidate = (event) => {
     if (event.candidate) {
@@ -108,8 +94,11 @@ export async function answerCall(peerConnection, callId) {
     }
   };
 
-  const callData = (await getDoc(callDoc)).data();
-  const offerDescription = callData.offer;
+  const roomData = (await getDoc(roomDoc)).data();
+  if (!roomData?.offer) {
+    throw new Error('No offer found in this room.');
+  }
+  const offerDescription = roomData.offer;
   await peerConnection.setRemoteDescription(new RTCSessionDescription(offerDescription));
 
   const answerDescription = await peerConnection.createAnswer();
@@ -120,7 +109,7 @@ export async function answerCall(peerConnection, callId) {
     sdp: answerDescription.sdp,
   };
 
-  await updateDoc(callDoc, { answer });
+  await updateDoc(roomDoc, { answer });
 
   // Listen for remote ICE candidates
   onSnapshot(offerCandidates, (snapshot) => {

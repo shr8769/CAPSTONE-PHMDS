@@ -23,8 +23,8 @@ class FirestoreWriter:
                 logger.error(f"Failed to initialize Firebase Admin: {e}")
         self.db = firestore.client()
 
-    def write_prescription(self, patient_id: str, prescription_id: str, payload: dict):
-        logger.info(f"Writing prescription to patients/{patient_id}/prescriptions/{prescription_id}...")
+    def write_prescription(self, patient_id: str, consultation_id: str, payload: dict):
+        logger.info(f"Writing prescription to patients/{patient_id}/consultations/{consultation_id}...")
         
         # Component 8: Immutable Audit Log
         audit_log = {
@@ -45,15 +45,15 @@ class FirestoreWriter:
         # Firestore batch write (supports offline persistence natively)
         try:
             batch = self.db.batch()
-            doc_ref = self.db.collection('patients').document(patient_id).collection('prescriptions').document(prescription_id)
-            batch.set(doc_ref, payload)
+            doc_ref = self.db.collection('patients').document(patient_id).collection('consultations').document(consultation_id)
+            batch.set(doc_ref, {"prescription_structured": payload}, merge=True)
             
             # Immutable Audit Log subcollection
             audit_ref = doc_ref.collection('audit_logs').document()
             batch.set(audit_ref, audit_log)
             
             batch.commit()
-            logger.info(f"Prescription {prescription_id} and Immutable Audit log committed safely to Firestore.")
+            logger.info(f"Prescription for consultation {consultation_id} and Immutable Audit log committed safely to Firestore.")
             return True
         except Exception as e:
             logger.error(f"Failed to commit to Firestore: {e}")
