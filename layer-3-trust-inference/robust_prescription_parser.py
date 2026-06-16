@@ -27,7 +27,7 @@ class RobustPrescriptionParser:
         self.llm_extractor = LLMExtractor()
         self.firestore_writer = FirestoreWriter()
         
-    def parse(self, image_path: str) -> dict:
+    def parse(self, image_path: str, image_url: str = None) -> dict:
         logger.info(f"--- Starting Pipeline for {image_path} ---")
         
         # 1. Image Quality Gate
@@ -71,6 +71,9 @@ class RobustPrescriptionParser:
             "warnings": extraction_result.get("warnings", []),
             "overall_confidence": extraction_result['overall_confidence']
         }
+        
+        if image_url:
+            final_payload["image_url"] = image_url
         
         final_payload = self.validator.validate(final_payload)
         logger.info(f"Pipeline complete. Status: {final_payload['validation_status']}")

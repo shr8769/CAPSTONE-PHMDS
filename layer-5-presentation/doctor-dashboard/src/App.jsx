@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { initializeApp } from 'firebase/app';
 import { initializeFirestore, persistentLocalCache, collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import VitalsCard from './components/VitalsCard';
+import HumanReviewQueue from './components/HumanReviewQueue';
+import UploadPrescription from './components/UploadPrescription';
 import './index.css';
 
 // Firebase Config (using the config provided earlier)
@@ -73,18 +75,25 @@ function App() {
       </header>
 
       <main className="dashboard-grid">
-        <VitalsCard 
-          title="Heart Rate" 
-          value={hrData.value} 
-          unit="BPM" 
-          stsScore={hrData.sts} 
-        />
-        <VitalsCard 
-          title="Blood Oxygen" 
-          value={spo2Data.value} 
-          unit="% SpO2" 
-          stsScore={spo2Data.sts} 
-        />
+        <div className="vitals-column">
+          <VitalsCard 
+            title="Heart Rate" 
+            value={hrData.value} 
+            unit="BPM" 
+            stsScore={hrData.sts} 
+          />
+          <VitalsCard 
+            title="Blood Oxygen" 
+            value={spo2Data.value} 
+            unit="% SpO2" 
+            stsScore={spo2Data.sts} 
+          />
+        </div>
+        
+        <div className="prescription-column" style={{ gridColumn: 'span 2' }}>
+          <UploadPrescription patientId="test-patient-001" />
+          <HumanReviewQueue patientId="test-patient-001" />
+        </div>
       </main>
     </div>
   );
