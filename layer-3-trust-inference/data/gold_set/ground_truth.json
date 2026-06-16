@@ -1,0 +1,15 @@
+[
+  {
+    "image_filename": "Screenshot 2026-06-16 114905.png",
+    "prescriptions": [
+      {
+        "medicine_name": "Augmentin",
+        "strength": "625mg",
+        "frequency": "Twice daily",
+        "duration": "x 5 days",
+        "timing": null,
+        "route": null
+      }
+    ]
+  }
+]

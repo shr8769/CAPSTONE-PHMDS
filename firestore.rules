@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Component 8: Strict Role-Based Security Rules
+    
+    match /patients/{patientId} {
+      allow read: if request.auth != null && request.auth.uid == patientId;
+      allow write: if false; 
+      
+      match /prescriptions/{prescriptionId} {
+        allow read: if request.auth != null && request.auth.uid == patientId;
+        allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'pharmacist';
+        allow read: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'doctor';
+        
+        match /audit_logs/{logId} {
+          allow read: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['pharmacist', 'auditor'];
+          allow write: if false; // Only written by trusted backend service
+        }
+      }
+    }
+    
+    match /human_review_queue/{queueId} {
+      allow read, write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'pharmacist';
+    }
+  }
+}

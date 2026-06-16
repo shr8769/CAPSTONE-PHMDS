@@ -1,0 +1,26 @@
+# Firebase Service Account Keys
+*-firebase-adminsdk-*.json
+serviceAccountKey.json
+
+# Node
+node_modules/
+
+# Environment Variables
+.env
+.env.local
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# ML Models and Data
+models/
+layer-3-trust-inference/models/
+*.png
+*.jpg
+
+# Temporary Test Scripts
+test_*.py
+test_out.txt

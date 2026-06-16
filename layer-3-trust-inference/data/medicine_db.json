@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Augmentin",
+    "generic": "Amoxicillin + Clavulanic Acid",
+    "class": "Antibiotic",
+    "common_strengths": ["375mg", "625mg", "1000mg"],
+    "max_daily_dose_mg": 2000
+  },
+  {
+    "name": "Enzoflam",
+    "generic": "Diclofenac + Paracetamol + Serratiopeptidase",
+    "class": "Analgesic",
+    "common_strengths": [],
+    "max_daily_dose_mg": 150
+  },
+  {
+    "name": "Pan D",
+    "generic": "Pantoprazole + Domperidone",
+    "class": "Antacid/PPI",
+    "common_strengths": ["40mg"],
+    "max_daily_dose_mg": 80
+  },
+  {
+    "name": "Hexigel",
+    "generic": "Chlorhexidine Gluconate",
+    "class": "Topical Antiseptic",
+    "common_strengths": ["15g"],
+    "max_daily_dose_mg": null
+  },
+  {
+    "name": "Dolo",
+    "generic": "Paracetamol",
+    "class": "Antipyretic",
+    "common_strengths": ["650mg", "500mg"],
+    "max_daily_dose_mg": 4000
+  },
+  {
+    "name": "Azithral",
+    "generic": "Azithromycin",
+    "class": "Antibiotic",
+    "common_strengths": ["500mg", "250mg"],
+    "max_daily_dose_mg": 500
+  }
+]

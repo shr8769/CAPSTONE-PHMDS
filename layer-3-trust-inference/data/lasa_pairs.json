@@ -1,0 +1,8 @@
+[
+  { "pair": ["Ceftriaxone", "Cefotaxime"], "reason": "LASA - cephalosporin antibiotics" },
+  { "pair": ["Azithromycin", "Erythromycin"], "reason": "LASA - macrolide antibiotics" },
+  { "pair": ["Prednisone", "Prednisolone"], "reason": "LASA - corticosteroids" },
+  { "pair": ["Metformin", "Metronidazole"], "reason": "LASA - unrelated classes" },
+  { "pair": ["Amlodipine", "Nifedipine"], "reason": "LASA - calcium channel blockers" },
+  { "pair": ["Novolog", "Novolin"], "reason": "LASA - insulins with different onset times" }
+]

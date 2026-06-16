@@ -1,0 +1,25 @@
+{
+  "frequencies": {
+    "1-0-1": "Twice daily",
+    "0-1-0": "Once daily (afternoon)",
+    "1-1-1": "Three times daily",
+    "1-0-0": "Once daily (morning)",
+    "0-0-1": "Once daily (night)",
+    "BD": "Twice daily",
+    "TDS": "Three times daily",
+    "OD": "Once daily",
+    "SOS": "As needed"
+  },
+  "timings": {
+    "after meals": "After meals",
+    "pc": "After meals",
+    "before meals": "Before meals",
+    "ac": "Before meals",
+    "hs": "At bedtime"
+  },
+  "duration_regex": [
+    "x\\s*\\d+\\s*days?",
+    "for\\s*\\d+\\s*days?",
+    "\\d+\\s*days?"
+  ]
+}
