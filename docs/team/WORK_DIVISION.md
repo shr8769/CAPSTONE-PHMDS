@@ -146,9 +146,9 @@ Message in group chat:
 ```
 main                    ← stable, demo-ready
   ├── vijay/yolo        ← Vijay's YOLO integration
-  ├── saurabh/pipeline  ← Saurabh's OCR improvements
+  ├── saurabh/evaluate  ← Saurabh's Evaluation & Dataset work
   ├── hameed/dashboard  ← Hameed's frontend work
-  └── haseeb/integrate  ← Haseeb's integration work
+  └── haseeb/integrate  ← Haseeb's OCR and integration work
 ```
 
 **Rules:**
@@ -233,11 +233,11 @@ class SkinInferenceService:
 
 ---
 
-### 🟢 SAURABH — Pipeline Quality Lead
+### 🟢 SAURABH — Evaluation & Datasets Lead
 
-**Branch:** `saurabh/pipeline`
+**Branch:** `saurabh/evaluate`
 
-**Your Job:** Make the existing OCR pipeline more robust and build the evaluation dataset.
+**Your Job:** Build the evaluation datasets, run the final metrics for the paper, and build the pre-processing gates (Image Quality, Drug Interactions).
 
 #### Task 1: Implement real image quality gate
 **File:** `layer-3-trust-inference/agents/image_quality_gate.py`  
@@ -391,11 +391,11 @@ One screen with 4 panels:
 
 ---
 
-### 🔴 HASEEB — Integration Lead
+### 🔴 HASEEB — OCR & Integration Lead
 
 **Branch:** `haseeb/integrate`
 
-**Your Job:** Clean the repo, connect everyone's work together, write the core paper sections, record the demo.
+**Your Job:** Own the core OCR pipeline, connect everyone's work together via the Daemon, write the core paper sections, record the demo.
 
 #### Task 1: Repo cleanup (Section 1 above)
 Do this FIRST, before anyone starts.
@@ -456,9 +456,9 @@ Do this FIRST, before anyone starts.
 | Person | DO NOT TOUCH |
 |--------|-------------|
 | **Vijay** | Dashboard components, Firestore daemon, OCR pipeline agents |
-| **Saurabh** | Dashboard components, YOLO code, vitals streamer |
+| **Saurabh** | Dashboard components, YOLO code, vitals streamer, core OCR models |
 | **Hameed** | Python backend code, YOLO models, OCR pipeline agents |
-| **Haseeb** | YOLO model training, gold set creation, related work paper section |
+| **Haseeb** | YOLO model training, evaluation gold set creation, related work paper section |
 
 **If you need something from another person's domain, create a GitHub Issue and tag them.** Do not modify their files directly.
 
