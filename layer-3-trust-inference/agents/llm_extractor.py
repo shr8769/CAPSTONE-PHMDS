@@ -1,44 +1,71 @@
 import logging
 import json
+import os
+import google.generativeai as genai
+import re
 
 logger = logging.getLogger(__name__)
 
 class LLMExtractor:
     def __init__(self):
-        self.queue = []
+        logger.info("Initializing LLMExtractor...")
+        self.api_key = os.environ.get("GEMINI_API_KEY")
+        if self.api_key:
+            genai.configure(api_key=self.api_key)
+            self.model = genai.GenerativeModel(
+                'gemini-1.5-flash',
+                generation_config={"response_mime_type": "application/json"}
+            )
+        else:
+            self.model = None
+            logger.warning("GEMINI_API_KEY not found. LLMExtractor will run in mock mode.")
 
     def extract(self, cleaned_text: str, ocr_lines: list) -> dict:
         logger.warning("Routing to LLM Extraction Agent due to low confidence...")
         
-        # Component 9: Offline Queueing Mechanism
-        # Instead of failing if network is down, we push to a local retry queue.
-        # queue.push({"text": cleaned_text, "lines": ocr_lines})
-        
-        # Simulate an LLM output matching the strictly enforced JSON schema
-        llm_output = {
-          "medications": [
-            {
-              "medicine_name": "Unknown",
-              "medicine_candidates": [{"name": "Augmentin", "edit_distance": 2, "source": "lexicon"}],
-              "strength": "625mg",
-              "frequency": "1-0-1",
-              "duration": "5 days",
-              "route": "",
-              "timing": "after meals",
-              "confidence": 0.60,
-              "source_text": "Augnentln 625mg 1-0-1 x 5 days",
-              "uncertain": True,
-              "lasa_flag": False
-            }
-          ],
-          "warnings": ["Low confidence extraction. Requires human review."],
-          "overall_confidence": 0.60,
-          "needs_human_review": True
+        fallback_response = {
+            "prescriptions": [],
+            "warnings": ["Confidence critically low. Human review required."],
+            "overall_confidence": 0.6
         }
-        
-        # Schema Validation: If LLM breaks schema, we hard-route with empty pre-fills
-        if "medications" not in llm_output or "needs_human_review" not in llm_output:
-            logger.error("LLM Output failed JSON schema validation! Hard routing to human review with empty pre-fills.")
-            return {"medications": [], "overall_confidence": 0.0, "needs_human_review": True, "warnings": ["LLM Schema Validation Failed"]}
+
+        if not self.model:
+            return fallback_response
+
+        prompt = f"""
+You are a medical data extraction assistant. Given the following OCR text from a messy handwritten doctor's prescription, extract the medications into a strict JSON format. 
+If the text is completely unreadable, return an empty list for "prescriptions".
+
+Text:
+{cleaned_text}
+
+Output ONLY a JSON object with this exact schema:
+{{
+  "prescriptions": [
+    {{
+      "medicine_name": "string",
+      "strength": "string (e.g. 500mg)",
+      "frequency": "string (e.g. 1-0-1 or Twice daily)",
+      "duration": "string (e.g. 5 days)"
+    }}
+  ]
+}}
+"""
+        try:
+            response = self.model.generate_content(prompt)
+            parsed = json.loads(response.text)
             
-        return llm_output
+            # Ensure it matches schema
+            if "prescriptions" in parsed:
+                return {
+                    "prescriptions": parsed["prescriptions"],
+                    "warnings": ["Data extracted via LLM fallback. Human review strictly required."],
+                    "overall_confidence": 0.6 # Force cap on LLM confidence to trigger safety validator
+                }
+            else:
+                logger.error("LLM failed to produce valid prescriptions key.")
+                return fallback_response
+                
+        except Exception as e:
+            logger.error(f"LLM API failure: {e}")
+            return fallback_response
