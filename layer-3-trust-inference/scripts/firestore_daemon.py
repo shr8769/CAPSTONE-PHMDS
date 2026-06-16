@@ -58,7 +58,7 @@ class FirestoreDaemon:
             blob.download_to_filename(local_filename)
             
             # 3. Run Pipeline
-            logger.info("Executing ML Pipeline...")
+            logger.info("Executing ML Pipeline... (NOTE: PaddleOCR may take up to 60 seconds to load models into memory the first time. DO NOT CANCEL!)")
             image_url = data.get('image_url')
             result = self.pipeline.parse(local_filename, image_url=image_url)
             
