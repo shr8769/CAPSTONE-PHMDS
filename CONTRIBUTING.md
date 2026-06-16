@@ -1,130 +1,76 @@
-# Contributing to PHMDS 2.0
+# Contributing to PHMDS 2.0 (Master Architecture Lock)
 
-## Team Roles
+> **⚠️ CRITICAL:** This repository operates under a strict Architecture Lock. Do NOT introduce features outside of `docs/architecture/PHMDS_MASTER_ARCHITECTURE.md`. Any PR attempting to introduce abandoned features (e.g., FHIR, Federated Learning, Sophgo TPU specific code) will be automatically rejected.
 
-| Member | GitHub Handle | Primary Domain | Secondary |
-|---|---|---|---|
-| Haseeb | `@haseeb` | WebRTC, STS pipeline, Firestore integration | Research paper lead |
-| Saurabh | `@saurabh` | AI/ML — RAG Confidence Gating, AQG | Federated learning, Outbreak Analytics |
-| Hameed | `@hameed` | Cloud/Backend — FHIR R4, Drug NLP, Dashboards | Firebase security |
-| Vijay | `@vijay` | Hardware — YOLO, Sophgo TPU, IoT firmware | Benchmarks |
+## Team Roles & Ownership
+
+There is a strict zero-overlap ownership model.
+
+| Member | Domain | Scope |
+|---|---|---|
+| **Haseeb** | System Architecture & Pipeline | `services/ocr/`, `services/webrtc/`, `infrastructure/` |
+| **Saurabh**| Knowledge Systems | `services/clinical_assistant/` (RAG) |
+| **Vijay** | Edge AI & IoT | `services/skin_inference/` (YOLO), `services/vitals/` (STS) |
+| **Hameed** | UI / UX | `apps/doctor-dashboard/`, `apps/patient-dashboard/` |
 
 ---
 
 ## Branching Model
 
-```
-main          ← stable, paper-submittable state
-  └── dev     ← integration branch, all PRs merge here first
-        ├── haseeb/webrtc-turn
-        ├── haseeb/sts-logging
-        ├── saurabh/rag-confidence-gating
-        ├── saurabh/aqg-llm-agent
-        ├── hameed/fhir-r4-resources
-        ├── hameed/drug-nlp-cyp450
-        ├── vijay/yolo-int8-benchmark
-        └── vijay/sophgo-tpu-pipeline
+```text
+main                    ← stable, architecture-locked state
+  ├── feature/haseeb/*  ← Haseeb's infrastructure work
+  ├── feature/saurabh/* ← Saurabh's RAG work
+  ├── feature/vijay/*   ← Vijay's Edge AI work
+  └── feature/hameed/*  ← Hameed's Dashboard work
 ```
 
 **Rules:**
-- Branch naming: `<owner>/<feature-slug>`
-- All PRs target `dev`, never `main` directly.
-- `main` ← `dev` only after full integration test passes.
-- Each PR requires at least one team member review.
-- Benchmark results must be attached to PRs touching novel components.
+- Branch naming: `feature/<owner>/<feature-slug>`
+- All PRs target `main`.
+- **No cross-ownership commits.** You may not modify a file in a directory you do not own. If you need an API change, request it from the owner.
+- Each PR requires at least 1 approval from the designated owner of the directory being modified.
 
 ---
 
-## 6-Week Sprint Plan
+## The 5-Week Execution Plan
 
-### Week 1 (Jun 16–22)
+*Refer to `docs/architecture/PHMDS_MASTER_ARCHITECTURE.md` for full implementation details.*
 
-| Owner | Task | Deliverable |
-|---|---|---|
-| **Haseeb** | Add Coturn TURN server to WebRTC config | WebRTC call works under simulated CGNAT |
-| **Haseeb** | Implement STS logging schema in Firestore | `sts_readings` collection with correct schema |
-| **Saurabh** | RAG confidence gating — FAISS threshold + Tavily fallback | 50 queries logged with routing decisions |
-| **Saurabh** | Develop AQG LLM agent for patient query generation | Agent generates Flesch-Kincaid Grade 6 questions |
-| **Hameed** | FHIR R4 Patient + Observation resources | FHIR validation passes on write |
-| **Hameed** | PDPB consent modal on both dashboards | Consent stored in Firestore with timestamp |
-| **Vijay** | YOLO11n FP32 vs INT8 accuracy comparison on SCIN test set | mAP numbers in `scripts/benchmarks/results.csv` |
-| **Vijay** | Sophgo TPU latency measurement | FPS, inference time, power draw logged |
+### Week 1: Foundation & Resuscitation
+- **Haseeb:** Un-archive WebRTC and RAG. Establish exact Firestore schemas. Build WebRTC signaling utility module.
+- **Vijay:** Set up local YOLO training/inference harness.
+- **Saurabh:** Revive `rag_pipeline.py`, implement actual FAISS retrieval for clinical guidelines.
+- **Hameed:** Scaffold `patient-dashboard` app. Build the multilingual dynamic intake form.
 
-### Week 2 (Jun 23–29)
+### Week 2: Core Capability Development
+- **Haseeb:** Refine OCR pipeline accuracy. Build Doctor Matching algorithm in the Daemon.
+- **Vijay:** Implement STS signal processing on IoT streams. Output to Firestore.
+- **Saurabh:** Connect RAG pipeline to the `clinical_queries` Firestore queue.
+- **Hameed:** Scaffold `doctor-dashboard`. Add `<video>` tags and integrate WebRTC signaling.
 
-| Owner | Task | Deliverable |
-|---|---|---|
-| **Haseeb** | Implement WebRTC Insertable Streams for E2EE (SFrame) | E2EE video/vitals stream |
-| **Haseeb** | Develop OCR-based handwritten prescription parser (TrOCR + BioBERT) | JSON prescription output |
-| **Saurabh** | AQG validation on 50 simulated low-STS scenarios | LLM output meets clinical safety bounds |
-| **Hameed** | Drug interaction NLP: CYP450 pathway + 3-tier severity output | JSON response with `cyp450_pathway`, `severity` fields |
-| **Hameed** | Grad-CAM overlay on YOLO output in doctor dashboard | Colored pixel-attention overlay renders in UI |
-| **Vijay** | INT8 model tested on 3 real skin conditions | Per-class sensitivity/specificity table |
-| **Vijay** | ESP32-S3 I2S DMA optimization for MAX30102 | Zero-dropout 100Hz sampling |
+### Week 3: Subsystem Integration
+- **Haseeb:** Wire the Doctor Matching queue to the WebRTC room creation.
+- **Vijay:** Build `skin_inference` queue listener. Stream YOLO results to Firebase.
+- **Saurabh:** Improve RAG context injection (feed patient history into prompt automatically).
+- **Hameed:** Render YOLO bounding boxes and RAG text streams on the Doctor Dashboard.
 
-### Week 3 (Jun 30–Jul 6)
+### Week 4: End-to-End Stress Testing
+- **All:** Debug race conditions, WebRTC ICE connection failures, LLM timeouts, and OCR fuzzy matching misses.
+- **Haseeb:** Implement E2EE SFrame encryption on the WebRTC stream.
 
-| Owner | Task | Deliverable |
-|---|---|---|
-| **Haseeb** | Vitals Firestore streaming with STS score attached | Each vitals doc includes `sts_score` field |
-| **Haseeb** | Doctor dashboard shows per-sensor STS indicator | Live STS badge visible in UI |
-| **Saurabh** | Degradation-Aware Inference module | YOLO accepts STS as weighting factor |
-| **Hameed** | SHAP values for vital sign alerts in doctor UI | Bar chart shows feature contribution % |
-| **Vijay** | Cross-dataset YOLO test: SCIN train → HAM10000 test | Distribution shift mAP documented |
-| **Vijay** | Sophgo TPU Thermal & Power Profiling under 40°C | Latency vs Temp curve |
-
-### Weeks 4–5 (Jul 7–18)
-
-| Owner | Task | Deliverable |
-|---|---|---|
-| **Haseeb** | Full STS → Firestore → Dashboard integration test | End-to-end STS pipeline working |
-| **Haseeb** | Service Workers + offline queue implementation | Queue survives 10-minute connectivity loss |
-| **Saurabh** | ε-DP outbreak heatmap (ε=0.5, Laplace mechanism) | Heatmap renders with privacy guarantee |
-| **Saurabh** | Federated learning simulation: 2 nodes using Flower | Accuracy vs centralized baseline logged |
-| **Hameed** | Doctor + Patient dashboards complete | SUS usability walkthrough with team |
-| **Vijay** | PHMDS-India dataset: 20+ subjects collected | Dataset on HuggingFace with data card |
-| **Vijay** | Construct L1 Perception Rig with controlled lighting | Rig ready for dataset collection |
-
-### Week 6 (Jul 19–24)
-
-| Owner | Task | Deliverable |
-|---|---|---|
-| **Haseeb** | End-to-end hardware test + demo video | 3-minute demo recorded |
-| **Haseeb** | Write WebRTC QoE section for paper | Section draft in `docs/research/amtsa-paper-draft.md` |
-| **Saurabh** | Write RAG Gating + AQG results sections | Results tables in paper draft |
-| **Saurabh** | CHI LBW abstract (2 pages) | Submitted to Overleaf |
-| **Hameed** | Cloud security audit, drug NLP paper section | Section draft complete |
-| **Hameed** | Final presentation slides | Deck ready for defense |
-| **Vijay** | Write quantization benchmarks section | Results tables in paper draft |
-| **Vijay** | Final hardware demo + codebase freeze | `main` branch tagged `v1.0.0-capstone` |
+### Week 5: Evaluation & Defense Prep
+- **Vijay:** Generate accuracy metrics for YOLO and STS.
+- **Saurabh:** Generate qualitative accuracy metrics for RAG responses.
+- **Hameed:** UI polish and UX flow smoothing.
+- **Haseeb:** Final architecture documentation, code freeze, paper writing.
 
 ---
 
 ## PR Checklist
 
 Before opening a PR:
-
-- [ ] Code is in the correct module directory (see ownership map above)
-- [ ] Docstrings follow the AMTSA docstring format (see `.github/copilot-instructions/`)
-- [ ] Novel component PRs include a row in `scripts/benchmarks/results.csv`
-- [ ] No patient PII in logs (names/ABHA IDs must be hashed)
-- [ ] Firebase region is `asia-south1`
-- [ ] FHIR R4 validation passes (run `python scripts/validate_fhir.py`)
-- [ ] Tests pass: `pytest tests/ -v`
-- [ ] No `print()` in production code
-
----
-
-## Research Paper Sections Ownership
-
-| Section | Owner | Draft Due |
-|---|---|---|
-| Abstract + Introduction | Haseeb | Week 5 |
-| Related Work | Saurabh | Week 4 |
-| AMTSA Framework (STS, DAI, AQG) | Haseeb + Saurabh | Week 4 |
-| Experiments & Methodology | Vijay + Saurabh | Week 5 |
-| Results Tables | Vijay | Week 6 |
-| Drug Interaction NLP section | Hameed | Week 6 |
-| WebRTC QoE section | Haseeb | Week 6 |
-| Discussion + Conclusion | Haseeb | Week 6 |
-| References | All | Week 6 |
+- [ ] Code strictly belongs to your assigned module directory.
+- [ ] Integration occurs ONLY through Firestore Queue JSON schemas (No direct API imports between services).
+- [ ] No patient PII in logs (names/IDs must be hashed).
+- [ ] No `print()` in production code (use standard Python `logging`).
