@@ -11,7 +11,10 @@ export type ClinicStep =
   | "intake"
   | "summary"
   | "matching"
-  | "in-consultation";
+  | "in-consultation"
+  | "patient-type"
+  | "follow-up-check"
+  | "waiting";
 
 export type DoctorView =
   | "home"
@@ -67,6 +70,8 @@ export interface IntakeData {
   familyHistory: string;
 
   reports?: Array<{ name: string; size: string; date: string; type: string; content?: string }>;
+
+  locationRisk?: string;
 }
 
 /* ============================
@@ -74,14 +79,14 @@ export interface IntakeData {
 ============================ */
 
 export interface Vitals {
-  heartRate: number;
-  heartRateSTS: number;
+  heartRate: number | null;
+  heartRateSTS: number | null;
 
-  spo2: number;
-  spo2STS: number;
+  spo2: number | null;
+  spo2STS: number | null;
 
-  temperature: number;
-  temperatureSTS: number;
+  temperature: number | null;
+  temperatureSTS: number | null;
 
   timestamp: string;
 }

@@ -24,6 +24,27 @@ export default function WebRTCFeed({
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [isSimulated, setIsSimulated] = useState(false);
+  const [latency, setLatency] = useState(85);
+  const [packetLoss, setPacketLoss] = useState(0.2);
+
+  // Synchronize simulated WebRTC channel parameters with Admin Panel overrides
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const saved = localStorage.getItem("phmds_network_telemetry");
+      if (saved) {
+        try {
+          const net = JSON.parse(saved);
+          if (net.latency !== undefined) setLatency(net.latency);
+          if (net.packetLoss !== undefined) setPacketLoss(net.packetLoss);
+          if (net.patientVideo !== undefined) setVideoEnabled(net.patientVideo);
+          if (net.patientAudio !== undefined) setAudioEnabled(net.patientAudio);
+        } catch (e) {}
+      }
+    };
+    handleStorageChange();
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
 
   // Attempt to load the real camera stream
   useEffect(() => {
@@ -180,6 +201,13 @@ export default function WebRTCFeed({
       {videoEnabled && (
         <div className="absolute right-4 top-4 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 text-[10px] font-semibold text-emerald-400 tracking-wider uppercase animate-pulse">
           Connected
+        </div>
+      )}
+
+      {/* NETWORK QUALITY BADGE */}
+      {(latency > 120 || packetLoss > 1) && (
+        <div className="absolute right-4 bottom-18 rounded-lg bg-red-950/70 border border-red-900/50 px-2.5 py-1 text-[9px] font-bold text-red-450 backdrop-blur-md shadow-md">
+          ⚠️ Latency: {latency}ms | Loss: {packetLoss}%
         </div>
       )}
 

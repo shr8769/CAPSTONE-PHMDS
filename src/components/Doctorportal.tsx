@@ -114,7 +114,7 @@ export default function DoctorPortal({
             />
 
             <VitalsPanel
-              initial={session.vitals}
+              sessionId={session.id}
             />
           </div>
         </div>

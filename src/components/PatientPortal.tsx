@@ -6,9 +6,7 @@ import {
   CheckCircle,
   User,
   MapPin,
-  Calendar,
   Sparkles,
-  Globe,
   Activity,
   Clock,
   ArrowLeft,
@@ -21,6 +19,10 @@ import {
   TrendingUp,
   Minus,
   RefreshCw,
+  Video,
+  VideoOff,
+  PhoneOff,
+  Volume2,
 } from "lucide-react";
 
 import { Card, Button, Badge, StepIndicator } from "@/components/ui";
@@ -41,6 +43,10 @@ import type {
   Consultation,
   Doctor,
 } from "@/types";
+
+import WebRTCFeed from "./WebRTCFeed";
+import VitalsPanel from "./VitalsPanel";
+
 
 interface PatientPortalProps {
   onSessionCreated: (session: Session) => void;
@@ -85,11 +91,8 @@ export default function PatientPortal({
   const [languageSearch, setLanguageSearch] = useState("");
   const [showLanguageDropdown, setShowLanguageDropdown] = useState(false);
 
-  const [villageSearch, setVillageSearch] = useState("");
-  const [showVillageDropdown, setShowVillageDropdown] = useState(false);
-
-  const [districtSearch, setDistrictSearch] = useState("");
-  const [showDistrictDropdown, setShowDistrictDropdown] = useState(false);
+  // Village & District dropdown states have been removed for simplified inputs
+  const [currentSession, setCurrentSession] = useState<Session | null>(null);
 
   // Return Patient States
   const [matchedPatient, setMatchedPatient] = useState<Patient | null>(null);
@@ -115,25 +118,75 @@ export default function PatientPortal({
   // Weather Risk & Attachment States
   const [weatherData, setWeatherData] = useState<{ temp: number; humidity: number; riskFactor: string; riskDescription: string; locationName: string } | null>(null);
   const [attachedReports, setAttachedReports] = useState<Array<{ name: string; size: string; date: string; type: string; content?: string }>>([]);
+  void attachedReports; void setAttachedReports;
 
-  const fetchLocationRisk = async (districtName: string) => {
-    const coords: Record<string, { lat: number; lon: number }> = {
-      warangal: { lat: 17.9689, lon: 79.5941 },
-      "yadadri bhuvanagiri": { lat: 17.3486, lon: 78.9667 },
-      medak: { lat: 18.0463, lon: 78.2618 },
-      patna: { lat: 25.5941, lon: 85.1376 },
-      lucknow: { lat: 26.8467, lon: 80.9462 },
-      pune: { lat: 18.5204, lon: 73.8567 },
-      siddipet: { lat: 18.1018, lon: 78.8520 },
-      rangareddy: { lat: 17.3756, lon: 78.2863 },
-    };
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [geoCoords, setGeoCoords] = useState<{ lat: number; lon: number } | null>(null);
+  void geoCoords; // used for future coord-based features
 
-    const key = districtName.toLowerCase().trim();
-    const c = coords[key] || { lat: 17.9689, lon: 79.5941 }; // Default to Warangal
+  // Simulated WebRTC doctor feed overrides from Admin Control
+  const [doctorVideoEnabled, setDoctorVideoEnabled] = useState(true);
+  const [doctorAudioEnabled, setDoctorAudioEnabled] = useState(true);
+
+  const detectLocationAndRisk = () => {
+    setGeoLoading(true);
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          setGeoCoords({ lat: latitude, lon: longitude });
+          // Attempt to reverse geocode using public OSM nominatim
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+            const data = await res.json();
+            const city = data?.address ? (data.address.state_district || data.address.city || data.address.town || data.address.state || "Warangal Region") : "Warangal Region";
+            await fetchLocationRiskFromCoords(latitude, longitude, city);
+          } catch {
+            await fetchLocationRiskFromCoords(latitude, longitude, "Warangal Region");
+          }
+          setGeoLoading(false);
+        },
+        (error) => {
+          console.warn("Geolocation blocked or failed:", error);
+          setGeoLoading(false);
+          // Fallback to Warangal default
+          fetchLocationRisk("Warangal");
+        }
+      );
+    } else {
+      setGeoLoading(false);
+      fetchLocationRisk("Warangal");
+    }
+  };
+
+  const fetchLocationRiskFromCoords = async (lat: number, lon: number, cityName: string) => {
+    // 1. Check for Admin Panel environmental overrides first!
+    const keyPart = cityName.toLowerCase().trim().split(" ")[0]; // e.g. "Kothapalli" from "Kothapalli Region"
+    const keys = Object.keys(localStorage);
+    const overrideKey = keys.find(k => k.startsWith("phmds_climate_override_") && k.includes(keyPart));
+    
+    if (overrideKey) {
+      const savedOverride = localStorage.getItem(overrideKey);
+      if (savedOverride) {
+        try {
+          const payload = JSON.parse(savedOverride);
+          setWeatherData({
+            temp: payload.temp,
+            humidity: payload.humidity,
+            riskFactor: payload.riskFactor,
+            riskDescription: payload.riskDescription,
+            locationName: payload.locationName,
+          });
+          return; // Skip fetching from real API
+        } catch (e) {
+          console.error("Failed to parse climate override", e);
+        }
+      }
+    }
 
     try {
       const res = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,relative_humidity_2m&timezone=auto`
+        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m&timezone=auto`
       );
       const data = await res.json();
       if (data && data.current) {
@@ -159,25 +212,68 @@ export default function PatientPortal({
           humidity,
           riskFactor,
           riskDescription,
-          locationName: districtName || "Warangal Region",
+          locationName: cityName,
         });
       }
     } catch (err) {
-      console.error("Error fetching location weather data for skin risk prediction:", err);
-      // Fallback to simulated prediction
+      console.error("Error fetching coordinates weather:", err);
+      // Fallback
       setWeatherData({
         temp: 31,
         humidity: 76,
         riskFactor: "High Fungal (Tinea) Infection Risk",
         riskDescription: "Warm and humid conditions detected. Fungal propagation matches typical regional clinical observations.",
-        locationName: districtName || "Warangal Region",
+        locationName: cityName,
       });
     }
   };
 
-  // Suggestion Pools
-  const villageSuggestions = ["Kothapalli", "Mahabubabad", "Narsampet", "Ramnagar", "Kalyanpur", "Sultanpur", "Choutuppal", "Gajwel"];
-  const districtSuggestions = ["Warangal", "Yadadri Bhuvanagiri", "Medak", "Patna", "Lucknow", "Pune", "Rangareddy", "Siddipet"];
+  const fetchLocationRisk = async (districtName: string) => {
+    const coords: Record<string, { lat: number; lon: number }> = {
+      warangal: { lat: 17.9689, lon: 79.5941 },
+      "yadadri bhuvanagiri": { lat: 17.3486, lon: 78.9667 },
+      medak: { lat: 18.0463, lon: 78.2618 },
+      patna: { lat: 25.5941, lon: 85.1376 },
+      lucknow: { lat: 26.8467, lon: 80.9462 },
+      pune: { lat: 18.5204, lon: 73.8567 },
+      siddipet: { lat: 18.1018, lon: 78.8520 },
+      rangareddy: { lat: 17.3756, lon: 78.2863 },
+    };
+
+    const key = districtName.toLowerCase().trim();
+    const c = coords[key] || { lat: 17.9689, lon: 79.5941 }; // Default to Warangal
+
+    await fetchLocationRiskFromCoords(c.lat, c.lon, districtName);
+  };
+
+  // Run automatically on component load and listen to storage events
+  useEffect(() => {
+    detectLocationAndRisk();
+
+    const handleStorageChange = () => {
+      if (patient.district) {
+        fetchLocationRisk(patient.district);
+      } else {
+        detectLocationAndRisk();
+      }
+
+      // Sync doctor incoming stream settings from Admin Panel overrides
+      const savedNet = localStorage.getItem("phmds_network_telemetry");
+      if (savedNet) {
+        try {
+          const net = JSON.parse(savedNet);
+          if (net.doctorVideo !== undefined) setDoctorVideoEnabled(net.doctorVideo);
+          if (net.doctorAudio !== undefined) setDoctorAudioEnabled(net.doctorAudio);
+        } catch (e) {}
+      }
+    };
+
+    handleStorageChange();
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, [patient.district]);
+
+  // Suggestion Pools (Village & District pools removed)
   const treatmentSuggestions = [
     "None",
     "Home remedies (coconut oil, neem paste, turmeric)",
@@ -375,7 +471,11 @@ export default function PatientPortal({
 
   // Calculate doctor matching score
   const calculateBestDoctor = (patientLang: string): Doctor => {
-    const ratedDoctors = mockDoctors.map((doc) => {
+    // Read from localStorage to respect Admin Panel availability and caseload overrides
+    const registry = localStorage.getItem("phmds_doctors_registry");
+    const currentDoctors = registry ? JSON.parse(registry) : mockDoctors;
+
+    const ratedDoctors = currentDoctors.map((doc: Doctor) => {
       // 1. Specialty Match: 50 pts if Dermatologist, 10 pts otherwise
       const specialtyScore = doc.specialty === "Dermatology" ? 50 : 10;
       
@@ -399,8 +499,8 @@ export default function PatientPortal({
     });
 
     // Sort by score descending and return the best one
-    ratedDoctors.sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
-    return ratedDoctors[0] || mockDoctors[0];
+    ratedDoctors.sort((a: Doctor & { matchScore: number }, b: Doctor & { matchScore: number }) => (b.matchScore || 0) - (a.matchScore || 0));
+    return ratedDoctors[0] || currentDoctors[0];
   };
 
   // Final Session Creation
@@ -417,6 +517,11 @@ export default function PatientPortal({
       intake,
     };
 
+    const enrichedIntake: IntakeData = {
+      ...intake,
+      locationRisk: weatherData ? `${weatherData.riskFactor}: ${weatherData.riskDescription} (${weatherData.locationName})` : "Standard Environmental Risk (Warangal Region)",
+    };
+
     const session: Session = {
       id: `SES-${Date.now()}`,
       patient: {
@@ -424,14 +529,14 @@ export default function PatientPortal({
         id: patient.id || `PAT-${Date.now().toString().slice(-4)}`,
         registeredDate: patient.registeredDate || new Date().toISOString(),
       },
-      intake,
+      intake: enrichedIntake,
       vitals: {
-        heartRate: 78,
-        heartRateSTS: 0.96,
-        spo2: 98,
-        spo2STS: 0.95,
-        temperature: 98.6,
-        temperatureSTS: 0.94,
+        heartRate: null,
+        heartRateSTS: null,
+        spo2: null,
+        spo2STS: null,
+        temperature: null,
+        temperatureSTS: null,
         timestamp: new Date().toISOString(),
       },
       consultation,
@@ -469,6 +574,7 @@ export default function PatientPortal({
       },
     };
 
+    setCurrentSession(session);
     onSessionCreated(session);
     setStep("in-consultation");
   };
@@ -497,6 +603,7 @@ export default function PatientPortal({
       allergies: "",
       familyHistory: "",
     });
+    setCurrentSession(null);
     setSearchValue("");
     setSearchError("");
     setMatchedPatient(null);
@@ -514,12 +621,6 @@ export default function PatientPortal({
   // Filter lists for autocomplete
   const filteredLanguages = languageOptions.filter(l => 
     l.toLowerCase().includes(languageSearch.toLowerCase())
-  );
-  const filteredVillages = villageSuggestions.filter(v => 
-    v.toLowerCase().includes(villageSearch.toLowerCase())
-  );
-  const filteredDistricts = districtSuggestions.filter(d => 
-    d.toLowerCase().includes(districtSearch.toLowerCase())
   );
 
   return (
@@ -548,6 +649,33 @@ export default function PatientPortal({
       {/* 1. WELCOME SCREEN */}
       {step === "welcome" && (
         <Card className="p-8 border border-slate-200 bg-white shadow-xl hover:shadow-2xl transition-all duration-300">
+          {/* Running Location Outbreak Predictor Widget */}
+          {weatherData && (
+            <div className="mb-6 p-4 rounded-xl border border-indigo-100 bg-indigo-50/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs animate-slide-up shadow-sm">
+              <div className="flex items-start gap-2.5">
+                <MapPin className="h-5 w-5 text-indigo-500 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-slate-800">
+                    Running Location: <span className="text-indigo-650 font-extrabold">{weatherData.locationName}</span> (Temp: {weatherData.temp}°C, Humidity: {weatherData.humidity}%)
+                  </p>
+                  <p className="text-slate-500 font-medium mt-1">
+                    <span className="font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-150 uppercase text-[9px] mr-1.5">
+                      {weatherData.riskFactor}
+                    </span>
+                    {weatherData.riskDescription}
+                  </p>
+                </div>
+              </div>
+              <button 
+                onClick={detectLocationAndRisk}
+                disabled={geoLoading}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 text-[10px] uppercase shadow-sm transition active:scale-95 shrink-0 flex items-center gap-1 cursor-pointer"
+              >
+                <RefreshCw className={`h-3 w-3 ${geoLoading ? "animate-spin" : ""}`} /> {geoLoading ? "Detecting..." : "Detect"}
+              </button>
+            </div>
+          )}
+
           <div className="text-center max-w-2xl mx-auto mb-8">
             <h2 className="text-2xl font-bold text-slate-900">Consultation Dashboard</h2>
             <p className="text-slate-500 mt-2 text-sm leading-relaxed">
@@ -983,86 +1111,40 @@ export default function PatientPortal({
               )}
             </div>
 
-            {/* Village with suggestions */}
-            <div className="flex flex-col gap-1.5 relative">
+            {/* Village Input (Suggestions Removed) */}
+            <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Village *</label>
               <input
-                placeholder="Search or Enter Village"
+                placeholder="Enter Village Name"
                 required
                 className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
                 value={patient.village}
-                onFocus={() => {
-                  setShowVillageDropdown(true);
-                  setVillageSearch(patient.village);
-                }}
                 onChange={(e) => {
                   setPatient({ ...patient, village: e.target.value });
-                  setVillageSearch(e.target.value);
+                  if (patient.district) {
+                    fetchLocationRisk(patient.district);
+                  }
                 }}
-                onBlur={() => setTimeout(() => setShowVillageDropdown(false), 200)}
               />
-              {showVillageDropdown && (
-                <ul className="absolute left-0 right-0 top-full mt-1.5 max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl z-50 py-1.5 divide-y divide-slate-50 animate-slide-up">
-                  {filteredVillages.length > 0 ? (
-                    filteredVillages.map((vil) => (
-                      <li
-                        key={vil}
-                        onMouseDown={() => {
-                          setPatient({ ...patient, village: vil });
-                          setVillageSearch(vil);
-                          setShowVillageDropdown(false);
-                        }}
-                        className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-indigo-55 hover:text-indigo-700 cursor-pointer transition-colors"
-                      >
-                        {vil}
-                      </li>
-                    ))
-                  ) : (
-                    <li className="px-4 py-2.5 text-xs text-slate-400">Create "{villageSearch}"</li>
-                  )}
-                </ul>
-              )}
             </div>
 
-            {/* District with suggestions */}
-            <div className="flex flex-col gap-1.5 relative">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">District *</label>
+            {/* District/Town Input (Suggestions Removed) */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">District / Town *</label>
               <input
-                placeholder="Search or Enter District"
+                placeholder="Enter District or Town Name"
                 required
                 className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
                 value={patient.district}
-                onFocus={() => {
-                  setShowDistrictDropdown(true);
-                  setDistrictSearch(patient.district);
-                }}
                 onChange={(e) => {
                   setPatient({ ...patient, district: e.target.value });
-                  setDistrictSearch(e.target.value);
                 }}
-                onBlur={() => setTimeout(() => setShowDistrictDropdown(false), 200)}
+                onBlur={() => {
+                  if (patient.district.trim()) {
+                    fetchLocationRisk(patient.district);
+                  }
+                }}
               />
-              {showDistrictDropdown && (
-                <ul className="absolute left-0 right-0 top-full mt-1.5 max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl z-50 py-1.5 divide-y divide-slate-50 animate-slide-up">
-                  {filteredDistricts.length > 0 ? (
-                    filteredDistricts.map((dist) => (
-                      <li
-                        key={dist}
-                        onMouseDown={() => {
-                          setPatient({ ...patient, district: dist });
-                          setDistrictSearch(dist);
-                          setShowDistrictDropdown(false);
-                        }}
-                        className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-indigo-55 hover:text-indigo-700 cursor-pointer transition-colors"
-                      >
-                        {dist}
-                      </li>
-                    ))
-                  ) : (
-                    <li className="px-4 py-2.5 text-xs text-slate-400">Create "{districtSearch}"</li>
-                  )}
-                </ul>
-              )}
             </div>
           </div>
 
@@ -1711,24 +1793,158 @@ export default function PatientPortal({
         </Card>
       )}
 
-      {/* 9. CONSULTATION SESSION CREATED */}
-      {step === "in-consultation" && (
-        <Card className="p-8 text-center bg-white border border-slate-200 shadow-xl max-w-md mx-auto">
-          <div className="relative w-20 h-20 mx-auto mb-6 flex items-center justify-center rounded-full bg-emerald-50 border-2 border-emerald-100 shadow-md">
-            <CheckCircle className="h-10 w-10 text-emerald-600 animate-pulse" />
-          </div>
+      {/* 9. ACTIVE VIDEO CONSULTATION ROOM (PATIENT SIDE) */}
+      {step === "in-consultation" && assignedDoctor && (
+        <div className="animate-fade-in space-y-6 max-w-5xl mx-auto">
+          {/* Header Status Bar */}
+          <Card className="p-4 bg-gradient-to-r from-indigo-900 to-indigo-950 text-white border-0 shadow-lg rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+                <Video className="h-5 w-5 animate-pulse" />
+              </div>
+              <div>
+                <h3 className="font-extrabold text-sm tracking-tight text-indigo-50">Active Video Consultation Room</h3>
+                <p className="text-[10px] text-indigo-300 font-semibold uppercase tracking-wider">
+                  Connected to Dr. {assignedDoctor.name} • {assignedDoctor.specialty}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="flex h-2.5 w-2.5 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/50 border border-emerald-900/50 px-2 py-0.5 rounded uppercase tracking-wider">
+                Telemetry Synced
+              </span>
+              <Button
+                variant="outline"
+                className="py-1 h-7 text-[10px] font-bold border-indigo-800 text-indigo-300 bg-indigo-950/20 hover:bg-indigo-900/40 uppercase"
+                onClick={onSwitchToDoctor}
+              >
+                Switch to Doctor View
+              </Button>
+            </div>
+          </Card>
 
-          <h2 className="text-xl font-bold text-slate-900">Session Created</h2>
-          <p className="mt-2 text-xs text-slate-505 max-w-[300px] mx-auto leading-relaxed">
-            Telemetry links and consultation channels are now active. Switch to the **Doctor Portal** to commence consultation.
-          </p>
+          {/* Consultation Grid */}
+          <div className="grid gap-6 lg:grid-cols-3">
+            {/* Left: Video Streams */}
+            <div className="lg:col-span-2 space-y-4">
+              <div className="grid gap-4 md:grid-cols-2">
+                {/* Patient WebRTC Video feed */}
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Patient Local Camera Feed</span>
+                  <WebRTCFeed onEnd={resetFlow} />
+                </div>
 
-          <div className="mt-8">
-            <Button className="w-full font-bold py-3.5" onClick={onSwitchToDoctor}>
-              Open Doctor Dashboard <ArrowRight className="h-4 w-4" />
-            </Button>
+                {/* Doctor Simulated Stream */}
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Incoming Doctor Stream</span>
+                  <Card className="relative flex aspect-video items-center justify-center overflow-hidden bg-slate-950 border border-slate-800 shadow-xl rounded-2xl group">
+                    {doctorVideoEnabled ? (
+                      /* Simulated Doctor Video Avatar */
+                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-indigo-950/40 to-slate-950 text-slate-350">
+                        <div className="absolute w-32 h-32 rounded-full bg-indigo-500/5 animate-pulse duration-3000" />
+                        <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-slate-800 border-2 border-indigo-500 text-white shadow-2xl mb-3">
+                          <span className="text-2xl">👤</span>
+                          <span className="absolute bottom-0 right-0 flex h-3.5 w-3.5">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+                          </span>
+                        </div>
+                        <div className="text-center z-10">
+                          <h4 className="font-extrabold text-sm text-slate-200">Dr. {assignedDoctor.name}</h4>
+                          <p className="text-[9px] text-indigo-400 font-bold tracking-widest uppercase mt-0.5">Dermatology Tele-Consultant</p>
+                          <p className="text-[10px] text-slate-500 mt-2 bg-slate-900/80 px-2.5 py-0.5 rounded-full border border-slate-800 font-medium">
+                            {doctorAudioEnabled ? "🎙️ Mic Connected" : "🔇 Mic Muted"} • 1080p Link
+                          </p>
+                        </div>
+                        {/* Audio visualizer */}
+                        {doctorAudioEnabled && (
+                          <div className="absolute bottom-4 flex gap-1 h-4">
+                            {[...Array(6)].map((_, i) => (
+                              <div
+                                key={i}
+                                className="w-0.5 bg-indigo-400 rounded-full animate-pulse"
+                                style={{
+                                  height: `${Math.floor(Math.random() * 12) + 4}px`,
+                                  animationDelay: `${i * 0.1}s`,
+                                }}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      /* Camera Muted Feed */
+                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 text-slate-350 select-none">
+                        <div className="p-3.5 rounded-full bg-slate-850 border border-slate-800 mb-2">
+                          <VideoOff className="h-8 w-8 text-rose-500" />
+                        </div>
+                        <h4 className="font-extrabold text-xs text-slate-300">Dr. {assignedDoctor.name}</h4>
+                        <p className="text-[9px] text-slate-500 tracking-wider uppercase mt-0.5">Camera feed disabled by remote user</p>
+                        <p className="text-[10px] text-slate-550 mt-2 bg-slate-950 px-2.5 py-0.5 rounded-full border border-slate-800 font-bold">
+                          {doctorAudioEnabled ? "🎙️ Mic Connected" : "🔇 Mic Muted"}
+                        </p>
+                      </div>
+                    )}
+                  </Card>
+                </div>
+              </div>
+
+              {/* Shared Chat Console */}
+              <Card className="p-4 bg-white border border-slate-200 shadow-sm flex flex-col gap-3">
+                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+                  <Volume2 className="h-4 w-4 text-indigo-500" /> Consult Assistant Speech-to-Text Transcript
+                </h4>
+                <div className="bg-slate-50 rounded-xl p-3 border border-slate-105 min-h-[80px] max-h-28 overflow-y-auto text-xs text-slate-600 leading-relaxed italic">
+                  <p className="mb-2"><strong>[00:02] Doctor:</strong> Welcome Ramesh, I see your medical intake details showing skin inflammation on your hand. Let's do a quick physical examination.</p>
+                  <p className="text-indigo-650"><strong>[00:15] AI Assistant:</strong> Real-time YOLO detection identifies: Erythematous Lesion (91% confidence).</p>
+                </div>
+              </Card>
+            </div>
+
+            {/* Right: Vitals sync */}
+            <div className="space-y-4">
+              <VitalsPanel sessionId={currentSession ? currentSession.id : `SES-TEMP`} />
+
+              <Card className="p-5 bg-white border border-slate-200 shadow-sm space-y-4">
+                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide pb-2 border-b border-slate-100">
+                  Telemetry & Case Details
+                </h4>
+                <div className="space-y-3 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-semibold">Consultation ID:</span>
+                    <span className="font-mono font-bold text-slate-700">{currentSession ? currentSession.id : "SES-TEMP"}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-semibold">Matched Doctor:</span>
+                    <span className="font-bold text-slate-700">Dr. {assignedDoctor.name}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-semibold">Running Region:</span>
+                    <span className="font-bold text-slate-700">{patient.district || "Default"}</span>
+                  </div>
+                  {weatherData && (
+                    <div className="p-3 bg-amber-50/50 border border-amber-100 rounded-xl text-[11px] text-amber-800 leading-relaxed font-medium">
+                      ⚠️ <strong>Regional Outbreak Precaution:</strong> {weatherData.riskFactor} is active in this clinic's operating area.
+                    </div>
+                  )}
+                </div>
+                <div className="pt-2">
+                  <Button
+                    variant="outline"
+                    className="w-full font-bold py-3.5 border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl text-xs flex items-center justify-center gap-2"
+                    onClick={resetFlow}
+                  >
+                    <PhoneOff className="h-4 w-4" /> End Consultation Call
+                  </Button>
+                </div>
+              </Card>
+            </div>
           </div>
-        </Card>
+        </div>
       )}
     </div>
   );

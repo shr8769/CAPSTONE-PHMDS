@@ -54,12 +54,12 @@ export default function ConsultationView({ onBack }: Props) {
     const interval = setInterval(() => {
       setVitals(v => ({
         ...v,
-        heartRate: v.heartRate + Math.floor(Math.random() * 5) - 2,
-        heartRateSTS: Math.min(1, Math.max(0.8, v.heartRateSTS + (Math.random() - 0.5) * 0.02)),
-        spo2: Math.min(100, Math.max(94, v.spo2 + Math.floor(Math.random() * 3) - 1)),
-        spo2STS: Math.min(1, Math.max(0.8, v.spo2STS + (Math.random() - 0.5) * 0.02)),
-        temperature: +(v.temperature + (Math.random() - 0.5) * 0.2).toFixed(1),
-        temperatureSTS: Math.min(1, Math.max(0.8, v.temperatureSTS + (Math.random() - 0.5) * 0.02)),
+        heartRate: (v.heartRate ?? 80) + Math.floor(Math.random() * 5) - 2,
+        heartRateSTS: Math.min(1, Math.max(0.8, (v.heartRateSTS ?? 0.95) + (Math.random() - 0.5) * 0.02)),
+        spo2: Math.min(100, Math.max(94, (v.spo2 ?? 98) + Math.floor(Math.random() * 3) - 1)),
+        spo2STS: Math.min(1, Math.max(0.8, (v.spo2STS ?? 0.95) + (Math.random() - 0.5) * 0.02)),
+        temperature: +((v.temperature ?? 98.6) + (Math.random() - 0.5) * 0.2).toFixed(1),
+        temperatureSTS: Math.min(1, Math.max(0.8, (v.temperatureSTS ?? 0.95) + (Math.random() - 0.5) * 0.02)),
         timestamp: new Date().toISOString(),
       }));
     }, 3000);
@@ -347,18 +347,18 @@ export default function ConsultationView({ onBack }: Props) {
                   </h3>
 
                   <VitalCard
-                    label="Heart Rate" value={vitals.heartRate} unit="bpm"
-                    sts={vitals.heartRateSTS}
+                    label="Heart Rate" value={vitals.heartRate ?? '--'} unit="bpm"
+                    sts={vitals.heartRateSTS ?? 0}
                     icon={<Heart className="w-5 h-5" />} color="red"
                   />
                   <VitalCard
-                    label="SpO₂" value={vitals.spo2} unit="%"
-                    sts={vitals.spo2STS}
+                    label="SpO₂" value={vitals.spo2 ?? '--'} unit="%"
+                    sts={vitals.spo2STS ?? 0}
                     icon={<Wind className="w-5 h-5" />} color="blue"
                   />
                   <VitalCard
-                    label="Temperature" value={vitals.temperature} unit="°F"
-                    sts={vitals.temperatureSTS}
+                    label="Temperature" value={vitals.temperature ?? '--'} unit="°F"
+                    sts={vitals.temperatureSTS ?? 0}
                     icon={<Thermometer className="w-5 h-5" />} color="amber"
                   />
 
@@ -372,9 +372,9 @@ export default function ConsultationView({ onBack }: Props) {
                       trustworthy data. Below 0.70 suggests sensor calibration or connectivity issues.
                     </p>
                     <div className="flex items-center gap-4 mt-3">
-                      <STSGauge value={vitals.heartRateSTS} label="HR" size={48} />
-                      <STSGauge value={vitals.spo2STS} label="SpO₂" size={48} />
-                      <STSGauge value={vitals.temperatureSTS} label="Temp" size={48} />
+                      <STSGauge value={vitals.heartRateSTS ?? 0} label="HR" size={48} />
+                      <STSGauge value={vitals.spo2STS ?? 0} label="SpO₂" size={48} />
+                      <STSGauge value={vitals.temperatureSTS ?? 0} label="Temp" size={48} />
                     </div>
                   </div>
                 </div>
