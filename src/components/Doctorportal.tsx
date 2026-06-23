@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   User,
   Globe,
   Calendar,
   Stethoscope,
   X,
+  VideoOff,
+  Activity,
 } from "lucide-react";
 
 import { Card, Button, Badge } from "@/components/ui";
@@ -32,6 +34,20 @@ export default function DoctorPortal({
 }: DoctorPortalProps) {
   const [latestPrescription, setLatestPrescription] =
     useState<Prescription | null>(null);
+
+  const [webrtcEnabled, setWebrtcEnabled] = useState<boolean>(true);
+  const [vitalsEnabled, setVitalsEnabled] = useState<boolean>(true);
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setWebrtcEnabled(localStorage.getItem("phmds_toggle_webrtc") !== "false");
+      setVitalsEnabled(localStorage.getItem("phmds_toggle_vitals") !== "false");
+    };
+
+    handleStorageChange();
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
 
   return (
     <div className="mx-auto max-w-7xl p-4 lg:p-6">
@@ -100,7 +116,15 @@ export default function DoctorPortal({
           </Card>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <WebRTCFeed onEnd={onEndSession} />
+            {webrtcEnabled ? (
+              <WebRTCFeed onEnd={onEndSession} />
+            ) : (
+              <div className="aspect-video bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center text-slate-400 shadow-inner">
+                <VideoOff className="h-12 w-12 text-slate-500 mb-4" />
+                <h3 className="font-bold text-slate-300">WebRTC Disabled</h3>
+                <p className="text-xs mt-1">Video calling is currently offline.</p>
+              </div>
+            )}
 
             {session.yolo && (
               <AIStream yolo={session.yolo} />
@@ -113,9 +137,15 @@ export default function DoctorPortal({
               intake={session.intake}
             />
 
-            <VitalsPanel
-              sessionId={session.id}
-            />
+            {vitalsEnabled ? (
+              <VitalsPanel sessionId={session.id} />
+            ) : (
+              <Card className="p-6 bg-slate-100 border border-slate-200 shadow-sm text-center flex flex-col justify-center">
+                <Activity className="h-8 w-8 text-slate-400 mx-auto mb-3" />
+                <h3 className="font-bold text-slate-700">Vitals Monitor Offline</h3>
+                <p className="text-xs text-slate-500 mt-1">IoT telemetry has been disabled.</p>
+              </Card>
+            )}
           </div>
         </div>
 

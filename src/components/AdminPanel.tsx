@@ -56,6 +56,20 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
   const [activeOutbreak, setActiveOutbreak] = useState<string>("None");
   const [outbreakAlerts, setOutbreakAlerts] = useState<Record<string, string>>({});
 
+  // --- Feature toggles states ---
+  const [intakeEnabled, setIntakeEnabled] = useState<boolean>(true);
+  const [prescriptionEnabled, setPrescriptionEnabled] = useState<boolean>(true);
+  const [webrtcEnabled, setWebrtcEnabled] = useState<boolean>(true);
+  const [vitalsEnabled, setVitalsEnabled] = useState<boolean>(true);
+  const [aiAssistantEnabled, setAiAssistantEnabled] = useState<boolean>(true);
+
+  // --- Login Bypass & Locked Accounts states ---
+  const [bypassLogins, setBypassLogins] = useState<boolean>(false);
+  const [lockedAccounts, setLockedAccounts] = useState<Record<string, boolean>>({
+    "9876543210": false,
+    "DR001": false,
+  });
+
   // --- Mock System Console logs ---
   const [logs, setLogs] = useState<string[]>([
     "⚙️ System Console Initialized...",
@@ -68,7 +82,14 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
     setLogs(prev => [`[${timestamp}] ${msg}`, ...prev.slice(0, 19)]);
   };
 
-  // Initialize doctor registry
+  // Helper to save toggles to localStorage and dispatch event
+  const handleToggleChange = (key: string, value: any, logMsg: string) => {
+    localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event("storage"));
+    addLog(logMsg);
+  };
+
+  // Initialize registries and flags
   useEffect(() => {
     const saved = localStorage.getItem("phmds_doctors_registry");
     if (saved) {
@@ -101,6 +122,23 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
     if (savedOutbreaks) {
       try {
         setOutbreakAlerts(JSON.parse(savedOutbreaks));
+      } catch {}
+    }
+
+    // Load feature flags
+    setIntakeEnabled(localStorage.getItem("phmds_toggle_intake") !== "false");
+    setPrescriptionEnabled(localStorage.getItem("phmds_toggle_prescription") !== "false");
+    setWebrtcEnabled(localStorage.getItem("phmds_toggle_webrtc") !== "false");
+    setVitalsEnabled(localStorage.getItem("phmds_toggle_vitals") !== "false");
+    setAiAssistantEnabled(localStorage.getItem("phmds_toggle_ai_assistant") !== "false");
+
+    // Load login overrides
+    setBypassLogins(localStorage.getItem("phmds_override_bypass_logins") === "true");
+    
+    const savedLocks = localStorage.getItem("phmds_locked_accounts");
+    if (savedLocks) {
+      try {
+        setLockedAccounts(JSON.parse(savedLocks));
       } catch {}
     }
   }, []);
@@ -659,6 +697,213 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
             </div>
           </Card>
 
+          {/* 4. DASHBOARD SECTIONS & FEATURE TOGGLES */}
+          <Card className="p-5 border border-slate-200 bg-white shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+                <Sliders className="h-4 w-4 text-indigo-500 animate-pulse" /> Dashboard Sections & Feature Toggles
+              </h3>
+              <Badge variant="info">Realtime Sync</Badge>
+            </div>
+
+            <p className="text-xs text-slate-400 leading-relaxed font-medium">
+              If any dashboard component fails or needs maintenance, turn it off. Disabling a feature replaces that UI block with a maintenance warning instantly across all user screens.
+            </p>
+
+            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 text-xs pt-1">
+              {/* Intake toggle */}
+              <button
+                onClick={() => {
+                  const nextVal = !intakeEnabled;
+                  setIntakeEnabled(nextVal);
+                  handleToggleChange("phmds_toggle_intake", nextVal, `⚙️ Patient Intake Wizard set to: ${nextVal ? 'ENABLED' : 'DISABLED (Maintenance Mode)'}`);
+                }}
+                className={`flex flex-col gap-1.5 p-3 rounded-xl border text-left font-bold transition-all cursor-pointer ${
+                  intakeEnabled
+                    ? "bg-indigo-50/50 border-indigo-200 text-indigo-900"
+                    : "bg-red-50/40 border-red-200 text-red-900"
+                }`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span className="font-extrabold">Patient Intake Wizard</span>
+                  <span className={`w-2 h-2 rounded-full ${intakeEnabled ? 'bg-indigo-650' : 'bg-red-500 animate-ping'}`} />
+                </div>
+                <span className="text-[10px] text-slate-400 font-medium">Registration and symptoms flow</span>
+              </button>
+
+              {/* Prescription toggle */}
+              <button
+                onClick={() => {
+                  const nextVal = !prescriptionEnabled;
+                  setPrescriptionEnabled(nextVal);
+                  handleToggleChange("phmds_toggle_prescription", nextVal, `⚙️ Doctor Prescription Panel set to: ${nextVal ? 'ENABLED' : 'DISABLED (Maintenance Mode)'}`);
+                }}
+                className={`flex flex-col gap-1.5 p-3 rounded-xl border text-left font-bold transition-all cursor-pointer ${
+                  prescriptionEnabled
+                    ? "bg-indigo-50/50 border-indigo-200 text-indigo-900"
+                    : "bg-red-50/40 border-red-200 text-red-900"
+                }`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span className="font-extrabold">Prescription Workspace</span>
+                  <span className={`w-2 h-2 rounded-full ${prescriptionEnabled ? 'bg-indigo-650' : 'bg-red-500 animate-ping'}`} />
+                </div>
+                <span className="text-[10px] text-slate-400 font-medium">Physician medicine order pane</span>
+              </button>
+
+              {/* WebRTC toggle */}
+              <button
+                onClick={() => {
+                  const nextVal = !webrtcEnabled;
+                  setWebrtcEnabled(nextVal);
+                  handleToggleChange("phmds_toggle_webrtc", nextVal, `⚙️ Live WebRTC Video Streams set to: ${nextVal ? 'ENABLED' : 'DISABLED (Maintenance Mode)'}`);
+                }}
+                className={`flex flex-col gap-1.5 p-3 rounded-xl border text-left font-bold transition-all cursor-pointer ${
+                  webrtcEnabled
+                    ? "bg-indigo-50/50 border-indigo-200 text-indigo-900"
+                    : "bg-red-50/40 border-red-200 text-red-900"
+                }`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span className="font-extrabold">WebRTC Call Room</span>
+                  <span className={`w-2 h-2 rounded-full ${webrtcEnabled ? 'bg-indigo-650' : 'bg-red-500 animate-ping'}`} />
+                </div>
+                <span className="text-[10px] text-slate-400 font-medium">Video call links and cameras</span>
+              </button>
+
+              {/* Vitals toggle */}
+              <button
+                onClick={() => {
+                  const nextVal = !vitalsEnabled;
+                  setVitalsEnabled(nextVal);
+                  handleToggleChange("phmds_toggle_vitals", nextVal, `⚙️ IoT Vitals Panel set to: ${nextVal ? 'ENABLED' : 'DISABLED (Maintenance Mode)'}`);
+                }}
+                className={`flex flex-col gap-1.5 p-3 rounded-xl border text-left font-bold transition-all cursor-pointer ${
+                  vitalsEnabled
+                    ? "bg-indigo-50/50 border-indigo-200 text-indigo-900"
+                    : "bg-red-50/40 border-red-200 text-red-900"
+                }`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span className="font-extrabold">IoT Vitals Panel</span>
+                  <span className={`w-2 h-2 rounded-full ${vitalsEnabled ? 'bg-indigo-650' : 'bg-red-500 animate-ping'}`} />
+                </div>
+                <span className="text-[10px] text-slate-400 font-medium">Real-time vital stats display</span>
+              </button>
+
+              {/* AI Assistant toggle */}
+              <button
+                onClick={() => {
+                  const nextVal = !aiAssistantEnabled;
+                  setAiAssistantEnabled(nextVal);
+                  handleToggleChange("phmds_toggle_ai_assistant", nextVal, `⚙️ AI Clinical Assistant set to: ${nextVal ? 'ENABLED' : 'DISABLED (Maintenance Mode)'}`);
+                }}
+                className={`flex flex-col gap-1.5 p-3 rounded-xl border text-left font-bold transition-all cursor-pointer ${
+                  aiAssistantEnabled
+                    ? "bg-indigo-50/50 border-indigo-200 text-indigo-900"
+                    : "bg-red-50/40 border-red-200 text-red-900"
+                }`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span className="font-extrabold">AI Decision Assistant</span>
+                  <span className={`w-2 h-2 rounded-full ${aiAssistantEnabled ? 'bg-indigo-650' : 'bg-red-500 animate-ping'}`} />
+                </div>
+                <span className="text-[10px] text-slate-400 font-medium">AI transcription and analytics</span>
+              </button>
+            </div>
+          </Card>
+
+          {/* 5. USER AUTHENTICATION & LOGIN CONTROLS */}
+          <Card className="p-5 border border-slate-200 bg-white shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+                <Lock className="h-4 w-4 text-indigo-500" /> User Credentials & Account Locks
+              </h3>
+              <Badge variant="outline" className="border-indigo-200 text-indigo-600 bg-indigo-50/45">Auth Control</Badge>
+            </div>
+
+            <p className="text-xs text-slate-400 leading-relaxed font-medium">
+              Resolve user login failures, override account access locks in emergency cases, or configure auth policy bypass.
+            </p>
+
+            <div className="space-y-3 pt-1">
+              {/* Login bypass button */}
+              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p className="text-xs font-bold text-slate-800">Auth Validation Bypass</p>
+                  <p className="text-[10px] text-slate-450 mt-0.5">Let users login automatically without credentials checks</p>
+                </div>
+                <button
+                  onClick={() => {
+                    const nextVal = !bypassLogins;
+                    setBypassLogins(nextVal);
+                    handleToggleChange("phmds_override_bypass_logins", nextVal, `⚙️ Login Bypass override changed to: ${nextVal ? 'ENABLED (Logins Bypassed)' : 'DISABLED (Gated)'}`);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    bypassLogins
+                      ? "bg-red-100 text-red-700 border border-red-200 font-black animate-pulse"
+                      : "bg-slate-200 text-slate-700 border border-slate-300"
+                  }`}
+                >
+                  {bypassLogins ? "BYPASS: ON" : "BYPASS: OFF"}
+                </button>
+              </div>
+
+              {/* Locked/Unlocked accounts table */}
+              <div className="border border-slate-100 rounded-xl overflow-hidden text-xs">
+                <div className="bg-slate-50 border-b border-slate-150 px-3.5 py-2 flex items-center justify-between text-[10px] font-black uppercase text-slate-500 tracking-wider">
+                  <span>User Account / ID</span>
+                  <span>Access State</span>
+                </div>
+                
+                <div className="divide-y divide-slate-100 bg-white">
+                  {/* Patient phone lock toggle */}
+                  <div className="px-3.5 py-2.5 flex items-center justify-between font-medium">
+                    <div>
+                      <p className="font-bold text-slate-850">Patient: 9876543210</p>
+                      <p className="text-[9px] text-slate-400">Regular clinic intake profile</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        const newLocks = { ...lockedAccounts, "9876543210": !lockedAccounts["9876543210"] };
+                        setLockedAccounts(newLocks);
+                        handleToggleChange("phmds_locked_accounts", newLocks, `⚙️ Account 9876543210 set to: ${newLocks["9876543210"] ? 'LOCKED' : 'ACTIVE'}`);
+                      }}
+                      className={`px-3 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer uppercase ${
+                        lockedAccounts["9876543210"]
+                          ? "bg-red-50 text-red-700 border-red-200 font-extrabold"
+                          : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      }`}
+                    >
+                      {lockedAccounts["9876543210"] ? "🔒 Locked" : "🔓 Active"}
+                    </button>
+                  </div>
+
+                  {/* Doctor lock toggle */}
+                  <div className="px-3.5 py-2.5 flex items-center justify-between font-medium">
+                    <div>
+                      <p className="font-bold text-slate-850">Physician ID: DR001</p>
+                      <p className="text-[9px] text-slate-400">Dr. Shruti (Dermatologist)</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        const newLocks = { ...lockedAccounts, "DR001": !lockedAccounts["DR001"] };
+                        setLockedAccounts(newLocks);
+                        handleToggleChange("phmds_locked_accounts", newLocks, `⚙️ Account DR001 set to: ${newLocks["DR001"] ? 'LOCKED' : 'ACTIVE'}`);
+                      }}
+                      className={`px-3 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer uppercase ${
+                        lockedAccounts["DR001"]
+                          ? "bg-red-50 text-red-700 border-red-200 font-extrabold"
+                          : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      }`}
+                    >
+                      {lockedAccounts["DR001"] ? "🔒 Locked" : "🔓 Active"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Card>
         </div>
 
         {/* RIGHT COLUMN: DISEASE ANALYTICS & REGIONAL OUTBREAK (Col span 1) */}

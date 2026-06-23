@@ -94,6 +94,11 @@ export default function PatientPortal({
   // Village & District dropdown states have been removed for simplified inputs
   const [currentSession, setCurrentSession] = useState<Session | null>(null);
 
+  // System Override Toggles
+  const [intakeEnabled, setIntakeEnabled] = useState<boolean>(true);
+  const [webrtcEnabled, setWebrtcEnabled] = useState<boolean>(true);
+  const [vitalsEnabled, setVitalsEnabled] = useState<boolean>(true);
+
   // Return Patient States
   const [matchedPatient, setMatchedPatient] = useState<Patient | null>(null);
   const [previousConsultation, setPreviousConsultation] = useState<Consultation | null>(null);
@@ -266,6 +271,11 @@ export default function PatientPortal({
           if (net.doctorAudio !== undefined) setDoctorAudioEnabled(net.doctorAudio);
         } catch (e) {}
       }
+
+      // Read admin feature overrides
+      setIntakeEnabled(localStorage.getItem("phmds_toggle_intake") !== "false");
+      setWebrtcEnabled(localStorage.getItem("phmds_toggle_webrtc") !== "false");
+      setVitalsEnabled(localStorage.getItem("phmds_toggle_vitals") !== "false");
     };
 
     handleStorageChange();
@@ -1168,6 +1178,7 @@ export default function PatientPortal({
 
       {/* 6. DYNAMIC DERMATOLOGY INTAKE WIZARD */}
       {step === "intake" && (
+        intakeEnabled ? (
         <Card className="p-6 bg-white border border-slate-200 shadow-xl max-w-3xl mx-auto">
           {/* Stepper progress indicator */}
           <div className="mb-8 border-b border-slate-105 pb-5">
@@ -1494,6 +1505,16 @@ export default function PatientPortal({
             </div>
           )}
         </Card>
+        ) : (
+          <Card className="p-12 text-center bg-rose-50 border border-rose-200 shadow-xl max-w-xl mx-auto rounded-2xl">
+            <AlertCircle className="h-16 w-16 text-rose-500 mx-auto mb-6" />
+            <h2 className="text-2xl font-bold text-rose-800 mb-2">Intake Module Offline</h2>
+            <p className="text-rose-600 font-medium mb-8">The dynamic intake module has been temporarily disabled by the clinic administration for maintenance.</p>
+            <Button className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-8 py-3" onClick={() => setStep("new-patient")}>
+              <ArrowLeft className="h-4 w-4 mr-2" /> Return to Patient Registration
+            </Button>
+          </Card>
+        )
       )}
 
       {/* 7. CLINICAL INTAKE REPORT SUMMARY (HUMANIZED) */}
@@ -1835,7 +1856,15 @@ export default function PatientPortal({
                 {/* Patient WebRTC Video feed */}
                 <div className="space-y-2">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Patient Local Camera Feed</span>
-                  <WebRTCFeed onEnd={resetFlow} />
+                  {webrtcEnabled ? (
+                    <WebRTCFeed onEnd={resetFlow} />
+                  ) : (
+                    <div className="aspect-video bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center text-slate-400 shadow-inner">
+                      <VideoOff className="h-12 w-12 text-slate-500 mb-4" />
+                      <h3 className="font-bold text-slate-300">WebRTC Disabled</h3>
+                      <p className="text-xs mt-1">Video calling is currently offline.</p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Doctor Simulated Stream */}
@@ -1907,7 +1936,15 @@ export default function PatientPortal({
 
             {/* Right: Vitals sync */}
             <div className="space-y-4">
-              <VitalsPanel sessionId={currentSession ? currentSession.id : `SES-TEMP`} />
+              {vitalsEnabled ? (
+                <VitalsPanel sessionId={currentSession ? currentSession.id : `SES-TEMP`} />
+              ) : (
+                <Card className="p-6 bg-slate-100 border border-slate-200 shadow-sm text-center">
+                  <Activity className="h-8 w-8 text-slate-400 mx-auto mb-3" />
+                  <h3 className="font-bold text-slate-700">Vitals Monitor Offline</h3>
+                  <p className="text-xs text-slate-500 mt-1">IoT telemetry has been disabled.</p>
+                </Card>
+              )}
 
               <Card className="p-5 bg-white border border-slate-200 shadow-sm space-y-4">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide pb-2 border-b border-slate-100">

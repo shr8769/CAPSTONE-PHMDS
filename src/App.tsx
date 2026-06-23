@@ -106,15 +106,40 @@ export default function App() {
     e.preventDefault();
     setError(null);
 
+    // Read admin overrides from localStorage dynamically
+    const bypassLogins = localStorage.getItem("phmds_override_bypass_logins") === "true";
+    let lockedAccounts: Record<string, boolean> = {};
+    try {
+      const savedLocks = localStorage.getItem("phmds_locked_accounts");
+      if (savedLocks) {
+        lockedAccounts = JSON.parse(savedLocks);
+      }
+    } catch {}
+
     if (loginMode === "patient") {
-      if (patientPhone === "9876543210" && patientOtp === "1234") {
+      // 1. Check account lock
+      if (lockedAccounts[patientPhone]) {
+        setError("🔒 Access Denied: This patient account has been locked by the Administrator.");
+        return;
+      }
+
+      // 2. Perform authentication with bypass check
+      if (bypassLogins || (patientPhone === "9876543210" && patientOtp === "1234")) {
         setRole("patient");
         setLoginMode(null);
       } else {
         setError("Invalid phone number or OTP. Use 9876543210 / 1234");
       }
     } else if (loginMode === "doctor") {
-      if (doctorId.toUpperCase() === "DR001" && doctorPassword === "doctor123") {
+      const formattedDocId = doctorId.toUpperCase();
+      // 1. Check account lock
+      if (lockedAccounts[formattedDocId]) {
+        setError("🔒 Access Denied: This physician account has been locked by the Administrator.");
+        return;
+      }
+
+      // 2. Perform authentication with bypass check
+      if (bypassLogins || (formattedDocId === "DR001" && doctorPassword === "doctor123")) {
         setRole("doctor");
         setLoginMode(null);
       } else {
