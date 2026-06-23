@@ -6,6 +6,7 @@ import {
   VideoOff,
   PhoneOff,
   User,
+  Stethoscope,
   Activity,
 } from "lucide-react";
 
@@ -13,10 +14,12 @@ import { Card } from "@/components/ui";
 
 interface WebRTCFeedProps {
   onEnd?: () => void;
+  role?: "patient" | "doctor";
 }
 
 export default function WebRTCFeed({
   onEnd,
+  role = "patient",
 }: WebRTCFeedProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -142,7 +145,11 @@ export default function WebRTCFeed({
               <div className="absolute w-28 h-28 rounded-full bg-emerald-500/5 animate-pulse duration-2000" />
               
               <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-slate-800 border-2 border-indigo-500 text-white shadow-2xl mb-4 transition-transform group-hover:scale-105 duration-300">
-                <User className="h-12 w-12 text-indigo-400" />
+                {role === "patient" ? (
+                  <Stethoscope className="h-12 w-12 text-indigo-400" />
+                ) : (
+                  <User className="h-12 w-12 text-indigo-400" />
+                )}
                 <span className="absolute bottom-1 right-1 flex h-4 w-4">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500"></span>
@@ -150,7 +157,9 @@ export default function WebRTCFeed({
               </div>
 
               <div className="z-10">
-                <h3 className="font-semibold text-slate-200 text-base">Ramesh Kumar (Patient)</h3>
+                <h3 className="font-semibold text-slate-200 text-base">
+                  {role === "patient" ? "Dr. Sarah Chen (Dermatologist)" : "Ramesh Kumar (Patient)"}
+                </h3>
                 <p className="text-xs text-indigo-400 font-medium tracking-wide mt-0.5">SIMULATED HD SATELLITE LINK</p>
                 <p className="text-[11px] text-slate-500 mt-2 max-w-[250px] mx-auto bg-slate-900/80 px-3 py-1 rounded-full border border-slate-800">
                   {audioEnabled ? "🎙️ Audio Connected" : "🔇 Audio Muted"} • 1080p @ 30fps
