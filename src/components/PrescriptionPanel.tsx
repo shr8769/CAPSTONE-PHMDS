@@ -4,9 +4,12 @@ import {
   PenTool,
   Plus,
   CheckCircle,
+  UploadCloud,
+  Loader2,
 } from "lucide-react";
 
 import { Card, Button, Badge } from "@/components/ui";
+import { uploadPrescriptionImage, createOcrJob, listenToOcrJob } from "@/utils/firebase";
 
 import type {
   Medicine,
@@ -21,10 +24,15 @@ interface PrescriptionPanelProps {
 
 export default function PrescriptionPanel({
   onPrescribed,
-}: PrescriptionPanelProps) {
+  patientId = "P001", // Default for demo
+  consultationId = "C123" // Default for demo
+}: PrescriptionPanelProps & { patientId?: string, consultationId?: string }) {
   const [mode, setMode] = useState<
     "digital" | "handwritten"
   >("digital");
+
+  const [ocrStatus, setOcrStatus] = useState<"idle" | "uploading" | "processing" | "completed" | "failed">("idle");
+  const [ocrError, setOcrError] = useState<string>("");
 
   const [medicines, setMedicines] =
     useState<Medicine[]>([]);
@@ -98,6 +106,52 @@ export default function PrescriptionPanel({
     onPrescribed(
       prescription
     );
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setOcrStatus("uploading");
+      setOcrError("");
+      
+      const jobId = `job_${Date.now()}`;
+      
+      // 1. Upload to Firebase Storage
+      const imagePath = await uploadPrescriptionImage(consultationId, jobId, file);
+      
+      // 2. Queue Job in Firestore
+      await createOcrJob(jobId, patientId, consultationId, imagePath);
+      
+      setOcrStatus("processing");
+
+      // 3. Listen to the Job
+      const unsubscribe = listenToOcrJob(jobId, (data) => {
+        if (data.status === "completed") {
+          setOcrStatus("completed");
+          if (data.medications && data.medications.length > 0) {
+            setMedicines((prev) => [...prev, ...data.medications]);
+          }
+          if (data.warnings && data.warnings.length > 0) {
+            setInstructions((prev) => prev + (prev ? "\n" : "") + "Warnings: " + data.warnings.join(", "));
+          }
+          // Switch to digital mode to review
+          setTimeout(() => {
+            setMode("digital");
+            setOcrStatus("idle");
+          }, 1500);
+          unsubscribe();
+        } else if (data.status === "failed") {
+          setOcrStatus("failed");
+          setOcrError(data.error || "Failed to process prescription");
+          unsubscribe();
+        }
+      });
+    } catch (err) {
+      setOcrStatus("failed");
+      setOcrError("Upload failed");
+    }
   };
 
   return (
@@ -218,10 +272,55 @@ export default function PrescriptionPanel({
           </Button>
         </div>
       ) : (
-        <div className="rounded-xl border-2 border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-          Upload handwritten prescription
-          <br />
-          OCR extraction placeholder
+        <div className="rounded-xl border-2 border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 relative flex flex-col items-center justify-center min-h-[160px]">
+          {ocrStatus === "idle" && (
+            <>
+              <UploadCloud className="h-8 w-8 text-slate-400 mb-2" />
+              Upload handwritten prescription
+              <br />
+              <span className="text-xs text-slate-400 mt-1">Our AI OCR will automatically extract the medicines</span>
+              <input 
+                type="file" 
+                accept="image/*" 
+                onChange={handleFileUpload}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" 
+              />
+            </>
+          )}
+
+          {ocrStatus === "uploading" && (
+            <div className="flex flex-col items-center text-indigo-600">
+              <Loader2 className="h-8 w-8 animate-spin mb-2" />
+              Uploading to secure storage...
+            </div>
+          )}
+
+          {ocrStatus === "processing" && (
+            <div className="flex flex-col items-center text-emerald-600">
+              <Loader2 className="h-8 w-8 animate-spin mb-2" />
+              AI is analyzing prescription...
+            </div>
+          )}
+
+          {ocrStatus === "completed" && (
+            <div className="flex flex-col items-center text-emerald-600">
+              <CheckCircle className="h-8 w-8 mb-2" />
+              Extraction Complete!
+            </div>
+          )}
+
+          {ocrStatus === "failed" && (
+            <div className="flex flex-col items-center text-red-500">
+              <UploadCloud className="h-8 w-8 mb-2" />
+              Extraction Failed: {ocrError}
+              <button 
+                onClick={() => setOcrStatus("idle")}
+                className="mt-2 text-xs underline"
+              >
+                Try Again
+              </button>
+            </div>
+          )}
         </div>
       )}
 

@@ -4,41 +4,399 @@
     "generic": "Amoxicillin + Clavulanic Acid",
     "class": "Antibiotic",
     "common_strengths": ["375mg", "625mg", "1000mg"],
-    "max_daily_dose_mg": 2000
+    "max_daily_dose_mg": 2000,
+    "aliases": ["Augment", "Augnentin", "Augmantin"]
   },
   {
     "name": "Enzoflam",
     "generic": "Diclofenac + Paracetamol + Serratiopeptidase",
     "class": "Analgesic",
     "common_strengths": [],
-    "max_daily_dose_mg": 150
+    "max_daily_dose_mg": 150,
+    "aliases": ["Enzyflam", "Enzoflm"]
   },
   {
-    "name": "Pan D",
+    "name": "Pan-D",
     "generic": "Pantoprazole + Domperidone",
     "class": "Antacid/PPI",
     "common_strengths": ["40mg"],
-    "max_daily_dose_mg": 80
+    "max_daily_dose_mg": 80,
+    "aliases": ["Pan D", "Paan D", "PanD", "Pand"]
   },
   {
     "name": "Hexigel",
     "generic": "Chlorhexidine Gluconate",
     "class": "Topical Antiseptic",
     "common_strengths": ["15g"],
-    "max_daily_dose_mg": null
+    "max_daily_dose_mg": null,
+    "aliases": ["Hexigal", "Hexijel"]
   },
   {
     "name": "Dolo",
     "generic": "Paracetamol",
     "class": "Antipyretic",
     "common_strengths": ["650mg", "500mg"],
-    "max_daily_dose_mg": 4000
+    "max_daily_dose_mg": 4000,
+    "aliases": ["Dolo-650", "Dolo650"]
   },
   {
     "name": "Azithral",
     "generic": "Azithromycin",
     "class": "Antibiotic",
     "common_strengths": ["500mg", "250mg"],
-    "max_daily_dose_mg": 500
+    "max_daily_dose_mg": 500,
+    "aliases": ["Azithral-500", "Azitral"]
+  },
+  {
+    "name": "Amoxicillin",
+    "generic": "Amoxicillin",
+    "class": "Antibiotic",
+    "common_strengths": ["250mg", "500mg"],
+    "max_daily_dose_mg": 3000,
+    "aliases": ["Amoxicilin", "Amoxycillin", "Mox"]
+  },
+  {
+    "name": "Metronidazole",
+    "generic": "Metronidazole",
+    "class": "Antibiotic/Antiprotozoal",
+    "common_strengths": ["200mg", "400mg"],
+    "max_daily_dose_mg": 2400,
+    "aliases": ["Metrogyl", "Flagyl", "Metro"]
+  },
+  {
+    "name": "Ibuprofen",
+    "generic": "Ibuprofen",
+    "class": "NSAID",
+    "common_strengths": ["200mg", "400mg", "600mg"],
+    "max_daily_dose_mg": 1200,
+    "aliases": ["Brufen", "Ibugesic"]
+  },
+  {
+    "name": "Diclofenac",
+    "generic": "Diclofenac Sodium",
+    "class": "NSAID",
+    "common_strengths": ["50mg", "100mg"],
+    "max_daily_dose_mg": 150,
+    "aliases": ["Voveran", "Volini"]
+  },
+  {
+    "name": "Cefixime",
+    "generic": "Cefixime",
+    "class": "Antibiotic",
+    "common_strengths": ["200mg", "400mg"],
+    "max_daily_dose_mg": 400,
+    "aliases": ["Zifi", "Cefix"]
+  },
+  {
+    "name": "Pantoprazole",
+    "generic": "Pantoprazole",
+    "class": "PPI",
+    "common_strengths": ["20mg", "40mg"],
+    "max_daily_dose_mg": 80,
+    "aliases": ["Pantop", "Pantocid"]
+  },
+  {
+    "name": "Omeprazole",
+    "generic": "Omeprazole",
+    "class": "PPI",
+    "common_strengths": ["20mg", "40mg"],
+    "max_daily_dose_mg": 40,
+    "aliases": ["Omez", "Prilosec"]
+  },
+  {
+    "name": "Ranitidine",
+    "generic": "Ranitidine",
+    "class": "H2 Blocker",
+    "common_strengths": ["150mg", "300mg"],
+    "max_daily_dose_mg": 300,
+    "aliases": ["Rantac", "Zinetac", "Zantac"]
+  },
+  {
+    "name": "Cetirizine",
+    "generic": "Cetirizine",
+    "class": "Antihistamine",
+    "common_strengths": ["5mg", "10mg"],
+    "max_daily_dose_mg": 10,
+    "aliases": ["Cetzine", "Zyrtec", "Okacet"]
+  },
+  {
+    "name": "Levocetirizine",
+    "generic": "Levocetirizine",
+    "class": "Antihistamine",
+    "common_strengths": ["5mg"],
+    "max_daily_dose_mg": 5,
+    "aliases": ["Levocet", "Xyzal"]
+  },
+  {
+    "name": "Montelukast",
+    "generic": "Montelukast",
+    "class": "Leukotriene Antagonist",
+    "common_strengths": ["10mg", "5mg"],
+    "max_daily_dose_mg": 10,
+    "aliases": ["Montair", "Singulair"]
+  },
+  {
+    "name": "Ciprofloxacin",
+    "generic": "Ciprofloxacin",
+    "class": "Antibiotic",
+    "common_strengths": ["250mg", "500mg"],
+    "max_daily_dose_mg": 1500,
+    "aliases": ["Ciplox", "Cipro"]
+  },
+  {
+    "name": "Metformin",
+    "generic": "Metformin",
+    "class": "Antidiabetic",
+    "common_strengths": ["500mg", "850mg", "1000mg"],
+    "max_daily_dose_mg": 2550,
+    "aliases": ["Glycomet", "Glucophage"]
+  },
+  {
+    "name": "Amlodipine",
+    "generic": "Amlodipine",
+    "class": "Calcium Channel Blocker",
+    "common_strengths": ["2.5mg", "5mg", "10mg"],
+    "max_daily_dose_mg": 10,
+    "aliases": ["Amlopress", "Amlokind"]
+  },
+  {
+    "name": "Atenolol",
+    "generic": "Atenolol",
+    "class": "Beta Blocker",
+    "common_strengths": ["25mg", "50mg", "100mg"],
+    "max_daily_dose_mg": 100,
+    "aliases": ["Aten", "Tenormin"]
+  },
+  {
+    "name": "Losartan",
+    "generic": "Losartan",
+    "class": "ARB",
+    "common_strengths": ["25mg", "50mg", "100mg"],
+    "max_daily_dose_mg": 100,
+    "aliases": ["Losar", "Cozaar", "Repace"]
+  },
+  {
+    "name": "Telmisartan",
+    "generic": "Telmisartan",
+    "class": "ARB",
+    "common_strengths": ["20mg", "40mg", "80mg"],
+    "max_daily_dose_mg": 80,
+    "aliases": ["Telma", "Telmikind"]
+  },
+  {
+    "name": "Atorvastatin",
+    "generic": "Atorvastatin",
+    "class": "Statin",
+    "common_strengths": ["10mg", "20mg", "40mg"],
+    "max_daily_dose_mg": 80,
+    "aliases": ["Atorva", "Lipitor"]
+  },
+  {
+    "name": "Rosuvastatin",
+    "generic": "Rosuvastatin",
+    "class": "Statin",
+    "common_strengths": ["5mg", "10mg", "20mg"],
+    "max_daily_dose_mg": 40,
+    "aliases": ["Rosuvas", "Crestor"]
+  },
+  {
+    "name": "Clopidogrel",
+    "generic": "Clopidogrel",
+    "class": "Antiplatelet",
+    "common_strengths": ["75mg"],
+    "max_daily_dose_mg": 75,
+    "aliases": ["Clopilet", "Plavix"]
+  },
+  {
+    "name": "Aspirin",
+    "generic": "Acetylsalicylic Acid",
+    "class": "Antiplatelet/NSAID",
+    "common_strengths": ["75mg", "150mg", "325mg"],
+    "max_daily_dose_mg": 4000,
+    "aliases": ["Ecosprin", "Disprin"]
+  },
+  {
+    "name": "Levothyroxine",
+    "generic": "Levothyroxine",
+    "class": "Thyroid Hormone",
+    "common_strengths": ["25mcg", "50mcg", "75mcg", "100mcg"],
+    "max_daily_dose_mg": null,
+    "aliases": ["Thyronorm", "Eltroxin"]
+  },
+  {
+    "name": "Prednisolone",
+    "generic": "Prednisolone",
+    "class": "Corticosteroid",
+    "common_strengths": ["5mg", "10mg", "20mg", "40mg"],
+    "max_daily_dose_mg": 60,
+    "aliases": ["Wysolone", "Omnacortil"]
+  },
+  {
+    "name": "Ondansetron",
+    "generic": "Ondansetron",
+    "class": "Antiemetic",
+    "common_strengths": ["4mg", "8mg"],
+    "max_daily_dose_mg": 24,
+    "aliases": ["Emeset", "Vomikind", "Zofran"]
+  },
+  {
+    "name": "Domperidone",
+    "generic": "Domperidone",
+    "class": "Antiemetic/Prokinetic",
+    "common_strengths": ["10mg"],
+    "max_daily_dose_mg": 30,
+    "aliases": ["Domstal", "Vomistop"]
+  },
+  {
+    "name": "Rabeprazole",
+    "generic": "Rabeprazole",
+    "class": "PPI",
+    "common_strengths": ["20mg"],
+    "max_daily_dose_mg": 40,
+    "aliases": ["Razo", "Rablet"]
+  },
+  {
+    "name": "Aceclofenac",
+    "generic": "Aceclofenac",
+    "class": "NSAID",
+    "common_strengths": ["100mg"],
+    "max_daily_dose_mg": 200,
+    "aliases": ["Zerodol", "Hifenac"]
+  },
+  {
+    "name": "Paracetamol",
+    "generic": "Paracetamol",
+    "class": "Antipyretic/Analgesic",
+    "common_strengths": ["500mg", "650mg"],
+    "max_daily_dose_mg": 4000,
+    "aliases": ["Crocin", "Calpol", "Tylenol"]
+  },
+  {
+    "name": "Tramadol",
+    "generic": "Tramadol",
+    "class": "Opioid Analgesic",
+    "common_strengths": ["50mg", "100mg"],
+    "max_daily_dose_mg": 400,
+    "aliases": ["Ultracet", "Contramal"]
+  },
+  {
+    "name": "Gabapentin",
+    "generic": "Gabapentin",
+    "class": "Anticonvulsant/Neuropathic",
+    "common_strengths": ["100mg", "300mg", "400mg"],
+    "max_daily_dose_mg": 3600,
+    "aliases": ["Gabantin", "Neurontin"]
+  },
+  {
+    "name": "Clindamycin",
+    "generic": "Clindamycin",
+    "class": "Antibiotic",
+    "common_strengths": ["150mg", "300mg"],
+    "max_daily_dose_mg": 1800,
+    "aliases": ["Dalacin", "Clindac"]
+  },
+  {
+    "name": "Fluconazole",
+    "generic": "Fluconazole",
+    "class": "Antifungal",
+    "common_strengths": ["50mg", "150mg", "200mg"],
+    "max_daily_dose_mg": 400,
+    "aliases": ["Forcan", "Flucos", "Diflucan"]
+  },
+  {
+    "name": "Ofloxacin",
+    "generic": "Ofloxacin",
+    "class": "Antibiotic",
+    "common_strengths": ["200mg", "400mg"],
+    "max_daily_dose_mg": 800,
+    "aliases": ["Oflox", "Zenflox"]
+  },
+  {
+    "name": "Levofloxacin",
+    "generic": "Levofloxacin",
+    "class": "Antibiotic",
+    "common_strengths": ["250mg", "500mg", "750mg"],
+    "max_daily_dose_mg": 750,
+    "aliases": ["Levoflox", "Levaquin", "Glevo"]
+  },
+  {
+    "name": "Ornidazole",
+    "generic": "Ornidazole",
+    "class": "Antiprotozoal",
+    "common_strengths": ["500mg"],
+    "max_daily_dose_mg": 1500,
+    "aliases": ["Ornida", "O2"]
+  },
+  {
+    "name": "Calcium + Vitamin D3",
+    "generic": "Calcium Carbonate + Cholecalciferol",
+    "class": "Supplement",
+    "common_strengths": ["500mg", "1000mg"],
+    "max_daily_dose_mg": null,
+    "aliases": ["Shelcal", "Calcimax", "CCM"]
+  },
+  {
+    "name": "Iron + Folic Acid",
+    "generic": "Ferrous Sulphate + Folic Acid",
+    "class": "Supplement",
+    "common_strengths": [],
+    "max_daily_dose_mg": null,
+    "aliases": ["Autrin", "Dexorange"]
+  },
+  {
+    "name": "Multivitamin",
+    "generic": "Multivitamin",
+    "class": "Supplement",
+    "common_strengths": [],
+    "max_daily_dose_mg": null,
+    "aliases": ["Becosules", "Zincovit", "Supradyn"]
+  },
+  {
+    "name": "Vitamin B Complex",
+    "generic": "B1 + B6 + B12",
+    "class": "Supplement",
+    "common_strengths": [],
+    "max_daily_dose_mg": null,
+    "aliases": ["Neurobion", "Methylcobal"]
+  },
+  {
+    "name": "Chlorhexidine Mouthwash",
+    "generic": "Chlorhexidine Gluconate",
+    "class": "Topical Antiseptic",
+    "common_strengths": ["0.2%"],
+    "max_daily_dose_mg": null,
+    "aliases": ["Hexidine", "Clohex"]
+  },
+  {
+    "name": "Betadine",
+    "generic": "Povidone Iodine",
+    "class": "Topical Antiseptic",
+    "common_strengths": ["5%", "10%"],
+    "max_daily_dose_mg": null,
+    "aliases": ["Betadine Gargle", "Wokadine"]
+  },
+  {
+    "name": "Ketorolac",
+    "generic": "Ketorolac Tromethamine",
+    "class": "NSAID",
+    "common_strengths": ["10mg"],
+    "max_daily_dose_mg": 40,
+    "aliases": ["Ketanov", "Toradol"]
+  },
+  {
+    "name": "Norfloxacin",
+    "generic": "Norfloxacin",
+    "class": "Antibiotic",
+    "common_strengths": ["400mg"],
+    "max_daily_dose_mg": 800,
+    "aliases": ["Norflox", "Norbactin"]
+  },
+  {
+    "name": "Doxycycline",
+    "generic": "Doxycycline",
+    "class": "Antibiotic",
+    "common_strengths": ["100mg"],
+    "max_daily_dose_mg": 200,
+    "aliases": ["Doxt", "Doxy-1"]
   }
 ]

@@ -1853,11 +1853,10 @@ export default function PatientPortal({
             {/* Left: Video Streams */}
             <div className="lg:col-span-2 space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
-                {/* Patient WebRTC Video feed */}
                 <div className="space-y-2">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Patient Local Camera Feed</span>
                   {webrtcEnabled ? (
-                    <WebRTCFeed onEnd={() => setStep('post-consult')} role="patient" />
+                    <WebRTCFeed consultationId={currentSession?.id || ''} onEnd={() => setStep('post-consult')} role="patient" />
                   ) : (
                     <div className="aspect-video bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center text-slate-400 shadow-inner">
                       <VideoOff className="h-12 w-12 text-slate-500 mb-4" />

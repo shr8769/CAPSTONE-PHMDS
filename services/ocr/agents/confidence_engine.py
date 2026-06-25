@@ -5,10 +5,11 @@ logger = logging.getLogger(__name__)
 class ConfidenceEngine:
     def calculate(self, ocr_conf: float, cleanup_conf: float, parser_conf: float) -> float:
         """
-        HEURISTIC PLACEHOLDER
-        Currently an uncalibrated heuristic combining OCR agreement, lexicon distance, and parser completeness.
-        True calibration via logistic regression is a tracked follow-up once a pharmacist-labeled dev set is collected.
+        Phase 1 Confidence Formula:
+        OCR Confidence (40%)
+        Medical Match / Cleanup (30%)
+        Parser Confidence (30%)
         """
-        logger.info("Calculating aggregate confidence score (Heuristic Placeholder)...")
-        # Ensure that if any stage fails hard, the whole score tanks
-        return round(min(ocr_conf, cleanup_conf, parser_conf) * 0.9 + sum([ocr_conf, cleanup_conf, parser_conf]) / 3 * 0.1, 2)
+        logger.info("Calculating aggregate confidence score (Weighted Average Phase 1)...")
+        score = (ocr_conf * 0.40) + (cleanup_conf * 0.30) + (parser_conf * 0.30)
+        return round(score, 2)

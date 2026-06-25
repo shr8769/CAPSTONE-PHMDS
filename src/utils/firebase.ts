@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore, doc, onSnapshot, setDoc } from "firebase/firestore";
+import { getFirestore, doc, onSnapshot, setDoc, collection } from "firebase/firestore";
+import { getStorage, ref, uploadBytes } from "firebase/storage";
 import type { Vitals } from "@/types";
 
 // Default/mock config. Users can override these with their actual Firebase environment variables.
@@ -12,8 +13,9 @@ const firebaseConfig = {
   appId: import.meta.env?.VITE_FIREBASE_APP_ID || ""
 };
 
-let app;
+let app: any = null;
 let db: any = null;
+let storage: any = null;
 let isRealFirebase = false;
 
 // Only initialize if we have a valid projectId configuration (prevent crashes)
@@ -21,6 +23,7 @@ if (firebaseConfig.projectId && firebaseConfig.apiKey) {
   try {
     app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
     db = getFirestore(app);
+    storage = getStorage(app);
     isRealFirebase = true;
     console.log("🔥 Firebase initialized successfully!");
   } catch (error) {
@@ -150,4 +153,64 @@ function setupSimulatedListener(
   };
 }
 
-export { isRealFirebase };
+export { isRealFirebase, db, storage, app };
+
+export async function uploadPrescriptionImage(consultationId: string, jobId: string, file: File): Promise<string> {
+  if (isRealFirebase && storage) {
+    const storageRef = ref(storage, `prescriptions/raw/${consultationId}/${jobId}.jpg`);
+    await uploadBytes(storageRef, file);
+    return `prescriptions/raw/${consultationId}/${jobId}.jpg`;
+  } else {
+    // Simulated upload
+    console.log("Simulating prescription upload", file.name);
+    return `simulated_path/${jobId}.jpg`;
+  }
+}
+
+export async function createOcrJob(jobId: string, patientId: string, consultationId: string, imagePath: string) {
+  if (isRealFirebase && db) {
+    const jobRef = doc(db, "ocr_jobs", jobId);
+    await setDoc(jobRef, {
+      jobId,
+      patientId,
+      consultationId,
+      imagePath,
+      status: "pending",
+      createdAt: new Date().toISOString(),
+    });
+  } else {
+    const localDb = getSimulatedDb() as any;
+    if (!localDb.ocr_jobs) localDb.ocr_jobs = {};
+    localDb.ocr_jobs[jobId] = {
+      jobId, patientId, consultationId, imagePath, status: "pending"
+    };
+    saveSimulatedDb(localDb);
+  }
+}
+
+export function listenToOcrJob(jobId: string, callback: (data: any) => void) {
+  if (isRealFirebase && db) {
+    const jobRef = doc(db, "ocr_jobs", jobId);
+    return onSnapshot(jobRef, (docSnap) => {
+      if (docSnap.exists()) {
+        callback(docSnap.data());
+      }
+    });
+  } else {
+    // Simulated listener
+    const check = () => {
+      const localDb = getSimulatedDb() as any;
+      if (localDb.ocr_jobs && localDb.ocr_jobs[jobId]) {
+        callback(localDb.ocr_jobs[jobId]);
+      }
+    };
+    check();
+    const handleStorageChange = () => check();
+    window.addEventListener("storage", handleStorageChange);
+    const interval = setInterval(check, 1000);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      clearInterval(interval);
+    };
+  }
+}

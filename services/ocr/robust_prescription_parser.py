@@ -53,22 +53,57 @@ class RobustPrescriptionParser:
         )
         extraction_result['overall_confidence'] = overall_conf
         
-        # 6. Confidence Router (Fallback to LLM if needed)
+        # 6. Confidence Router (Groq as gap-filler, NOT replacement)
         if extraction_result['overall_confidence'] < 0.85:
-            llm_result = self.llm_extractor.extract(cleanup_result['cleaned_text'], ocr_result.get('lines', []))
-            extraction_result.update(llm_result)
+            llm_result = self.llm_extractor.extract(
+                cleanup_result['cleaned_text'], 
+                ocr_result.get('lines', []),
+                cleanup_result.get('candidate_meds', [])
+            )
+            
+            ocr_prescriptions = extraction_result.get('prescriptions', [])
+            llm_prescriptions = llm_result.get('prescriptions', [])
+            
+            if not ocr_prescriptions:
+                # OCR found nothing — use Groq results entirely
+                extraction_result['prescriptions'] = llm_prescriptions
+                extraction_result['extraction_source'] = 'groq_primary'
+                logger.info("OCR produced no results. Using Groq as primary source.")
+            elif llm_prescriptions:
+                # OCR found some medicines — only add NEW ones from Groq
+                ocr_med_names = {p.get('medicine_name', '').lower() for p in ocr_prescriptions}
+                for llm_med in llm_prescriptions:
+                    llm_name = llm_med.get('medicine_name', '').lower()
+                    if llm_name and llm_name not in ocr_med_names and llm_name != 'unknown':
+                        llm_med['extraction_source'] = 'groq_supplemental'
+                        llm_med['reviewRequired'] = True
+                        ocr_prescriptions.append(llm_med)
+                        logger.info(f"Groq added missing medicine: {llm_name}")
+                extraction_result['prescriptions'] = ocr_prescriptions
+                extraction_result['extraction_source'] = 'ocr_primary_groq_supplemental'
+            else:
+                # Groq also found nothing — keep whatever OCR had
+                extraction_result['extraction_source'] = 'ocr_only'
+            
+            # Carry over Groq warnings but do NOT overwrite prescriptions
+            if llm_result.get('warnings'):
+                extraction_result.setdefault('warnings', []).extend(llm_result['warnings'])
+        else:
+            extraction_result['extraction_source'] = 'ocr_only'
             
         # 7. Interaction Checker
         interactions = self.interaction_checker.check(extraction_result.get('prescriptions', []))
         extraction_result["interaction_warnings"] = interactions
         
-        # 7. Safety Validator
+        # 8. Safety Validator
         final_payload = {
             "image_quality": quality,
             "raw_ocr_text": ocr_result['raw_text'],
             "cleaned_text": cleanup_result['cleaned_text'],
             "prescriptions": extraction_result.get('prescriptions', []),
             "warnings": extraction_result.get("warnings", []),
+            "interaction_warnings": interactions,
+            "lasa_flag": cleanup_result.get("lasa_flag", False),
             "overall_confidence": extraction_result['overall_confidence']
         }
         
@@ -78,10 +113,10 @@ class RobustPrescriptionParser:
         final_payload = self.validator.validate(final_payload)
         logger.info(f"Pipeline complete. Status: {final_payload['validation_status']}")
         
-        # 8. Write to Firestore
-        patient_id = "test-patient-001" # Using a mock patient ID for testing
-        prescription_id = str(uuid.uuid4())
-        self.firestore_writer.write_prescription(patient_id, prescription_id, final_payload)
+        # 8. Write to Firestore (Disabled - Handled by worker.py now)
+        # patient_id = "test-patient-001" 
+        # prescription_id = str(uuid.uuid4())
+        # self.firestore_writer.write_prescription(patient_id, prescription_id, final_payload)
         
         return final_payload
 

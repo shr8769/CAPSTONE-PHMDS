@@ -21,6 +21,8 @@ import AdminPanel from "@/components/AdminPanel";
 
 import { Card, Button, Badge } from "@/components/ui";
 import type { Session } from "@/types";
+import { db, isRealFirebase } from "@/utils/firebase";
+import { doc, setDoc, onSnapshot } from "firebase/firestore";
 
 type Role = "none" | "patient" | "doctor" | "admin";
 type AdminView = "panel" | "dual";
@@ -61,6 +63,23 @@ export default function App() {
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
+  // Listen to Firestore for cross-device demo session syncing (Doctor side)
+  useEffect(() => {
+    if (role === "doctor" && isRealFirebase) {
+      const unsubscribe = onSnapshot(doc(db, "sessions", "demo_active_session"), (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.data() as Session;
+          setSession(data);
+          localStorage.setItem("phmds_active_session", JSON.stringify(data));
+        } else {
+          setSession(null);
+          localStorage.removeItem("phmds_active_session");
+        }
+      });
+      return () => unsubscribe();
+    }
+  }, [role]);
+
   // Clear error when switching role tabs
   useEffect(() => { setError(null); }, [selectedRole]);
 
@@ -69,10 +88,21 @@ export default function App() {
     sessionStorage.setItem("phmds_role", r);
   };
 
-  const handleSessionCreated = (newSession: Session) => {
+  const handleSessionCreated = async (newSession: Session) => {
     setSession(newSession);
     localStorage.setItem("phmds_active_session", JSON.stringify(newSession));
     window.dispatchEvent(new Event("storage"));
+    
+    if (isRealFirebase) {
+      try {
+        const cleanSession = JSON.parse(JSON.stringify(newSession));
+        await setDoc(doc(db, "sessions", "demo_active_session"), cleanSession);
+        console.log("✅ Successfully wrote session to Firestore!");
+      } catch (err: any) {
+        console.error("Failed to sync session to Firestore:", err);
+        alert(`Failed to sync to Firebase: ${err.message}`);
+      }
+    }
   };
 
   const handleEndSession = () => {
@@ -93,30 +123,35 @@ export default function App() {
     } catch {}
 
     if (selectedRole === "patient") {
-      if (lockedAccounts[patientPhone]) {
+      const phone = patientPhone.trim();
+      const otp = patientOtp.trim();
+      if (lockedAccounts[phone]) {
         setError("🔒 This account has been locked by the Administrator.");
         return;
       }
-      if (bypassLogins || (patientPhone === "9876543210" && patientOtp === "1234")) {
+      if (bypassLogins || (phone === "9876543210" && otp === "1234")) {
         saveRole("patient");
       } else {
         setError("Invalid credentials. Use phone: 9876543210 | OTP: 1234");
       }
 
     } else if (selectedRole === "doctor") {
-      const fmtId = doctorId.toUpperCase();
+      const fmtId = doctorId.trim().toUpperCase().replace(/O/g, '0');
+      const pass = doctorPassword.trim();
       if (lockedAccounts[fmtId]) {
         setError("🔒 This account has been locked by the Administrator.");
         return;
       }
-      if (bypassLogins || (fmtId === "DR001" && doctorPassword === "doctor123")) {
+      if (bypassLogins || (fmtId === "DR001" && pass === "doctor123")) {
         saveRole("doctor");
       } else {
         setError("Invalid credentials. Use ID: DR001 | Password: doctor123");
       }
 
     } else if (selectedRole === "admin") {
-      if (adminUser === "admin" && adminPassword === "admin123") {
+      const user = adminUser.trim();
+      const pass = adminPassword.trim();
+      if (user === "admin" && pass === "admin123") {
         saveRole("admin");
       } else {
         setError("Invalid credentials. Use admin / admin123");

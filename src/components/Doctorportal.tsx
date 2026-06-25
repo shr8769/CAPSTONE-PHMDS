@@ -117,7 +117,7 @@ export default function DoctorPortal({
 
           <div className="grid gap-4 md:grid-cols-2">
             {webrtcEnabled ? (
-              <WebRTCFeed onEnd={onEndSession} role="doctor" />
+              <WebRTCFeed consultationId={session.id} onEnd={onEndSession} role="doctor" />
             ) : (
               <div className="aspect-video bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center text-slate-400 shadow-inner">
                 <VideoOff className="h-12 w-12 text-slate-500 mb-4" />
