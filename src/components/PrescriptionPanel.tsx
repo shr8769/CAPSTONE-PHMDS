@@ -1,15 +1,15 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   FileText,
   PenTool,
   Plus,
   CheckCircle,
-  UploadCloud,
-  Loader2,
+  Upload,
+  File,
+  X,
 } from "lucide-react";
 
 import { Card, Button, Badge } from "@/components/ui";
-import { uploadPrescriptionImage, createOcrJob, listenToOcrJob } from "@/utils/firebase";
 
 import type {
   Medicine,
@@ -24,15 +24,12 @@ interface PrescriptionPanelProps {
 
 export default function PrescriptionPanel({
   onPrescribed,
-  patientId = "P001", // Default for demo
-  consultationId = "C123" // Default for demo
-}: PrescriptionPanelProps & { patientId?: string, consultationId?: string }) {
+}: PrescriptionPanelProps) {
   const [mode, setMode] = useState<
     "digital" | "handwritten"
   >("digital");
-
-  const [ocrStatus, setOcrStatus] = useState<"idle" | "uploading" | "processing" | "completed" | "failed">("idle");
-  const [ocrError, setOcrError] = useState<string>("");
+  const [uploadedFile, setUploadedFile] = useState<{ name: string; size: string; dataUrl: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [medicines, setMedicines] =
     useState<Medicine[]>([]);
@@ -51,6 +48,25 @@ export default function PrescriptionPanel({
       duration: "",
       instructions: "",
     });
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setUploadedFile({
+        name: file.name,
+        size: `${(file.size / 1024).toFixed(1)} KB`,
+        dataUrl: ev.target?.result as string,
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeUploadedFile = () => {
+    setUploadedFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const addMedicine = () => {
     if (
@@ -99,6 +115,8 @@ export default function PrescriptionPanel({
           mode === "digital",
 
         followUpDate: undefined,
+
+        uploadedFile: uploadedFile ? { name: uploadedFile.name, dataUrl: uploadedFile.dataUrl } : undefined,
       };
 
     setSaved(true);
@@ -106,52 +124,6 @@ export default function PrescriptionPanel({
     onPrescribed(
       prescription
     );
-  };
-
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    try {
-      setOcrStatus("uploading");
-      setOcrError("");
-      
-      const jobId = `job_${Date.now()}`;
-      
-      // 1. Upload to Firebase Storage
-      const imagePath = await uploadPrescriptionImage(consultationId, jobId, file);
-      
-      // 2. Queue Job in Firestore
-      await createOcrJob(jobId, patientId, consultationId, imagePath);
-      
-      setOcrStatus("processing");
-
-      // 3. Listen to the Job
-      const unsubscribe = listenToOcrJob(jobId, (data) => {
-        if (data.status === "completed") {
-          setOcrStatus("completed");
-          if (data.medications && data.medications.length > 0) {
-            setMedicines((prev) => [...prev, ...data.medications]);
-          }
-          if (data.warnings && data.warnings.length > 0) {
-            setInstructions((prev) => prev + (prev ? "\n" : "") + "Warnings: " + data.warnings.join(", "));
-          }
-          // Switch to digital mode to review
-          setTimeout(() => {
-            setMode("digital");
-            setOcrStatus("idle");
-          }, 1500);
-          unsubscribe();
-        } else if (data.status === "failed") {
-          setOcrStatus("failed");
-          setOcrError(data.error || "Failed to process prescription");
-          unsubscribe();
-        }
-      });
-    } catch (err) {
-      setOcrStatus("failed");
-      setOcrError("Upload failed");
-    }
   };
 
   return (
@@ -272,53 +244,39 @@ export default function PrescriptionPanel({
           </Button>
         </div>
       ) : (
-        <div className="rounded-xl border-2 border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 relative flex flex-col items-center justify-center min-h-[160px]">
-          {ocrStatus === "idle" && (
-            <>
-              <UploadCloud className="h-8 w-8 text-slate-400 mb-2" />
-              Upload handwritten prescription
-              <br />
-              <span className="text-xs text-slate-400 mt-1">Our AI OCR will automatically extract the medicines</span>
-              <input 
-                type="file" 
-                accept="image/*" 
-                onChange={handleFileUpload}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" 
-              />
-            </>
-          )}
-
-          {ocrStatus === "uploading" && (
-            <div className="flex flex-col items-center text-indigo-600">
-              <Loader2 className="h-8 w-8 animate-spin mb-2" />
-              Uploading to secure storage...
-            </div>
-          )}
-
-          {ocrStatus === "processing" && (
-            <div className="flex flex-col items-center text-emerald-600">
-              <Loader2 className="h-8 w-8 animate-spin mb-2" />
-              AI is analyzing prescription...
-            </div>
-          )}
-
-          {ocrStatus === "completed" && (
-            <div className="flex flex-col items-center text-emerald-600">
-              <CheckCircle className="h-8 w-8 mb-2" />
-              Extraction Complete!
-            </div>
-          )}
-
-          {ocrStatus === "failed" && (
-            <div className="flex flex-col items-center text-red-500">
-              <UploadCloud className="h-8 w-8 mb-2" />
-              Extraction Failed: {ocrError}
-              <button 
-                onClick={() => setOcrStatus("idle")}
-                className="mt-2 text-xs underline"
-              >
-                Try Again
+        <div className="space-y-4">
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            className="rounded-xl border-2 border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 hover:border-indigo-400 hover:bg-indigo-50/30 cursor-pointer transition-all"
+          >
+            <Upload className="h-8 w-8 mx-auto mb-2 text-slate-400" />
+            <p className="font-semibold">Click to upload handwritten prescription</p>
+            <p className="text-[10px] text-slate-400 mt-1">Supports JPG, PNG, PDF</p>
+          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*,.pdf"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+          {uploadedFile && (
+            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <File className="h-8 w-8 text-emerald-600 shrink-0" />
+                <div>
+                  <p className="text-sm font-bold text-emerald-800">{uploadedFile.name}</p>
+                  <p className="text-[10px] text-emerald-600">{uploadedFile.size}</p>
+                </div>
+              </div>
+              <button onClick={removeUploadedFile} className="p-1 hover:bg-emerald-100 rounded transition-colors cursor-pointer">
+                <X className="h-4 w-4 text-emerald-600" />
               </button>
+            </div>
+          )}
+          {uploadedFile?.dataUrl && (
+            <div className="rounded-xl overflow-hidden border border-slate-200 max-h-64">
+              <img src={uploadedFile.dataUrl} alt="Uploaded prescription" className="w-full h-48 object-contain bg-slate-50" />
             </div>
           )}
         </div>

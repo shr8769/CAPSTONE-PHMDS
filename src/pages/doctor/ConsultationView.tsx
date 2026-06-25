@@ -9,7 +9,6 @@ import {
 import { Badge, VitalCard, STSGauge, ProgressBar } from '../../components/ui';
 import { mockPatients, mockConsultations, mockLiveVitals, mockLiveAI } from '../../data/mockData';
 import type { Medicine, Vitals, AIAnalysis } from '../../types';
-import WebRTCFeed from '../../components/WebRTCFeed';
 
 interface Props {
   onBack: () => void;
@@ -144,13 +143,42 @@ export default function ConsultationView({ onBack }: Props) {
           <div className="flex-1 flex gap-1 p-1 min-h-0">
             {/* Stream 1: WebRTC Human Consultation */}
             <div className="flex-1 relative rounded-xl overflow-hidden bg-slate-950">
-              <WebRTCFeed consultationId="DEMO-CON-1" role="doctor" autoStart={false} />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="w-24 h-24 mx-auto rounded-full bg-slate-800 flex items-center justify-center mb-3">
+                    <Video className="w-10 h-10 text-slate-600" />
+                  </div>
+                  <p className="text-sm text-slate-500">WebRTC Video Stream</p>
+                  <p className="text-xs text-slate-600 mt-1">Patient Consultation Feed</p>
+                </div>
+              </div>
 
-              {/* Stream label overlay */}
-              <div className="absolute top-3 left-3 flex items-center gap-2 pointer-events-none z-30">
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/80 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+              {/* Stream label */}
+              <div className="absolute top-3 left-3 flex items-center gap-2">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/80 text-white text-[10px] font-bold uppercase tracking-wider">
                   <Video className="w-3 h-3" /> Stream 1 — Human
                 </div>
+              </div>
+
+              {/* Live indicator */}
+              <div className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/90 text-white text-xs font-medium">
+                <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                LIVE
+              </div>
+
+              {/* Controls overlay */}
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2">
+                <button onClick={() => setVideoOn(!videoOn)}
+                  className={`p-2.5 rounded-full ${videoOn ? 'bg-slate-700/80 text-white' : 'bg-red-500 text-white'}`}>
+                  {videoOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
+                </button>
+                <button onClick={() => setMicOn(!micOn)}
+                  className={`p-2.5 rounded-full ${micOn ? 'bg-slate-700/80 text-white' : 'bg-red-500 text-white'}`}>
+                  {micOn ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+                </button>
+                <button className="p-2.5 rounded-full bg-slate-700/80 text-white">
+                  <Monitor className="w-4 h-4" />
+                </button>
               </div>
             </div>
 

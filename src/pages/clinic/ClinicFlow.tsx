@@ -7,7 +7,6 @@ import {
 import { Card, Badge, StepIndicator, ProgressBar } from '../../components/ui';
 import { mockPatients, mockConsultations, mockDoctors, symptomsList, bodyPartQuestions, languageOptions } from '../../data/mockData';
 import type { Patient, Consultation, IntakeData, ClinicStep, Doctor } from '../../types';
-import WebRTCFeed from '../../components/WebRTCFeed';
 
 interface Props {
   onBack: () => void;
@@ -781,12 +780,24 @@ export default function ClinicFlow({ onBack }: Props) {
             </div>
 
             <Card className="p-8">
-              {/* WebRTC Video Feed */}
-              <div className="relative mb-6">
-                <WebRTCFeed consultationId="DEMO-CON-1" role="patient" autoStart={false} />
-                
-                {/* AI Camera Placeholder */}
-                <div className="absolute bottom-3 right-3 w-28 aspect-video rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center pointer-events-none z-30 shadow-lg">
+              {/* Video placeholder */}
+              <div className="relative rounded-2xl bg-slate-900 aspect-video mb-6 overflow-hidden">
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="w-20 h-20 mx-auto rounded-full bg-slate-700 flex items-center justify-center mb-3">
+                      <Camera className="w-8 h-8 text-slate-400" />
+                    </div>
+                    <p className="text-slate-400 text-sm">WebRTC Video Stream</p>
+                    <p className="text-slate-500 text-xs mt-1">Doctor consultation in progress</p>
+                  </div>
+                </div>
+                {/* Live indicator */}
+                <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/90 text-white text-xs font-medium">
+                  <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                  LIVE
+                </div>
+                {/* AI Camera */}
+                <div className="absolute bottom-3 right-3 w-28 aspect-video rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center">
                   <div className="text-center">
                     <Activity className="w-4 h-4 text-emerald-400 mx-auto" />
                     <span className="text-[10px] text-emerald-400">AI Stream</span>
