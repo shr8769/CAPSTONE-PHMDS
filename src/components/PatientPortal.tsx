@@ -27,13 +27,13 @@ import {
 
 import { Card, Button, Badge, StepIndicator } from "@/components/ui";
 import {
-  mockPatients,
-  mockConsultations,
-  mockDoctors,
   bodyPartQuestions,
   symptomsList,
   languageOptions,
 } from "@/data/mockData";
+
+import { createConsultationRequest, fetchAllDoctors, registerPatientInFirebase, findPatientByPhone, listenToConsultationStatus, updateConsultationStatus } from "@/utils/firebase";
+import { hasPermission } from "@/utils/rbac";
 
 import type {
   Patient,
@@ -119,6 +119,30 @@ export default function PatientPortal({
   const [matchingProgress, setMatchingProgress] = useState(0);
   const [matchingLogs, setMatchingLogs] = useState<string[]>([]);
   const [isMatchingRunning, setIsMatchingRunning] = useState(false);
+  const [availableDoctors, setAvailableDoctors] = useState<Doctor[]>([]);
+
+  // Load doctors from Firebase on mount for matching engine
+  // Pre-fill patient phone from login session
+  useEffect(() => {
+    const loginPhone = sessionStorage.getItem("phmds_patient_phone");
+    if (loginPhone) {
+      setPatient(prev => ({ ...prev, phone: loginPhone }));
+    }
+  }, []);
+
+  useEffect(() => {
+    const loadDoctors = async () => {
+      try {
+        const firebaseDoctors = await fetchAllDoctors();
+        if (firebaseDoctors.length > 0) {
+          setAvailableDoctors(firebaseDoctors as Doctor[]);
+        }
+      } catch (e) {
+        console.warn("Firebase doctor fetch failed:", e);
+      }
+    };
+    loadDoctors();
+  }, []);
 
   // Weather Risk & Attachment States
   const [weatherData, setWeatherData] = useState<{ temp: number; humidity: number; riskFactor: string; riskDescription: string; locationName: string } | null>(null);
@@ -132,6 +156,23 @@ export default function PatientPortal({
   // Simulated WebRTC doctor feed overrides from Admin Control
   const [doctorVideoEnabled, setDoctorVideoEnabled] = useState(true);
   const [doctorAudioEnabled, setDoctorAudioEnabled] = useState(true);
+  const [consultationStatus, setConsultationStatus] = useState<string | null>(null);
+  const [doctorJoined, setDoctorJoined] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+
+  // Listen for doctor status changes from Firebase
+  useEffect(() => {
+    if (step !== "in-consultation" || !currentSession?.consultation?.id) return;
+    setConsultationStatus("active");
+    setDoctorJoined(false);
+    const unsub = listenToConsultationStatus(currentSession.consultation.id, (status) => {
+      if (status) setConsultationStatus(status);
+      if (status === "in-progress") setDoctorJoined(true);
+      if (status === "completed") resetFlow();
+    });
+    return () => unsub();
+  }, [step, currentSession?.consultation?.id]);
 
   const detectLocationAndRisk = () => {
     setGeoLoading(true);
@@ -294,40 +335,47 @@ export default function PatientPortal({
   ];
 
   // Helper for lookup of existing patients
-  const handlePatientLookup = () => {
-    if (!searchValue.trim()) {
+  const handlePatientLookup = async () => {
+    const searchTerm = searchValue.trim();
+    if (!searchTerm) {
       setSearchError("Please enter a valid Patient ID, Phone Number, or Aadhaar.");
       return;
     }
 
-    const found = mockPatients.find(
-      (p) =>
-        p.id.toLowerCase() === searchValue.toLowerCase().trim() ||
-        p.phone === searchValue.trim() ||
-        (p.aadhaar && p.aadhaar.replace(/-/g, "") === searchValue.replace(/-/g, "").trim())
-    );
+    // Try Firebase by the entered search term
+    let found: any = null;
+    const loginPhone = sessionStorage.getItem("phmds_patient_phone");
+    
+    try {
+      const fbPatient = await findPatientByPhone(searchTerm);
+      if (fbPatient) found = fbPatient;
+    } catch (e) {
+      console.warn("Firebase patient lookup failed:", e);
+    }
+
+    // Also try by login phone if different from search term
+    if (!found && loginPhone && loginPhone !== searchTerm) {
+      try {
+        const fbPatient = await findPatientByPhone(loginPhone);
+        if (fbPatient) found = fbPatient;
+      } catch (e) { /* ignore */ }
+    }
 
     if (found) {
       setMatchedPatient(found);
       setPatient(found);
-      
-      // Look up previous consultations
-      const prev = mockConsultations.find((c) => c.patientId === found.id);
-      if (prev) {
-        setPreviousConsultation(prev);
-        // Pre-fill fields to make it contextual
-        setIntake({
-          bodyParts: prev.intake?.bodyParts || [],
-          duration: prev.intake?.duration || "",
-          durationUnit: prev.intake?.durationUnit || "days",
-          symptoms: prev.intake?.symptoms || [],
-          additionalSymptoms: prev.intake?.additionalSymptoms || [],
-          previousTreatment: prev.prescription ? `Previous Rx: ${prev.prescription.medicines.map(m => m.name).join(", ")}` : "None",
-          fever: prev.intake?.fever || false,
-          allergies: prev.intake?.allergies || "None",
-          familyHistory: prev.intake?.familyHistory || "None",
-        });
-      }
+
+      // Look up previous consultations from Firebase
+      try {
+        const { fetchConsultationsByPatient } = await import("@/utils/firebase");
+        const prevConsults = await fetchConsultationsByPatient(found.id);
+        if (prevConsults && prevConsults.length > 0) {
+          const prev = prevConsults[prevConsults.length - 1];
+          if (prev.intake) {
+            setIntake(prev.intake);
+          }
+        }
+      } catch (e) { /* no prev consultations in firebase */ }
       
       setSearchError("");
       setStep("existing-patient-found");
@@ -481,40 +529,25 @@ export default function PatientPortal({
 
   // Calculate doctor matching score
   const calculateBestDoctor = (patientLang: string): Doctor => {
-    // Read from localStorage to respect Admin Panel availability and caseload overrides
-    const registry = localStorage.getItem("phmds_doctors_registry");
-    const currentDoctors = registry ? JSON.parse(registry) : mockDoctors;
+    const currentDoctors = availableDoctors;
 
     const ratedDoctors = currentDoctors.map((doc: Doctor) => {
-      // 1. Specialty Match: 50 pts if Dermatologist, 10 pts otherwise
-      const specialtyScore = doc.specialty === "Dermatology" ? 50 : 10;
-      
-      // 2. Language Match: 30 pts if speaks patient's language
-      const languageScore = doc.languages.some(
+      const specialtyScore = doc.specialty?.toLowerCase().includes("dermat") ? 50 : 10;
+      const languageScore = doc.languages?.some(
         (lang) => lang.toLowerCase() === patientLang.toLowerCase()
       ) ? 30 : 0;
-      
-      // 3. Availability Match: 20 pts if available, -100 pts penalty if offline
       const availabilityScore = doc.available ? 20 : -100;
-      
-      // 4. Load Penalty: subtract 5 pts per current patient queue
-      const loadPenalty = doc.currentLoad * 5;
-      
+      const loadPenalty = (doc.currentLoad || 0) * 5;
       const totalScore = Math.max(0, specialtyScore + languageScore + availabilityScore - loadPenalty);
-      
-      return {
-        ...doc,
-        matchScore: totalScore,
-      };
+      return { ...doc, matchScore: totalScore };
     });
 
-    // Sort by score descending and return the best one
     ratedDoctors.sort((a: Doctor & { matchScore: number }, b: Doctor & { matchScore: number }) => (b.matchScore || 0) - (a.matchScore || 0));
     return ratedDoctors[0] || currentDoctors[0];
   };
 
   // Final Session Creation
-  const createSession = () => {
+  const createSession = async () => {
     if (!assignedDoctor) return;
 
     const consultation: Consultation = {
@@ -551,46 +584,52 @@ export default function PatientPortal({
       },
       consultation,
       doctor: assignedDoctor,
-      aiAnalysis: {
-        conditions: [
-          {
-            name: "Eczema (Atopic Dermatitis)",
-            confidence: 0.82,
-            description: "Chronic inflammatory skin disease showing characteristic scaly red plaques.",
-          },
-          {
-            name: "Psoriasis",
-            confidence: 0.14,
-            description: "Autoimmune plaques on the extensor surfaces.",
-          },
-        ],
-        features: ["itching", "scaling", "redness"],
-        riskLevel: "medium",
-        confidence: 0.82,
-      },
-      yolo: {
-        detections: [
-          {
-            label: "Erythematous Lesion",
-            confidence: 0.91,
-          },
-        ],
-        boundingBox: {
-          x: 22,
-          y: 18,
-          width: 45,
-          height: 50,
-        },
-      },
+      aiAnalysis: null,
+      yolo: null,
     };
 
-    setCurrentSession(session);
-    onSessionCreated(session);
-    setStep("in-consultation");
+    setSubmitting(true);
+    setSubmissionError(null);
+
+    try {
+      await createConsultationRequest({
+        id: consultation.id,
+        doctorId: assignedDoctor.id,
+        patientId: patient.id || `PAT-${Date.now().toString().slice(-4)}`,
+        patientName: patient.name,
+        patientAge: patient.age,
+        patientGender: patient.gender,
+        patientPhone: patient.phone,
+        patientVillage: patient.village,
+        patientDistrict: patient.district,
+        intake: enrichedIntake,
+        language: patient.language,
+        symptoms: intake.symptoms,
+        bodyParts: intake.bodyParts,
+        specialty: assignedDoctor.specialty,
+        urgency: "medium",
+        timestamp: new Date().toISOString(),
+      });
+      console.log("✅ Consultation pushed to Firestore for doctor:", assignedDoctor.id);
+
+      setCurrentSession(session);
+      onSessionCreated(session);
+      setStep("in-consultation");
+    } catch (err) {
+      console.error("❌ Firestore consultation push failed:", err);
+      setSubmissionError("Failed to send consultation request. Check your connection and try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Reset workflow
   const resetFlow = () => {
+    if (currentSession?.consultation?.id) {
+      updateConsultationStatus(currentSession.consultation.id, "completed");
+    }
+    setSubmissionError(null);
+    setSubmitting(false);
     setPatient({
       id: "",
       name: "",
@@ -642,6 +681,7 @@ export default function PatientPortal({
           <p className="text-sm text-slate-500 font-medium mt-1">
             Rural Tele-Clinic Operating Desk • PHMDS Interface
           </p>
+          <span className="text-[8px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded font-mono mt-1 inline-block">RBAC: patient • own data only</span>
         </div>
 
         <div className="flex items-center gap-3">
@@ -748,7 +788,7 @@ export default function PatientPortal({
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handlePatientLookup()}
-                placeholder="Example: PAT-001 or 9876543210"
+                placeholder="PAT-001 or phone number"
                 className="w-full rounded-xl border border-slate-200 p-4 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all pl-11 shadow-inner"
               />
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
@@ -1033,7 +1073,7 @@ export default function PatientPortal({
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Full Name *</label>
               <input
-                placeholder="Ramesh Yadav"
+                placeholder="Enter Full Name"
                 required
                 className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
                 value={patient.name}
@@ -1046,7 +1086,7 @@ export default function PatientPortal({
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Age (Years) *</label>
               <input
                 type="number"
-                placeholder="42"
+                placeholder="Enter Age"
                 required
                 className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
                 value={patient.age || ""}
@@ -1072,7 +1112,7 @@ export default function PatientPortal({
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Contact Number *</label>
               <input
-                placeholder="9876543210"
+                placeholder="Enter Phone Number"
                 required
                 className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
                 value={patient.phone}
@@ -1159,12 +1199,20 @@ export default function PatientPortal({
           </div>
 
           <div className="mt-8 flex justify-end">
-            <Button
+              <Button
               className="px-8 font-bold py-3.5"
-              onClick={() => {
+              onClick={async () => {
                 if (!patient.name || !patient.age || !patient.phone || !patient.language || !patient.village || !patient.district) {
                   alert("Please fill in all required (*) demographic fields.");
                   return;
+                }
+                // Save patient to Firebase for persistent record
+                try {
+                  const savedId = await registerPatientInFirebase(patient);
+                  setPatient(prev => ({ ...prev, id: savedId }));
+                  console.log("✅ Patient saved to Firebase:", savedId);
+                } catch (e) {
+                  console.warn("Firebase patient save failed, continuing locally:", e);
                 }
                 setStep("intake");
                 setActiveIntakeSubStep(0);
@@ -1801,12 +1849,18 @@ export default function PatientPortal({
                 </div>
               )}
 
+              {submissionError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium flex items-center gap-2">
+                  <span className="flex-1">{submissionError}</span>
+                  <button onClick={() => setSubmissionError(null)} className="text-rose-400 hover:text-rose-600 font-bold">✕</button>
+                </div>
+              )}
               <div className="mt-8 flex gap-3">
                 <Button variant="outline" className="flex-1 py-3 border-slate-300 font-bold" onClick={startDoctorMatching}>
                   Re-Search Doctor
                 </Button>
-                <Button className="flex-1 py-3 font-bold" onClick={createSession}>
-                  Create Session Request <ChevronRight className="h-4 w-4" />
+                <Button className="flex-1 py-3 font-bold" onClick={createSession} disabled={submitting}>
+                  {submitting ? "Submitting..." : "Create Session Request"} {!submitting && <ChevronRight className="h-4 w-4" />}
                 </Button>
               </div>
             </div>
@@ -1826,7 +1880,7 @@ export default function PatientPortal({
               <div>
                 <h3 className="font-extrabold text-sm tracking-tight text-indigo-50">Active Video Consultation Room</h3>
                 <p className="text-[10px] text-indigo-300 font-semibold uppercase tracking-wider">
-                  Connected to Dr. {assignedDoctor.name} • {assignedDoctor.specialty}
+                  Connected to Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')} • {assignedDoctor.specialty}
                 </p>
               </div>
             </div>
@@ -1848,6 +1902,20 @@ export default function PatientPortal({
             </div>
           </Card>
 
+          {/* Doctor Status Banner */}
+          {doctorJoined && (
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold flex items-center gap-2 animate-slide-up">
+              <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              Doctor has joined the consultation
+            </div>
+          )}
+          {!doctorJoined && consultationStatus === "active" && (
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-700 font-medium flex items-center gap-2 animate-slide-up">
+              <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+              Waiting for doctor to join...
+            </div>
+          )}
+
           {/* Consultation Grid */}
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Left: Video Streams */}
@@ -1857,7 +1925,7 @@ export default function PatientPortal({
                 <div className="space-y-2">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Patient Local Camera Feed</span>
                   {webrtcEnabled ? (
-                    <WebRTCFeed onEnd={() => setStep('post-consult')} role="patient" />
+                    <WebRTCFeed onEnd={resetFlow} role="patient" sessionId={currentSession?.consultation?.id} doctorJoined={doctorJoined} />
                   ) : (
                     <div className="aspect-video bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center text-slate-400 shadow-inner">
                       <VideoOff className="h-12 w-12 text-slate-500 mb-4" />
@@ -1883,7 +1951,7 @@ export default function PatientPortal({
                           </span>
                         </div>
                         <div className="text-center z-10">
-                          <h4 className="font-extrabold text-sm text-slate-200">Dr. {assignedDoctor.name}</h4>
+                          <h4 className="font-extrabold text-sm text-slate-200">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</h4>
                           <p className="text-[9px] text-indigo-400 font-bold tracking-widest uppercase mt-0.5">Dermatology Tele-Consultant</p>
                           <p className="text-[10px] text-slate-500 mt-2 bg-slate-900/80 px-2.5 py-0.5 rounded-full border border-slate-800 font-medium">
                             {doctorAudioEnabled ? "🎙️ Mic Connected" : "🔇 Mic Muted"} • 1080p Link
@@ -1911,7 +1979,7 @@ export default function PatientPortal({
                         <div className="p-3.5 rounded-full bg-slate-850 border border-slate-800 mb-2">
                           <VideoOff className="h-8 w-8 text-rose-500" />
                         </div>
-                        <h4 className="font-extrabold text-xs text-slate-300">Dr. {assignedDoctor.name}</h4>
+                        <h4 className="font-extrabold text-xs text-slate-300">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</h4>
                         <p className="text-[9px] text-slate-500 tracking-wider uppercase mt-0.5">Camera feed disabled by remote user</p>
                         <p className="text-[10px] text-slate-550 mt-2 bg-slate-950 px-2.5 py-0.5 rounded-full border border-slate-800 font-bold">
                           {doctorAudioEnabled ? "🎙️ Mic Connected" : "🔇 Mic Muted"}
@@ -1927,9 +1995,8 @@ export default function PatientPortal({
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
                   <Volume2 className="h-4 w-4 text-indigo-500" /> Consult Assistant Speech-to-Text Transcript
                 </h4>
-                <div className="bg-slate-50 rounded-xl p-3 border border-slate-105 min-h-[80px] max-h-28 overflow-y-auto text-xs text-slate-600 leading-relaxed italic">
-                  <p className="mb-2"><strong>[00:02] Doctor:</strong> Welcome Ramesh, I see your medical intake details showing skin inflammation on your hand. Let's do a quick physical examination.</p>
-                  <p className="text-indigo-650"><strong>[00:15] AI Assistant:</strong> Real-time YOLO detection identifies: Erythematous Lesion (91% confidence).</p>
+                <div className="bg-slate-50 rounded-xl p-3 border border-slate-105 min-h-[80px] max-h-28 overflow-y-auto text-xs text-slate-400 leading-relaxed flex items-center justify-center italic">
+                  No transcript available
                 </div>
               </Card>
             </div>
@@ -1937,7 +2004,7 @@ export default function PatientPortal({
             {/* Right: Vitals sync */}
             <div className="space-y-4">
               {vitalsEnabled ? (
-                <VitalsPanel sessionId={currentSession ? currentSession.id : `SES-TEMP`} />
+                <VitalsPanel sessionId={currentSession ? currentSession.id : ""} />
               ) : (
                 <Card className="p-6 bg-slate-100 border border-slate-200 shadow-sm text-center">
                   <Activity className="h-8 w-8 text-slate-400 mx-auto mb-3" />
@@ -1953,15 +2020,15 @@ export default function PatientPortal({
                 <div className="space-y-3 text-xs">
                   <div className="flex justify-between">
                     <span className="text-slate-400 font-semibold">Consultation ID:</span>
-                    <span className="font-mono font-bold text-slate-700">{currentSession ? currentSession.id : "SES-TEMP"}</span>
+                    <span className="font-mono font-bold text-slate-700">{currentSession ? currentSession.id : "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400 font-semibold">Matched Doctor:</span>
-                    <span className="font-bold text-slate-700">Dr. {assignedDoctor.name}</span>
+                    <span className="font-bold text-slate-700">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400 font-semibold">Running Region:</span>
-                    <span className="font-bold text-slate-700">{patient.district || "Default"}</span>
+                    <span className="font-bold text-slate-700">{patient.district || "—"}</span>
                   </div>
                   {weatherData && (
                     <div className="p-3 bg-amber-50/50 border border-amber-100 rounded-xl text-[11px] text-amber-800 leading-relaxed font-medium">

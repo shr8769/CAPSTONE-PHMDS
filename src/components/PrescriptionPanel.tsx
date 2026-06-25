@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   FileText,
   PenTool,
   Plus,
   CheckCircle,
+  Upload,
+  File,
+  X,
 } from "lucide-react";
 
 import { Card, Button, Badge } from "@/components/ui";
@@ -25,6 +28,8 @@ export default function PrescriptionPanel({
   const [mode, setMode] = useState<
     "digital" | "handwritten"
   >("digital");
+  const [uploadedFile, setUploadedFile] = useState<{ name: string; size: string; dataUrl: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [medicines, setMedicines] =
     useState<Medicine[]>([]);
@@ -43,6 +48,25 @@ export default function PrescriptionPanel({
       duration: "",
       instructions: "",
     });
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setUploadedFile({
+        name: file.name,
+        size: `${(file.size / 1024).toFixed(1)} KB`,
+        dataUrl: ev.target?.result as string,
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeUploadedFile = () => {
+    setUploadedFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const addMedicine = () => {
     if (
@@ -91,6 +115,8 @@ export default function PrescriptionPanel({
           mode === "digital",
 
         followUpDate: undefined,
+
+        uploadedFile: uploadedFile ? { name: uploadedFile.name, dataUrl: uploadedFile.dataUrl } : undefined,
       };
 
     setSaved(true);
@@ -218,10 +244,41 @@ export default function PrescriptionPanel({
           </Button>
         </div>
       ) : (
-        <div className="rounded-xl border-2 border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-          Upload handwritten prescription
-          <br />
-          OCR extraction placeholder
+        <div className="space-y-4">
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            className="rounded-xl border-2 border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 hover:border-indigo-400 hover:bg-indigo-50/30 cursor-pointer transition-all"
+          >
+            <Upload className="h-8 w-8 mx-auto mb-2 text-slate-400" />
+            <p className="font-semibold">Click to upload handwritten prescription</p>
+            <p className="text-[10px] text-slate-400 mt-1">Supports JPG, PNG, PDF</p>
+          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*,.pdf"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+          {uploadedFile && (
+            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <File className="h-8 w-8 text-emerald-600 shrink-0" />
+                <div>
+                  <p className="text-sm font-bold text-emerald-800">{uploadedFile.name}</p>
+                  <p className="text-[10px] text-emerald-600">{uploadedFile.size}</p>
+                </div>
+              </div>
+              <button onClick={removeUploadedFile} className="p-1 hover:bg-emerald-100 rounded transition-colors cursor-pointer">
+                <X className="h-4 w-4 text-emerald-600" />
+              </button>
+            </div>
+          )}
+          {uploadedFile?.dataUrl && (
+            <div className="rounded-xl overflow-hidden border border-slate-200 max-h-64">
+              <img src={uploadedFile.dataUrl} alt="Uploaded prescription" className="w-full h-48 object-contain bg-slate-50" />
+            </div>
+          )}
         </div>
       )}
 

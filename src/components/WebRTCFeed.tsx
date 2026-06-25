@@ -1,269 +1,446 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import {
-  Mic,
-  MicOff,
-  Video,
-  VideoOff,
-  PhoneOff,
-  User,
-  Stethoscope,
-  Activity,
+  Mic, MicOff, Video, VideoOff, PhoneOff,
+  User, Stethoscope, Activity, RefreshCw,
 } from "lucide-react";
 
 import { Card } from "@/components/ui";
+import {
+  createPeerConnection,
+  writeOffer, writeAnswer,
+  listenForOffer, listenForAnswer,
+  listenForIceCandidate, addIceCandidate,
+} from "@/utils/firebase";
 
 interface WebRTCFeedProps {
   onEnd?: () => void;
   role?: "patient" | "doctor";
+  sessionId?: string;
+  doctorJoined?: boolean;
 }
 
-export default function WebRTCFeed({
-  onEnd,
-  role = "patient",
-}: WebRTCFeedProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+const CONNECTION_TIMEOUT = 60000;
+
+function lsKey(sessionId: string, key: string) {
+  return `wrtc_${sessionId}_${key}`;
+}
+
+export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJoined }: WebRTCFeedProps) {
+  const localVideoRef = useRef<HTMLVideoElement>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement>(null);
+  const pcRef = useRef<RTCPeerConnection | null>(null);
+  const localStreamRef = useRef<MediaStream | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
+
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   const [error, setError] = useState("");
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
-  const [isSimulated, setIsSimulated] = useState(false);
-  const [latency, setLatency] = useState(85);
-  const [packetLoss, setPacketLoss] = useState(0.2);
+  const [connectionState, setConnectionState] = useState("new");
+  const [retryKey, setRetryKey] = useState(0);
 
-  // Synchronize simulated WebRTC channel parameters with Admin Panel overrides
+  // Get local media stream
   useEffect(() => {
-    const handleStorageChange = () => {
-      const saved = localStorage.getItem("phmds_network_telemetry");
-      if (saved) {
-        try {
-          const net = JSON.parse(saved);
-          if (net.latency !== undefined) setLatency(net.latency);
-          if (net.packetLoss !== undefined) setPacketLoss(net.packetLoss);
-          if (net.patientVideo !== undefined) setVideoEnabled(net.patientVideo);
-          if (net.patientAudio !== undefined) setAudioEnabled(net.patientAudio);
-        } catch (e) {}
-      }
-    };
-    handleStorageChange();
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
-  }, []);
-
-  // Attempt to load the real camera stream
-  useEffect(() => {
-    let mounted = true;
+    mountedRef.current = true;
     let localStream: MediaStream | null = null;
 
     navigator.mediaDevices
-      .getUserMedia({
-        video: true,
-        audio: true,
-      })
+      .getUserMedia({ video: true, audio: true })
       .then((mediaStream) => {
-        if (!mounted) {
-          mediaStream.getTracks().forEach((track) => track.stop());
+        if (!mountedRef.current) {
+          mediaStream.getTracks().forEach((t) => t.stop());
           return;
         }
         localStream = mediaStream;
+        localStreamRef.current = mediaStream;
         setStream(mediaStream);
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = mediaStream;
+        }
       })
       .catch((err) => {
-        console.warn("Camera access denied or unavailable, falling back to simulated stream:", err);
-        setError(err?.message || "Unable to access camera");
-        setIsSimulated(true); // Fallback to high-quality simulation
+        console.warn("Camera access denied:", err);
+        setError(err?.message || "Camera unavailable");
       });
 
     return () => {
-      mounted = false;
+      mountedRef.current = false;
       if (localStream) {
-        localStream.getTracks().forEach((track) => track.stop());
+        localStream.getTracks().forEach((t) => t.stop());
       }
     };
   }, []);
 
-  // Update srcObject on the video element safely when stream changes or mounts
-  useEffect(() => {
-    if (videoRef.current) {
-      if (stream && videoEnabled) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.play().catch((err) => {
-          console.error("Error playing video:", err);
-        });
-      } else {
-        videoRef.current.srcObject = null;
-      }
+  const clearConnectTimeout = useCallback(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
     }
-  }, [stream, videoEnabled]);
+  }, []);
 
-  // Audio track state sync
-  useEffect(() => {
-    if (stream) {
-      stream.getAudioTracks().forEach((track) => {
-        track.enabled = audioEnabled;
-      });
+  const endCall = useCallback(() => {
+    clearConnectTimeout();
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((t) => t.stop());
     }
-  }, [audioEnabled, stream]);
-
-  // Video track state sync
-  useEffect(() => {
-    if (stream) {
-      stream.getVideoTracks().forEach((track) => {
-        track.enabled = videoEnabled;
-      });
-    }
-  }, [videoEnabled, stream]);
-
-  const endCall = () => {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
+    if (pcRef.current) {
+      pcRef.current.close();
     }
     setStream(null);
+    setRemoteStream(null);
     onEnd?.();
-  };
+  }, [onEnd, clearConnectTimeout]);
+
+  const retry = useCallback(() => {
+    if (pcRef.current) {
+      pcRef.current.close();
+      pcRef.current = null;
+    }
+    setRemoteStream(null);
+    setConnectionState("new");
+    setError("");
+    setRetryKey(k => k + 1);
+  }, []);
+
+  // Setup peer connection and signaling
+  useEffect(() => {
+    if (!sessionId || !stream) return;
+    clearConnectTimeout();
+
+    let signalingDone = false;
+    let unsubs: (() => void)[] = [];
+    const pc = createPeerConnection();
+    pcRef.current = pc;
+    setConnectionState("connecting");
+    setError("");
+
+    // Connection timeout
+    timeoutRef.current = setTimeout(() => {
+      if (!signalingDone && mountedRef.current) {
+        setConnectionState("failed");
+        setError("Connection timed out. Ensure the other party opened this session too.");
+        pc.close();
+        pcRef.current = null;
+      }
+    }, CONNECTION_TIMEOUT);
+
+    // ── localStorage signaling helpers ──
+    const lsWrite = (key: string, val: any) => {
+      try { localStorage.setItem(lsKey(sessionId, key), JSON.stringify(val)); } catch (e) {}
+    };
+    const lsRead = (key: string) => {
+      try {
+        const v = localStorage.getItem(lsKey(sessionId, key));
+        return v ? JSON.parse(v) : null;
+      } catch (e) { return null; }
+    };
+    const lsRemove = (key: string) => {
+      try { localStorage.removeItem(lsKey(sessionId, key)); } catch (e) {}
+    };
+
+    // ── Firestore signaling path ──
+    const remoteField = role === "patient" ? "doctor" : "patient";
+    const unsubIce = listenForIceCandidate(sessionId, remoteField, (candidate) => {
+      if (candidate && pc.remoteDescription) {
+        pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
+      }
+    });
+    unsubs.push(unsubIce);
+
+    // ── localStorage + Firestore storage event listener ──
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || !e.key.startsWith(`wrtc_${sessionId}_`)) return;
+      if (!pc) return;
+
+      if (e.key === lsKey(sessionId, "offer") && e.newValue && role !== "patient") {
+        try {
+          const offer = JSON.parse(e.newValue);
+          if (!pc.currentRemoteDescription && pc.signalingState === "stable") {
+            pc.setRemoteDescription(new RTCSessionDescription(offer))
+              .then(() => pc.createAnswer())
+              .then((answer) => pc.setLocalDescription(answer))
+              .then(() => {
+                if (pc.localDescription) {
+                  writeAnswer(sessionId, pc.localDescription).catch(() => {});
+                  lsWrite("answer", pc.localDescription);
+                }
+              })
+              .catch(console.error);
+          }
+        } catch (e) {}
+      } else if (e.key === lsKey(sessionId, "answer") && e.newValue && role === "patient") {
+        try {
+          const answer = JSON.parse(e.newValue);
+          if (pc.signalingState === "have-local-offer") {
+            pc.setRemoteDescription(new RTCSessionDescription(answer)).catch(() => {});
+          }
+        } catch (e) {}
+      } else if (e.key === lsKey(sessionId, `ice_${remoteField}`) && e.newValue) {
+        try {
+          const candidate = JSON.parse(e.newValue);
+          if (candidate && pc.remoteDescription) {
+            pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
+          }
+        } catch (e) {}
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+
+    // Check for existing offer/answer in localStorage (catches data written before mount)
+    if (role === "patient") {
+      const existingAnswer = lsRead("answer");
+      if (existingAnswer && pc.signalingState === "have-local-offer") {
+        pc.setRemoteDescription(new RTCSessionDescription(existingAnswer)).catch(() => {});
+      }
+    } else {
+      const existingOffer = lsRead("offer");
+      if (existingOffer && !pc.currentRemoteDescription && pc.signalingState === "stable") {
+        pc.setRemoteDescription(new RTCSessionDescription(existingOffer))
+          .then(() => pc.createAnswer())
+          .then((answer) => pc.setLocalDescription(answer))
+          .then(() => {
+            if (pc.localDescription) {
+              writeAnswer(sessionId, pc.localDescription).catch(() => {});
+              lsWrite("answer", pc.localDescription);
+            }
+          })
+          .catch(console.error);
+      }
+    }
+
+    if (role === "patient") {
+      // Patient creates offer
+      pc.createOffer()
+        .then((offer) => pc.setLocalDescription(offer))
+        .then(() => {
+          if (pc.localDescription) {
+            writeOffer(sessionId, pc.localDescription).catch(() => {});
+            lsWrite("offer", pc.localDescription);
+          }
+        })
+        .catch(console.error);
+
+      const unsubAnswer = listenForAnswer(sessionId, (answer) => {
+        if (pc.signalingState === "have-local-offer") {
+          pc.setRemoteDescription(new RTCSessionDescription(answer)).catch(() => {});
+        }
+      });
+      unsubs.push(unsubAnswer);
+    } else {
+      // Doctor listens for offer
+      const unsubOffer = listenForOffer(sessionId, (offer) => {
+        if (!pc.currentRemoteDescription && pc.signalingState === "stable") {
+          pc.setRemoteDescription(new RTCSessionDescription(offer))
+            .then(() => pc.createAnswer())
+            .then((answer) => pc.setLocalDescription(answer))
+            .then(() => {
+              if (pc.localDescription) {
+                writeAnswer(sessionId, pc.localDescription).catch(() => {});
+                lsWrite("answer", pc.localDescription);
+              }
+            })
+            .catch(console.error);
+        }
+      });
+      unsubs.push(unsubOffer);
+    }
+
+    // Add local tracks
+    stream.getTracks().forEach((track) => {
+      try { pc.addTrack(track, stream); } catch (e) {}
+    });
+
+    pc.ontrack = (event) => {
+      const [remote] = event.streams;
+      setRemoteStream(remote);
+      if (remoteVideoRef.current) {
+        remoteVideoRef.current.srcObject = remote;
+      }
+    };
+
+    pc.oniceconnectionstatechange = () => {
+      const state = pc.iceConnectionState;
+      setConnectionState(state);
+      if (state === "connected" || state === "completed") {
+        signalingDone = true;
+        clearConnectTimeout();
+      }
+      if (state === "failed" || state === "disconnected") {
+        setError("Connection lost. Try reconnecting.");
+      }
+    };
+
+    pc.onicecandidate = (event) => {
+      if (event.candidate && sessionId) {
+        addIceCandidate(sessionId, event.candidate.toJSON(), role).catch(() => {});
+        lsWrite(`ice_${role}`, event.candidate.toJSON());
+      }
+    };
+
+    return () => {
+      clearConnectTimeout();
+      window.removeEventListener("storage", handleStorage);
+      unsubs.forEach(fn => fn());
+      if (pcRef.current) {
+        pcRef.current.close();
+        pcRef.current = null;
+      }
+    };
+  }, [sessionId, stream, role, retryKey, clearConnectTimeout]);
+
+  // Audio/video toggle
+  useEffect(() => {
+    if (localStreamRef.current) {
+      localStreamRef.current.getAudioTracks().forEach((t) => (t.enabled = audioEnabled));
+    }
+  }, [audioEnabled]);
+
+  useEffect(() => {
+    if (localStreamRef.current) {
+      localStreamRef.current.getVideoTracks().forEach((t) => (t.enabled = videoEnabled));
+    }
+  }, [videoEnabled]);
+
+// Retry when doctor joins (patient side) — only if connection actually failed
+  useEffect(() => {
+    if (doctorJoined && connectionState === "failed") {
+      retry();
+    } else if (doctorJoined && connectionState !== "connected") {
+      clearConnectTimeout();
+      setError("");
+      setConnectionState("connecting");
+    }
+  }, [doctorJoined, connectionState, clearConnectTimeout, retry]);
+
+  const isLive = connectionState === "connected";
+  const isConnecting = connectionState === "connecting" || connectionState === "checking";
+  const isFailed = connectionState === "failed";
 
   return (
     <Card className="relative flex aspect-video items-center justify-center overflow-hidden bg-slate-950 border border-slate-800 shadow-xl rounded-2xl group">
-      {/* Real Video Element (rendered unconditionally to prevent ref race condition) */}
       <video
-        ref={videoRef}
-        autoPlay
-        muted
-        playsInline
-        className={`h-full w-full object-cover transition-opacity duration-500 ${
-          stream && videoEnabled ? "opacity-100 block" : "opacity-0 hidden"
+        ref={remoteVideoRef}
+        autoPlay playsInline
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+          remoteStream ? "opacity-100" : "opacity-0"
+        }`}
+      />
+      <video
+        ref={localVideoRef}
+        autoPlay muted playsInline
+        className={`absolute bottom-4 right-4 h-1/4 w-1/4 rounded-xl object-cover border-2 border-slate-700 shadow-xl transition-opacity duration-500 ${
+          stream && videoEnabled ? "opacity-100" : "opacity-0"
         }`}
       />
 
-      {/* Simulated Patient Video Feed Fallback (when webcam is disabled, blocked, or missing) */}
-      {(!stream || !videoEnabled) && (
+      {error && !isFailed && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-slate-900 to-slate-950 text-slate-300 select-none p-6">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div className="h-16 w-16 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
+              <VideoOff className="h-8 w-8 text-amber-400" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-200">Camera Unavailable</h3>
+              <p className="text-xs text-slate-500 mt-1 max-w-xs">{error}</p>
+            </div>
+            <button onClick={retry}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors">
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!error && !remoteStream && !isFailed && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-slate-900 to-slate-950 text-slate-300 select-none">
-          {isSimulated && videoEnabled ? (
-            // Rich animated patient consulting silhouette representation
-            <div className="relative flex flex-col items-center justify-center w-full h-full p-6 text-center">
-              {/* Dynamic pulse rings behind the avatar */}
-              <div className="absolute w-36 h-36 rounded-full bg-indigo-500/10 animate-ping duration-3000" />
-              <div className="absolute w-28 h-28 rounded-full bg-emerald-500/5 animate-pulse duration-2000" />
-              
-              <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-slate-800 border-2 border-indigo-500 text-white shadow-2xl mb-4 transition-transform group-hover:scale-105 duration-300">
-                {role === "patient" ? (
-                  <Stethoscope className="h-12 w-12 text-indigo-400" />
-                ) : (
-                  <User className="h-12 w-12 text-indigo-400" />
-                )}
-                <span className="absolute bottom-1 right-1 flex h-4 w-4">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500"></span>
-                </span>
-              </div>
-
-              <div className="z-10">
-                <h3 className="font-semibold text-slate-200 text-base">
-                  {role === "patient" ? "Dr. Sarah Chen (Dermatologist)" : "Ramesh Kumar (Patient)"}
-                </h3>
-                <p className="text-xs text-indigo-400 font-medium tracking-wide mt-0.5">SIMULATED HD SATELLITE LINK</p>
-                <p className="text-[11px] text-slate-500 mt-2 max-w-[250px] mx-auto bg-slate-900/80 px-3 py-1 rounded-full border border-slate-800">
-                  {audioEnabled ? "🎙️ Audio Connected" : "🔇 Audio Muted"} • 1080p @ 30fps
-                </p>
-              </div>
-
-              {/* Simulated Audio Waveform Visualizer */}
-              <div className="absolute bottom-16 flex items-center justify-center gap-1.5 h-6">
-                {[...Array(8)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="w-1 bg-gradient-to-t from-indigo-500 to-emerald-400 rounded-full animate-pulse"
-                    style={{
-                      height: `${Math.floor(Math.random() * 16) + 6}px`,
-                      animationDelay: `${i * 0.15}s`,
-                      animationDuration: `${Math.floor(Math.random() * 600) + 400}ms`
-                    }}
-                  />
-                ))}
-              </div>
+          <div className="relative flex flex-col items-center justify-center w-full h-full p-6 text-center">
+            <div className="absolute w-36 h-36 rounded-full bg-indigo-500/10 animate-ping duration-3000" />
+            <div className="absolute w-28 h-28 rounded-full bg-emerald-500/5 animate-pulse duration-2000" />
+            <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-slate-800 border-2 border-indigo-500 text-white shadow-2xl mb-4">
+              {role === "patient" ? <Stethoscope className="h-12 w-12 text-indigo-400" /> : <User className="h-12 w-12 text-indigo-400" />}
+              <span className="absolute bottom-1 right-1 flex h-4 w-4">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500" />
+              </span>
             </div>
-          ) : (
-            // Camera Disabled UI
-            <div className="flex flex-col items-center gap-3">
-              <div className="p-4 rounded-full bg-slate-900/80 border border-slate-800 text-slate-500">
-                <VideoOff className="h-10 w-10 text-rose-500" />
-              </div>
-              <p className="text-sm font-medium text-slate-400">
-                {error ? "Camera Unavailable" : "Camera Disabled"}
+            <div className="z-10">
+              <h3 className="font-semibold text-slate-200 text-base">
+                {role === "patient" ? "Connecting to Doctor..." : "Waiting for Patient..."}
+              </h3>
+              <p className="text-xs text-indigo-400 font-medium tracking-wide mt-0.5">
+                {isConnecting ? "Establishing secure channel..." : "Initializing..."}
               </p>
-              <p className="text-xs text-slate-600 max-w-[200px] text-center leading-relaxed">
-                {error ? `${error}. Falling back to system simulation.` : "Click the video button below to enable camera feed."}
-              </p>
+              {isConnecting && (
+                <div className="flex items-center justify-center gap-1 mt-3">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce"
+                      style={{ animationDelay: `${i * 0.2}s` }} />
+                  ))}
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       )}
 
-      {/* TOP LABEL CONTAINER */}
-      <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-slate-950/80 border border-slate-800/80 px-3.5 py-1.5 text-xs text-white backdrop-blur shadow-lg">
-        <Activity className={`h-3 w-3 ${isSimulated ? "text-emerald-400 animate-pulse" : "text-indigo-400"}`} />
-        <span className="font-medium tracking-wide">
-          {isSimulated ? "Simulated Video Feed" : "Live Video Consultation"}
-        </span>
-      </div>
-
-      {/* CALL STATUS FLOATING BADGE */}
-      {videoEnabled && (
-        <div className="absolute right-4 top-4 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 text-[10px] font-semibold text-emerald-400 tracking-wider uppercase animate-pulse">
-          Connected
+      {isFailed && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-slate-900 to-slate-950 text-slate-300 select-none p-6">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div className="h-16 w-16 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center">
+              <PhoneOff className="h-8 w-8 text-rose-400" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-200">Connection Failed</h3>
+              <p className="text-xs text-slate-500 mt-1 max-w-xs">{error || "Could not establish connection"}</p>
+            </div>
+            <button onClick={retry}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors">
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </button>
+          </div>
         </div>
       )}
 
-      {/* NETWORK QUALITY BADGE */}
-      {(latency > 120 || packetLoss > 1) && (
-        <div className="absolute right-4 bottom-18 rounded-lg bg-red-950/70 border border-red-900/50 px-2.5 py-1 text-[9px] font-bold text-red-450 backdrop-blur-md shadow-md">
-          ⚠️ Latency: {latency}ms | Loss: {packetLoss}%
+      {isLive && (
+        <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-emerald-950/80 border border-emerald-800/80 px-3 py-1.5 text-xs text-emerald-400 backdrop-blur shadow-lg">
+          <Activity className="h-3 w-3 animate-pulse" />
+          <span className="font-medium tracking-wide">Live</span>
+        </div>
+      )}
+      {isConnecting && (
+        <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-indigo-950/80 border border-indigo-800/80 px-3 py-1.5 text-xs text-indigo-400 backdrop-blur shadow-lg">
+          <Activity className="h-3 w-3 animate-spin" />
+          <span className="font-medium tracking-wide">Connecting...</span>
         </div>
       )}
 
-      {/* CONTROLS BAR */}
-      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-3.5 rounded-full bg-slate-950/80 border border-slate-800 px-4 py-2.5 backdrop-blur-md shadow-2xl transition-all duration-300 opacity-90 group-hover:opacity-100 group-hover:-translate-y-0.5">
-        <button
-          onClick={() => setAudioEnabled((prev) => !prev)}
-          className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm ${
-            audioEnabled
-              ? "bg-slate-800 border-slate-700 text-white hover:bg-slate-700"
-              : "bg-rose-500/20 border-rose-500/30 text-rose-400 hover:bg-rose-500/30"
-          }`}
-          title={audioEnabled ? "Mute Microphone" : "Unmute Microphone"}
-        >
-          {audioEnabled ? (
-            <Mic className="h-4.5 w-4.5" />
-          ) : (
-            <MicOff className="h-4.5 w-4.5 text-rose-400" />
-          )}
-        </button>
-
-        <button
-          onClick={() => setVideoEnabled((prev) => !prev)}
-          className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm ${
-            videoEnabled
-              ? "bg-slate-800 border-slate-700 text-white hover:bg-slate-700"
-              : "bg-rose-500/20 border-rose-500/30 text-rose-400 hover:bg-rose-500/30"
-          }`}
-          title={videoEnabled ? "Disable Video" : "Enable Video"}
-        >
-          {videoEnabled ? (
-            <Video className="h-4.5 w-4.5" />
-          ) : (
-            <VideoOff className="h-4.5 w-4.5 text-rose-400" />
-          )}
-        </button>
-
-        <div className="w-[1px] bg-slate-800 self-stretch my-1" />
-
-        <button
-          onClick={endCall}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-600 border border-rose-700 text-white hover:bg-rose-700 transition-all duration-300 hover:rotate-135 shadow-md shadow-rose-900/20"
-          title="End Consultation"
-        >
-          <PhoneOff className="h-4.5 w-4.5" />
-        </button>
-      </div>
+      {!isFailed && (
+        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-3.5 rounded-full bg-slate-950/80 border border-slate-800 px-4 py-2.5 backdrop-blur-md shadow-2xl transition-all duration-300 opacity-90 group-hover:opacity-100">
+          <button onClick={() => setAudioEnabled(p => !p)}
+            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm ${
+              audioEnabled
+                ? "bg-slate-800 border-slate-700 text-white hover:bg-slate-700"
+                : "bg-rose-500/20 border-rose-500/30 text-rose-400 hover:bg-rose-500/30"
+            }`}>
+            {audioEnabled ? <Mic className="h-4.5 w-4.5" /> : <MicOff className="h-4.5 w-4.5 text-rose-400" />}
+          </button>
+          <button onClick={() => setVideoEnabled(p => !p)}
+            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 shadow-sm ${
+              videoEnabled
+                ? "bg-slate-800 border-slate-700 text-white hover:bg-slate-700"
+                : "bg-rose-500/20 border-rose-500/30 text-rose-400 hover:bg-rose-500/30"
+            }`}>
+            {videoEnabled ? <Video className="h-4.5 w-4.5" /> : <VideoOff className="h-4.5 w-4.5 text-rose-400" />}
+          </button>
+          <div className="w-[1px] bg-slate-800 self-stretch my-1" />
+          <button onClick={endCall}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-600 border border-rose-700 text-white hover:bg-rose-700 transition-all duration-300 shadow-md shadow-rose-900/20">
+            <PhoneOff className="h-4.5 w-4.5" />
+          </button>
+        </div>
+      )}
     </Card>
   );
 }

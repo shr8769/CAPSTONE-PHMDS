@@ -1,229 +1,395 @@
 import { useState, useEffect } from "react";
-import {
-  User,
-  Globe,
-  Calendar,
-  Stethoscope,
-  X,
-  VideoOff,
-  Activity,
+import { 
+  Stethoscope, 
+  Activity, 
+  ClipboardList, 
+  LogIn,
+  CheckCircle,
+  XCircle,
+  Upload,
+  FileText,
+  Bot,
+  Scan,
+  Pill,
 } from "lucide-react";
-
 import { Card, Button, Badge } from "@/components/ui";
+import { checkDoctorAuthentication, listenToLiveConsultations, updateConsultationStatus, fetchConsultationsByDoctor } from "@/utils/firebase";
 
-import WebRTCFeed from "./WebRTCFeed";
-import AIStream from "./AIStream";
-import ClinicalAssistant from "./ClinicalAssistant";
-import VitalsPanel from "./VitalsPanel";
 import PrescriptionPanel from "./PrescriptionPanel";
-import PatientTimeline from "./PatientTimeline";
-
-import type {
-  Session,
-  Prescription,
-} from "@/types";
+import type { Session, Prescription } from "@/types";
+import { maskPhone } from "@/utils/rbac";
 
 interface DoctorPortalProps {
-  session: Session;
-  onEndSession: () => void;
+  doctorUid?: string;
+  session?: Session;
+  onEndSession?: () => void;
 }
 
-export default function DoctorPortal({
-  session,
-  onEndSession,
-}: DoctorPortalProps) {
-  const [latestPrescription, setLatestPrescription] =
-    useState<Prescription | null>(null);
+export default function DoctorPortal({ doctorUid, session: propSession, onEndSession }: DoctorPortalProps) {
+  const [inputToken, setInputToken] = useState("");
+  const [currentDoctor, setCurrentDoctor] = useState<any>(null);
+  const [liveConsultationQueue, setLiveConsultationQueue] = useState<any[]>([]);
+  const [activeConsultation, setActiveConsultation] = useState<any | null>(null);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [latestPrescription, setLatestPrescription] = useState<Prescription | null>(null);
+  const [patientHistory, setPatientHistory] = useState<any[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
-  const [webrtcEnabled, setWebrtcEnabled] = useState<boolean>(true);
-  const [vitalsEnabled, setVitalsEnabled] = useState<boolean>(true);
-
+  // Auto-authenticate when doctorUid is provided
   useEffect(() => {
-    const handleStorageChange = () => {
-      setWebrtcEnabled(localStorage.getItem("phmds_toggle_webrtc") !== "false");
-      setVitalsEnabled(localStorage.getItem("phmds_toggle_vitals") !== "false");
-    };
+    if (doctorUid && !currentDoctor) {
+      setAuthLoading(true);
+      checkDoctorAuthentication(doctorUid, (profile) => {
+        if (profile) setCurrentDoctor(profile);
+        setAuthLoading(false);
+      });
+    }
+  }, [doctorUid]);
 
-    handleStorageChange();
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
+  // Restore from sessionStorage on page refresh
+  useEffect(() => {
+    if (!doctorUid && !currentDoctor) {
+      const savedUid = sessionStorage.getItem("phmds_doctor_uid");
+      if (savedUid) {
+        setAuthLoading(true);
+        checkDoctorAuthentication(savedUid, (profile) => {
+          if (profile) setCurrentDoctor(profile);
+          setAuthLoading(false);
+        });
+      }
+    }
   }, []);
 
+  // Listen for live consultations from Firebase
+  useEffect(() => {
+    if (!currentDoctor) return;
+    const disconnectStream = listenToLiveConsultations(currentDoctor.id, (incomingQueue) => {
+      setLiveConsultationQueue(incomingQueue);
+    });
+    return () => disconnectStream();
+  }, [currentDoctor]);
+
+  // Load patient history from Firebase
+  useEffect(() => {
+    if (!currentDoctor) return;
+    setHistoryLoading(true);
+    fetchConsultationsByDoctor(currentDoctor.id)
+      .then(data => setPatientHistory(data))
+      .catch(() => {})
+      .finally(() => setHistoryLoading(false));
+  }, [currentDoctor]);
+
+  const verifyDoctorCredentials = () => {
+    if (!inputToken.trim()) return alert("Please enter your provider verification token string.");
+    setAuthLoading(true);
+    checkDoctorAuthentication(inputToken, (profile) => {
+      if (profile) {
+        setCurrentDoctor(profile);
+        sessionStorage.setItem("phmds_doctor_uid", inputToken.trim().toUpperCase());
+      } else {
+        alert("Authentication failed. Invalid UID Token Key.");
+      }
+      setAuthLoading(false);
+    });
+  };
+
+  const handleAccept = (item: any) => {
+    updateConsultationStatus(item.id, "in-progress");
+    const loaded: any = {
+      consultation: { 
+        id: item.id, 
+        date: new Date().toLocaleDateString(), 
+        patientId: item.patientId, 
+        doctorId: currentDoctor.id, 
+        status: "Active" 
+      },
+      patient: { 
+        id: item.patientId, 
+        name: item.patientName || "", 
+        age: item.patientAge, 
+        gender: item.patientGender || "", 
+        phone: maskPhone(item.patientPhone || ""),
+        language: item.language || "",
+        village: item.patientVillage || "",
+        district: item.patientDistrict || "",
+        registeredDate: new Date().toISOString(),
+      },
+      intake: item.intake || { bodyParts: item.bodyParts || [], symptoms: item.symptoms || [] },
+      doctor: currentDoctor,
+      aiAnalysis: null,
+      yolo: null,
+      vitals: null,
+    };
+    setActiveConsultation(loaded);
+  };
+
+  const handleReject = (item: any) => {
+    updateConsultationStatus(item.id, "completed");
+  };
+
+  const handleCloseFile = () => {
+    if (activeConsultation?.consultation?.id) {
+      updateConsultationStatus(activeConsultation.consultation.id, "active");
+    }
+    setActiveConsultation(null);
+  };
+
+  // --- AUTHENTICATION SCREEN ---
+  if (!currentDoctor) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+        <Card className="p-6 max-w-md w-full bg-white border border-slate-200 shadow-xl space-y-4">
+          <div className="text-center space-y-1">
+            <div className="h-12 w-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-2">
+              <Stethoscope className="h-6 w-6" />
+            </div>
+            <h2 className="text-lg font-bold text-slate-900">Physician Access Terminal</h2>
+            <p className="text-xs text-slate-400">Provide your system admin token key to connect to your active workspace.</p>
+          </div>
+          {authLoading && (
+            <div className="flex items-center justify-center gap-2 text-xs text-indigo-600 font-semibold">
+              <Activity className="h-4 w-4 animate-spin" /> Authenticating...
+            </div>
+          )}
+          {!authLoading && (
+            <div className="space-y-3 text-xs">
+              <input 
+                placeholder="e.g. DR-4192" 
+                value={inputToken} 
+                onChange={e => setInputToken(e.target.value)}
+                onKeyDown={e => e.key === "Enter" && verifyDoctorCredentials()}
+                className="w-full text-center tracking-widest uppercase font-mono border text-sm rounded-xl p-3.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              />
+              <Button onClick={verifyDoctorCredentials} className="w-full bg-indigo-600 hover:bg-indigo-700 py-3.5 font-bold rounded-xl text-xs flex items-center justify-center gap-2">
+                <LogIn className="h-4 w-4" /> Verify Credentials & Open Streams
+              </Button>
+            </div>
+          )}
+        </Card>
+      </div>
+    );
+  }
+
+  // --- MAIN DOCTOR DASHBOARD ---
   return (
-    <div className="mx-auto max-w-7xl p-4 lg:p-6">
-      {/* HEADER */}
-
-      <Card className="mb-4 flex flex-wrap items-center justify-between gap-4 p-4">
+    <div className="mx-auto max-w-7xl p-4 space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-slate-900 text-white p-5 rounded-2xl gap-4 shadow-md">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-indigo-700">
-            <User className="h-6 w-6" />
-          </div>
-
+          <div className="h-10 w-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-sm">🩺</div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">
-              {session.patient.name}
-            </h1>
-
-            <p className="text-sm text-slate-500">
-              {session.patient.id}
-              {" • "}
-              {session.patient.age} yrs
-              {" • "}
-              {session.patient.gender}
-              {" • "}
-              <Globe className="inline h-3 w-3" />
-              {" "}
-              {session.patient.language}
-            </p>
+            <h2 className="text-sm font-bold">Welcome, {currentDoctor.name}</h2>
+            <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">{currentDoctor.specialty} • ID: {currentDoctor.id}</p>
           </div>
         </div>
-
-        <div className="flex items-center gap-4">
-          <div>
-            <p className="text-xs text-slate-500">
-              Consultation ID
-            </p>
-
-            <p className="font-mono text-sm font-semibold">
-              {session.id}
-            </p>
-          </div>
-
-          <Button
-            variant="outline"
-            onClick={onEndSession}
-          >
-            <X className="h-4 w-4" />
-            End
-          </Button>
+        <div className="flex items-center gap-2">
+          <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          <Badge variant="success" className="bg-emerald-950 text-emerald-400 border border-emerald-900 font-bold">Connected</Badge>
         </div>
-      </Card>
+      </div>
 
-      {/* MAIN GRID */}
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        {/* LEFT */}
-
-        <div className="space-y-4 lg:col-span-2">
-          <Card className="p-4">
-            <h2 className="font-semibold text-slate-900">
-              Dual Stream Dashboard
-            </h2>
-
-            <p className="text-sm text-slate-500">
-              Human video feed + AI clinical stream
-            </p>
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* LEFT COLUMN */}
+        <div className="space-y-6">
+          {/* SECTION 1: Accept/Reject Consultation Queue */}
+          <Card className="p-4 bg-white border border-slate-200 space-y-4">
+            <div className="border-b pb-2 flex justify-between items-center">
+              <h3 className="font-bold text-xs text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                <ClipboardList className="h-4 w-4 text-slate-500" /> Incoming Consultations
+              </h3>
+              <Badge variant="info" className="text-[9px] font-bold">{liveConsultationQueue.length} Pending</Badge>
+            </div>
+            <div className="space-y-2 max-h-[400px] overflow-y-auto">
+              {liveConsultationQueue.length === 0 ? (
+                <div className="text-center py-12 px-4 space-y-2">
+                  <Activity className="h-8 w-8 text-slate-300 mx-auto animate-pulse" />
+                  <p className="text-xs text-slate-400 font-medium">No incoming consultations. Waiting for patient requests...</p>
+                </div>
+              ) : (
+                liveConsultationQueue.map((item) => (
+                  <div key={item.id} className="p-3.5 border border-slate-100 hover:border-indigo-300 bg-slate-50/50 rounded-xl transition text-xs space-y-2">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="font-bold text-slate-800">{item.patientName || "Patient"}</p>
+                        <p className="text-[10px] text-slate-400">{item.patientVillage || item.patientDistrict || "—"} • {item.language || "—"}</p>
+                      </div>
+                      <Badge variant="info" className="text-[9px] font-bold px-1.5 py-0">New</Badge>
+                    </div>
+                    {item.symptoms?.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {item.symptoms.slice(0, 4).map((s: string) => (
+                          <span key={s} className="text-[9px] bg-slate-100 px-1.5 py-0.5 rounded font-medium">{s}</span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex gap-2 pt-1">
+                      <Button onClick={() => handleAccept(item)}
+                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-[10px] py-2 h-auto font-bold rounded-lg flex items-center justify-center gap-1">
+                        <CheckCircle className="h-3 w-3" /> Accept
+                      </Button>
+                      <Button onClick={() => handleReject(item)}
+                        variant="outline"
+                        className="flex-1 border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] py-2 h-auto font-bold rounded-lg flex items-center justify-center gap-1">
+                        <XCircle className="h-3 w-3" /> Reject
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </Card>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {webrtcEnabled ? (
-              <WebRTCFeed onEnd={onEndSession} role="doctor" />
-            ) : (
-              <div className="aspect-video bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center text-slate-400 shadow-inner">
-                <VideoOff className="h-12 w-12 text-slate-500 mb-4" />
-                <h3 className="font-bold text-slate-300">WebRTC Disabled</h3>
-                <p className="text-xs mt-1">Video calling is currently offline.</p>
+          {/* SECTION 2: OCR Section (placeholder for teammate) */}
+          <Card className="p-4 bg-white border border-slate-200 space-y-3">
+            <div className="border-b pb-2 flex items-center gap-2">
+              <Scan className="h-4 w-4 text-slate-500" />
+              <h3 className="font-bold text-xs text-slate-800 uppercase tracking-wider">OCR Prescription Intelligence</h3>
+              <Badge variant="outline" className="text-[8px] font-bold ml-auto">Coming Soon</Badge>
+            </div>
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <div className="h-12 w-12 rounded-full bg-slate-50 flex items-center justify-center mb-3">
+                <FileText className="h-6 w-6 text-slate-300" />
               </div>
-            )}
-
-            {session.yolo && (
-              <AIStream yolo={session.yolo} />
-            )}
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <ClinicalAssistant
-              patient={session.patient}
-              intake={session.intake}
-            />
-
-            {vitalsEnabled ? (
-              <VitalsPanel sessionId={session.id} />
-            ) : (
-              <Card className="p-6 bg-slate-100 border border-slate-200 shadow-sm text-center flex flex-col justify-center">
-                <Activity className="h-8 w-8 text-slate-400 mx-auto mb-3" />
-                <h3 className="font-bold text-slate-700">Vitals Monitor Offline</h3>
-                <p className="text-xs text-slate-500 mt-1">IoT telemetry has been disabled.</p>
-              </Card>
-            )}
-          </div>
+              <p className="text-xs text-slate-400 font-medium max-w-sm">
+                OCR module will extract medicine, dosage, and instructions from uploaded prescription images.
+              </p>
+              <p className="text-[10px] text-slate-300 mt-2">Structured data → Patient Timeline</p>
+            </div>
+          </Card>
         </div>
 
-        {/* RIGHT */}
-
-        <div className="space-y-4">
-          {/* PATIENT SUMMARY */}
-
-          <Card className="p-4">
-            <h3 className="mb-3 font-semibold">
-              Patient Summary
-            </h3>
-
-            <div className="space-y-2 text-sm">
-              <p>
-                <Calendar className="inline h-4 w-4 text-slate-400" />
-                {" "}
-                Duration:
-                {" "}
-                {session.intake.duration}
-                {" "}
-                {session.intake.durationUnit}
-              </p>
-
-              <p>
-                <Stethoscope className="inline h-4 w-4 text-slate-400" />
-                {" "}
-                Body Parts:
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {session.intake.bodyParts.map(
-                  (part) => (
-                    <Badge
-                      key={part}
-                      variant="info"
-                    >
-                      {part}
-                    </Badge>
-                  )
-                )}
+        {/* RIGHT COLUMN */}
+        <div className="space-y-6">
+          {/* SECTION 3: Prescription (write or upload) */}
+          <Card className="p-4 bg-white border border-slate-200 space-y-3">
+            <div className="border-b pb-2 flex items-center gap-2">
+              <Pill className="h-4 w-4 text-slate-500" />
+              <h3 className="font-bold text-xs text-slate-800 uppercase tracking-wider">Prescription</h3>
+              {!activeConsultation && (
+                <Badge variant="outline" className="text-[8px] font-bold ml-auto text-amber-600 border-amber-200 bg-amber-50">Select Consultation First</Badge>
+              )}
+            </div>
+            {activeConsultation ? (
+              <PrescriptionPanel onPrescribed={setLatestPrescription} />
+            ) : (
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <div className="h-12 w-12 rounded-full bg-slate-50 flex items-center justify-center mb-3">
+                  <Upload className="h-6 w-6 text-slate-300" />
+                </div>
+                <p className="text-xs text-slate-400 font-medium">Accept a consultation to write or upload a prescription.</p>
               </div>
+            )}
+          </Card>
 
-              <div className="flex flex-wrap gap-2">
-                {session.intake.symptoms.map(
-                  (symptom) => (
-                    <Badge
-                      key={symptom}
-                      variant="outline"
-                    >
-                      {symptom}
-                    </Badge>
-                  )
-                )}
+          {/* SECTION 4: RAG Chatbot Placeholder */}
+          <Card className="p-4 bg-white border border-slate-200 space-y-3">
+            <div className="border-b pb-2 flex items-center gap-2">
+              <Bot className="h-4 w-4 text-slate-500" />
+              <h3 className="font-bold text-xs text-slate-800 uppercase tracking-wider">Clinical RAG Assistant</h3>
+              <Badge variant="outline" className="text-[8px] font-bold ml-auto">Coming Soon</Badge>
+            </div>
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <div className="h-12 w-12 rounded-full bg-indigo-50 flex items-center justify-center mb-3">
+                <Bot className="h-6 w-6 text-indigo-300" />
+              </div>
+              <p className="text-xs text-slate-400 font-medium max-w-sm">
+                RAG-powered chatbot will answer clinical questions using patient history, past consultations, and medical knowledge base.
+              </p>
+              <div className="flex items-center gap-2 mt-3 text-[10px] text-slate-300">
+                <span>🔍 Semantic Search</span>
+                <span>•</span>
+                <span>📚 Knowledge Base</span>
+                <span>•</span>
+                <span>💬 Q&A</span>
               </div>
             </div>
           </Card>
 
-          {/* PRESCRIPTION */}
-
-          <PrescriptionPanel
-            onPrescribed={
-              setLatestPrescription
-            }
-          />
-
-          {/* TIMELINE */}
-
-          <PatientTimeline
-            consultation={
-              session.consultation
-            }
-            latestPrescription={
-              latestPrescription
-            }
-          />
+          {/* SECTION 5: Patient History */}
+          <Card className="p-4 bg-white border border-slate-200 space-y-3">
+            <div className="border-b pb-2 flex items-center gap-2">
+              <ClipboardList className="h-4 w-4 text-slate-500" />
+              <h3 className="font-bold text-xs text-slate-800 uppercase tracking-wider">Patient History</h3>
+              {!historyLoading && (
+                <Badge variant="info" className="text-[9px] font-bold ml-auto">{patientHistory.length} Seen</Badge>
+              )}
+            </div>
+            {historyLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Activity className="h-5 w-5 text-slate-300 animate-spin" />
+              </div>
+            ) : patientHistory.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <p className="text-xs text-slate-400 font-medium">No past consultations yet.</p>
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-[300px] overflow-y-auto">
+                {patientHistory.map((item) => (
+                  <div key={item.id} className="p-3 border border-slate-100 rounded-xl text-xs space-y-1 hover:border-indigo-200 transition">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="font-bold text-slate-800">{item.patientName || "Unknown"}</p>
+                        <p className="text-[10px] text-slate-400">
+                          {item.patientVillage || item.patientDistrict || "—"} 
+                          {item.patientAge ? ` • ${item.patientAge} yrs` : ""}
+                        </p>
+                      </div>
+                      <Badge variant={item.status === "completed" ? "outline" : "success"} className="text-[8px] font-bold">
+                        {item.status === "completed" ? "Completed" : "In Progress"}
+                      </Badge>
+                    </div>
+                    {item.symptoms?.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {item.symptoms.slice(0, 3).map((s: string) => (
+                          <span key={s} className="text-[8px] bg-slate-50 px-1.5 py-0.5 rounded font-medium text-slate-500">{s}</span>
+                        ))}
+                      </div>
+                    )}
+                    {item.timestamp && (
+                      <p className="text-[9px] text-slate-300 mt-1">{new Date(item.timestamp).toLocaleDateString()}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
         </div>
       </div>
+
+      {/* Active Consultation Summary Bar */}
+      {activeConsultation && (
+        <Card className="p-3 bg-indigo-50 border border-indigo-100 rounded-xl flex items-center justify-between">
+          <div className="flex items-center gap-3 text-xs">
+            <CheckCircle className="h-4 w-4 text-emerald-600" />
+            <span className="font-bold text-slate-800">
+              Active: {activeConsultation.patient?.name || "Patient"}
+            </span>
+            <span className="text-slate-400">•</span>
+            <span className="text-slate-500">{activeConsultation.patient?.village || activeConsultation.patient?.district || "—"}</span>
+            <span className="text-slate-400">•</span>
+            <span className="text-slate-500">{activeConsultation.patient?.age || "—"} yrs</span>
+          </div>
+          <div className="flex gap-2">
+            <Button onClick={handleCloseFile}
+              variant="outline"
+              className="text-[10px] py-1.5 h-auto font-bold border-slate-300 rounded-lg">
+              Close File
+            </Button>
+            {onEndSession && (
+              <Button onClick={() => {
+                if (activeConsultation?.consultation?.id) {
+                  updateConsultationStatus(activeConsultation.consultation.id, "completed");
+                }
+                setActiveConsultation(null);
+                onEndSession();
+              }}
+                className="text-[10px] py-1.5 h-auto font-bold bg-rose-600 hover:bg-rose-700 rounded-lg">
+                End Session
+              </Button>
+            )}
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

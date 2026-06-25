@@ -9,7 +9,7 @@ import {
 
 import { Card, Badge } from "@/components/ui";
 import type { Vitals } from "@/types";
-import { listenToVitalsFromFirebase, pushVitalsToFirebase } from "@/utils/firebase";
+import { listenToVitalsFromFirebase } from "@/utils/firebase";
 
 interface VitalsPanelProps {
   sessionId: string;
@@ -31,19 +31,6 @@ export default function VitalsPanel({
     return () => unsubscribe();
   }, [sessionId]);
 
-  const triggerMockSensorPush = async () => {
-    const mockVitals: Vitals = {
-      heartRate: 75 + Math.floor(Math.random() * 15),
-      heartRateSTS: Number((0.9 + Math.random() * 0.09).toFixed(2)),
-      spo2: 96 + Math.floor(Math.random() * 5),
-      spo2STS: Number((0.92 + Math.random() * 0.07).toFixed(2)),
-      temperature: Number((97.8 + Math.random() * 1.5).toFixed(1)),
-      temperatureSTS: Number((0.91 + Math.random() * 0.08).toFixed(2)),
-      timestamp: new Date().toISOString(),
-    };
-    await pushVitalsToFirebase(sessionId, mockVitals);
-  };
-
   if (loading) {
     return (
       <Card className="p-6 text-center flex flex-col items-center justify-center min-h-[220px]">
@@ -56,22 +43,13 @@ export default function VitalsPanel({
   if (!vitals || vitals.heartRate === null) {
     return (
       <Card className="p-5 border-dashed border-2 border-slate-200 bg-slate-55/40 rounded-2xl flex flex-col items-center justify-center min-h-[220px] text-center shadow-inner relative overflow-hidden">
-        <div className="absolute top-2 right-2">
-          <Badge variant="danger">Vitals: null</Badge>
+        <div className="relative w-12 h-12 flex items-center justify-center rounded-full bg-slate-100 border border-slate-200 text-slate-400 mb-3.5 shadow-sm">
+          <Heart className="h-6 w-6" />
         </div>
-        <div className="relative w-12 h-12 flex items-center justify-center rounded-full bg-rose-50 border border-rose-100 text-rose-500 mb-3.5 shadow-sm">
-          <Heart className="h-6 w-6 animate-pulse" />
-        </div>
-        <h4 className="text-sm font-extrabold text-slate-800 tracking-tight">IoT Telemetry Vitals: null</h4>
+        <h4 className="text-sm font-extrabold text-slate-500 tracking-tight">IoT Telemetry Vitals</h4>
         <p className="text-xs text-slate-400 max-w-[240px] mt-1 leading-normal font-medium">
-          No live patient telemetry has been received from Firebase. Ensure IoT sensor stream is configured.
+          No live patient telemetry received. Ensure IoT sensor stream is configured.
         </p>
-        <button
-          onClick={triggerMockSensorPush}
-          className="mt-4 px-4 py-2 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-900/10 flex items-center gap-1.5 active:scale-95 cursor-pointer"
-        >
-          <Activity className="h-3.5 w-3.5" /> Simulate IoT Sensor Stream
-        </button>
       </Card>
     );
   }
@@ -161,13 +139,7 @@ export default function VitalsPanel({
       </div>
 
       <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 border border-slate-105 p-3 text-[10px] text-slate-500 font-semibold uppercase tracking-wider">
-        <span>Last Updated: {vitals.timestamp ? new Date(vitals.timestamp).toLocaleTimeString() : "N/A"}</span>
-        <button 
-          onClick={triggerMockSensorPush}
-          className="text-indigo-600 hover:text-indigo-750 font-bold flex items-center gap-1 active:scale-95 cursor-pointer bg-white px-2 py-1 rounded-lg border border-slate-200 shadow-sm"
-        >
-          <Activity className="h-3 w-3" /> Push IoT update
-        </button>
+        <span>Last Updated: {vitals.timestamp ? new Date(vitals.timestamp).toLocaleTimeString() : "—"}</span>
       </div>
     </Card>
   );

@@ -117,6 +117,8 @@ export interface Prescription {
   followUpDate?: string;
 
   isDigital: boolean;
+
+  uploadedFile?: { name: string; dataUrl: string };
 }
 
 /* ============================
