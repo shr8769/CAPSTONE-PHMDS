@@ -123,9 +123,9 @@ export default function ConsultationView({ onBack }: Props) {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20">
-            <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            <span className="text-xs font-mono text-red-400">{formatTime(elapsedTime)}</span>
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20">
+            <div className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+            <span className="text-xs font-mono text-rose-400">{formatTime(elapsedTime)}</span>
           </div>
           <Badge variant="info">CON-{Date.now().toString().slice(-6)}</Badge>
           <button onClick={() => setRightPanelOpen(!rightPanelOpen)}
@@ -155,13 +155,13 @@ export default function ConsultationView({ onBack }: Props) {
 
               {/* Stream label */}
               <div className="absolute top-3 left-3 flex items-center gap-2">
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/80 text-white text-[10px] font-bold uppercase tracking-wider">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/80 text-white text-[10px] font-bold uppercase tracking-wider">
                   <Video className="w-3 h-3" /> Stream 1 — Human
                 </div>
               </div>
 
               {/* Live indicator */}
-              <div className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/90 text-white text-xs font-medium">
+              <div className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/90 text-white text-xs font-medium">
                 <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                 LIVE
               </div>
@@ -169,11 +169,11 @@ export default function ConsultationView({ onBack }: Props) {
               {/* Controls overlay */}
               <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2">
                 <button onClick={() => setVideoOn(!videoOn)}
-                  className={`p-2.5 rounded-full ${videoOn ? 'bg-slate-700/80 text-white' : 'bg-red-500 text-white'}`}>
+                  className={`p-2.5 rounded-full ${videoOn ? 'bg-slate-700/80 text-white' : 'bg-rose-500 text-white'}`}>
                   {videoOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
                 </button>
                 <button onClick={() => setMicOn(!micOn)}
-                  className={`p-2.5 rounded-full ${micOn ? 'bg-slate-700/80 text-white' : 'bg-red-500 text-white'}`}>
+                  className={`p-2.5 rounded-full ${micOn ? 'bg-slate-700/80 text-white' : 'bg-rose-500 text-white'}`}>
                   {micOn ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
                 </button>
                 <button className="p-2.5 rounded-full bg-slate-700/80 text-white">
@@ -236,7 +236,7 @@ export default function ConsultationView({ onBack }: Props) {
               {chatMessages.map((msg, i) => (
                 <div key={i} className={`flex ${msg.from === 'doctor' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[70%] px-3 py-1.5 rounded-xl text-xs ${
-                    msg.from === 'doctor' ? 'bg-blue-500/20 text-blue-200' :
+                    msg.from === 'doctor' ? 'bg-indigo-500/20 text-indigo-200' :
                     msg.from === 'patient' ? 'bg-slate-700 text-slate-200' :
                     'bg-slate-800 text-slate-500 italic'
                   }`}>
@@ -250,9 +250,9 @@ export default function ConsultationView({ onBack }: Props) {
               <input type="text" value={chatInput} onChange={e => setChatInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && sendChat()}
                 placeholder="Type a message..."
-                className="flex-1 bg-slate-700/50 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:ring-1 focus:ring-blue-500"
+                className="flex-1 bg-slate-700/50 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:ring-1 focus:ring-indigo-500"
               />
-              <button onClick={sendChat} className="p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors">
+              <button onClick={sendChat} className="p-2 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition-colors">
                 <Send className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -268,7 +268,7 @@ export default function ConsultationView({ onBack }: Props) {
                 <button key={tab.id} onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
                     activeTab === tab.id
-                      ? 'text-blue-400 border-b-2 border-blue-400 bg-blue-500/5'
+                      ? 'text-indigo-400 border-b-2 border-indigo-400 bg-indigo-500/5'
                       : 'text-slate-500 hover:text-slate-300'
                   }`}>
                   {tab.icon}
@@ -295,7 +295,7 @@ export default function ConsultationView({ onBack }: Props) {
                         }`}>
                           <div className="flex items-center justify-between mb-1">
                             <span className={`text-sm font-semibold ${i === 0 ? 'text-emerald-400' : 'text-slate-300'}`}>
-                              {i === 0 && '★ '}{cond.name}
+                              {i === 0 && ' '}{cond.name}
                             </span>
                             <span className={`text-sm font-bold ${
                               cond.confidence > 50 ? 'text-emerald-400' :
@@ -303,7 +303,7 @@ export default function ConsultationView({ onBack }: Props) {
                             }`}>{cond.confidence}%</span>
                           </div>
                           <ProgressBar value={cond.confidence} size="sm"
-                            color={cond.confidence > 50 ? 'emerald' : cond.confidence > 20 ? 'amber' : 'blue'}
+                            color={cond.confidence > 50 ? 'emerald' : cond.confidence > 20 ? 'amber' : 'indigo'}
                             showPercent={false} />
                           <p className="text-[10px] text-slate-500 mt-1">{cond.description}</p>
                         </div>
@@ -333,7 +333,7 @@ export default function ConsultationView({ onBack }: Props) {
                       Risk Level: <span className="text-amber-400 font-semibold uppercase">{aiAnalysis.riskLevel}</span>
                     </p>
                     <p className="text-[10px] text-slate-500 mt-1">
-                      ⚠ AI provides evidence only. Final diagnosis is the doctor's decision.
+                       AI provides evidence only. Final diagnosis is the doctor's decision.
                     </p>
                   </div>
                 </div>
@@ -343,18 +343,18 @@ export default function ConsultationView({ onBack }: Props) {
               {activeTab === 'vitals' && (
                 <div className="space-y-4 animate-fade-in">
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-blue-400" /> Live Vitals + STS
+                    <Activity className="w-4 h-4 text-indigo-400" /> Live Vitals + STS
                   </h3>
 
                   <VitalCard
                     label="Heart Rate" value={vitals.heartRate ?? '--'} unit="bpm"
                     sts={vitals.heartRateSTS ?? 0}
-                    icon={<Heart className="w-5 h-5" />} color="red"
+                    icon={<Heart className="w-5 h-5" />} color="rose"
                   />
                   <VitalCard
                     label="SpO₂" value={vitals.spo2 ?? '--'} unit="%"
                     sts={vitals.spo2STS ?? 0}
-                    icon={<Wind className="w-5 h-5" />} color="blue"
+                    icon={<Wind className="w-5 h-5" />} color="indigo"
                   />
                   <VitalCard
                     label="Temperature" value={vitals.temperature ?? '--'} unit="°F"
@@ -433,7 +433,7 @@ export default function ConsultationView({ onBack }: Props) {
 
                     <div className="mt-3 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
                       <p className="text-[10px] text-amber-400 font-medium">
-                        ⚠ Clinical Assistant provides evidence-based suggestions only. Final diagnosis and treatment plan is the doctor's decision.
+                         Clinical Assistant provides evidence-based suggestions only. Final diagnosis and treatment plan is the doctor's decision.
                       </p>
                     </div>
                   </div>
@@ -683,7 +683,7 @@ export default function ConsultationView({ onBack }: Props) {
 
                       <div className="mt-3 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
                         <p className="text-[10px] text-emerald-400">
-                          ✓ OCR will automatically extract and structure this prescription for the patient's longitudinal record.
+                           OCR will automatically extract and structure this prescription for the patient's longitudinal record.
                         </p>
                       </div>
                     </div>

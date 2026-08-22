@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Stethoscope, Phone, Key, LogIn, LogOut, AlertCircle, Activity, MessageSquare } from "lucide-react";
 import { getAuth, signInWithPhoneNumber, RecaptchaVerifier } from "firebase/auth";
-import PatientPortal from "@/components/PatientPortal";
+import PatientPortal from "../components/PatientPortal";
 import { Card, Button, Badge } from "@/components/ui";
 import type { Session } from "@/types";
 
@@ -47,7 +47,7 @@ export default function PatientPage() {
       try { if ((window as any).recaptchaVerifier) { (window as any).recaptchaVerifier.clear(); (window as any).recaptchaVerifier = null; } } catch {}
       setOtpGenerated("1234");
       setOtpSent(true);
-      setError("⚠️ Phone Auth not enabled in Firebase. Using DEMO mode — enter OTP: 1234");
+      setError(" Phone Auth not enabled in Firebase. Using DEMO mode — enter OTP: 1234");
     }
   };
 
@@ -157,7 +157,7 @@ export default function PatientPage() {
                 <>
                   {otpGenerated && (
                     <div className="p-3 rounded-xl bg-emerald-900/20 border border-emerald-700/30 text-center">
-                      <p className="text-[10px] text-emerald-400 font-semibold">📱 OTP sent to {phone}</p>
+                      <p className="text-[10px] text-emerald-400 font-semibold"> OTP sent to {phone}</p>
                     </div>
                   )}
                   <div className="space-y-1.5">
@@ -202,7 +202,7 @@ export default function PatientPage() {
           </div>
           <div className="flex items-center gap-2">
             {session && <Badge variant="success" className="uppercase text-[9px] font-extrabold tracking-wide">Session Active</Badge>}
-            <Button variant="outline" onClick={handleLogout}
+            <Button variant="ghost" onClick={handleLogout}
               className="py-1 h-8 text-xs font-bold border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 flex items-center gap-1.5">
               <LogOut className="h-3.5 w-3.5 text-slate-400" /> Log Out
             </Button>

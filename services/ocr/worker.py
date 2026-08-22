@@ -35,19 +35,31 @@ def process_job(db, bucket, parser, job_id, job_data):
         job_ref = db.collection(paths.OCR_JOBS).document(job_id)
         job_ref.update({"status": "processing"})
         
-        # Download image
-        image_path = job_data.get("imagePath")
-        if not image_path:
-            raise ValueError("No imagePath provided in job document")
-            
-        blob = bucket.blob(image_path)
+        # Download image or use base64 fallback
         local_path = f"/tmp/{job_id}.jpg" # Ensure /tmp exists or use cross-platform temp
-        
-        # Create temp dir if needed
         os.makedirs(os.path.dirname(local_path), exist_ok=True)
-        blob.download_to_filename(local_path)
-        logger.info(f"Downloaded image to {local_path}")
         
+        image_path = job_data.get("imagePath", "")
+        base64_image = job_data.get("base64Image")
+        
+        if base64_image:
+            import base64
+            # Strip data URI header if present
+            if ',' in base64_image:
+                base64_image = base64_image.split(',')[1]
+            with open(local_path, "wb") as fh:
+                fh.write(base64.b64decode(base64_image))
+            logger.info(f"Decoded base64 image to {local_path}")
+        else:
+            if not image_path:
+                raise ValueError("No imagePath or base64Image provided in job document")
+            
+            blob = bucket.blob(image_path)
+            blob.download_to_filename(local_path)
+            logger.info(f"Downloaded image to {local_path}")
+        
+        # No resizing needed for Gemini Vision API
+        pass
         # Run OCR Pipeline
         parsed_result = parser.parse(local_path)
         

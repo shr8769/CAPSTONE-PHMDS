@@ -1,10 +1,9 @@
-import { Stethoscope, Building2, Shield, Wifi, Brain, Activity, ArrowRight, Heart } from 'lucide-react';
+import { Stethoscope, Shield, Wifi, Brain, Activity, ArrowRight, Heart } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
-interface Props {
-  onSelectRole: (role: 'clinic' | 'doctor') => void;
-}
+export default function LandingPage() {
+  const navigate = useNavigate();
 
-export default function LandingPage({ onSelectRole }: Props) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 relative overflow-hidden">
       {/* Animated background elements */}
@@ -57,38 +56,11 @@ export default function LandingPage({ onSelectRole }: Props) {
           </div>
 
           {/* Role Selection Cards */}
-          <div className="grid md:grid-cols-2 gap-6 w-full max-w-3xl animate-slide-up" style={{ animationDelay: '0.2s' }}>
-            {/* Clinic Helper Card */}
-            <button
-              onClick={() => onSelectRole('clinic')}
-              className="group relative overflow-hidden rounded-2xl border border-slate-700/50 bg-slate-800/50 backdrop-blur-sm p-8 text-left transition-all duration-300 hover:border-emerald-500/50 hover:bg-slate-800/80 hover:shadow-2xl hover:shadow-emerald-500/10 hover:-translate-y-1"
-            >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-emerald-500/10 to-transparent rounded-bl-full" />
-              <div className="relative">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center mb-5 shadow-lg shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transition-shadow">
-                  <Building2 className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-white mb-2">Clinic Helper</h3>
-                <p className="text-sm text-slate-400 mb-6 leading-relaxed">
-                  Patient registration, intake forms, doctor matching, and consultation management for rural clinic operators.
-                </p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {['Patient Intake', 'Doctor Matching', 'Image Capture'].map(tag => (
-                    <span key={tag} className="text-[10px] font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2 text-emerald-400 group-hover:gap-3 transition-all">
-                  <span className="text-sm font-semibold">Open Dashboard</span>
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </div>
-            </button>
-
+          <div className="flex justify-center w-full max-w-3xl animate-slide-up" style={{ animationDelay: '0.2s' }}>
             {/* Doctor Card */}
+
             <button
-              onClick={() => onSelectRole('doctor')}
+              onClick={() => navigate('/doctor')}
               className="group relative overflow-hidden rounded-2xl border border-slate-700/50 bg-slate-800/50 backdrop-blur-sm p-8 text-left transition-all duration-300 hover:border-blue-500/50 hover:bg-slate-800/80 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-1"
             >
               <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-blue-500/10 to-transparent rounded-bl-full" />

@@ -44,8 +44,8 @@ import type {
   Doctor,
 } from "@/types";
 
-import WebRTCFeed from "./WebRTCFeed";
-import VitalsPanel from "./VitalsPanel";
+import WebRTCFeed from "@/components/WebRTCFeed";
+import VitalsPanel from "@/components/VitalsPanel";
 
 
 interface PatientPortalProps {
@@ -686,7 +686,7 @@ export default function PatientPortal({
 
         <div className="flex items-center gap-3">
           {step !== "welcome" && (
-            <Button variant="outline" onClick={resetFlow} className="text-xs py-1.5 h-8 font-semibold">
+            <Button variant="ghost" onClick={resetFlow} className="text-xs py-1.5 h-8 font-semibold">
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
             </Button>
           )}
@@ -805,7 +805,7 @@ export default function PatientPortal({
               <Button className="flex-1 font-bold py-3.5" onClick={handlePatientLookup}>
                 Search Records <ChevronRight className="h-4 w-4" />
               </Button>
-              <Button variant="outline" className="font-bold py-3.5 border-slate-300" onClick={() => setStep("new-patient")}>
+              <Button variant="ghost" className="font-bold py-3.5 border-slate-300" onClick={() => setStep("new-patient")}>
                 Skip to New Registration
               </Button>
             </div>
@@ -1033,7 +1033,7 @@ export default function PatientPortal({
 
             {/* Submit */}
             <div className="pt-4 flex gap-3">
-              <Button variant="outline" className="flex-1 py-3 border-slate-300" onClick={() => setStep("existing-patient-found")}>
+              <Button variant="ghost" className="flex-1 py-3 border-slate-300" onClick={() => setStep("existing-patient-found")}>
                 Cancel
               </Button>
               <Button className="flex-1 py-3" onClick={handleWorseIntakeSubmit}>
@@ -1271,7 +1271,7 @@ export default function PatientPortal({
               </div>
 
               <div className="mt-8 flex justify-between border-t border-slate-100 pt-5">
-                <Button variant="outline" className="px-6 font-semibold" onClick={() => setStep("new-patient")}>
+                <Button variant="ghost" className="px-6 font-semibold" onClick={() => setStep("new-patient")}>
                   Back
                 </Button>
                 <Button
@@ -1320,7 +1320,7 @@ export default function PatientPortal({
               </div>
 
               <div className="mt-8 flex justify-between border-t border-slate-100 pt-5">
-                <Button variant="outline" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(0)}>
+                <Button variant="ghost" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(0)}>
                   Back
                 </Button>
                 <Button
@@ -1398,7 +1398,7 @@ export default function PatientPortal({
               </div>
 
               <div className="mt-8 flex justify-between border-t border-slate-100 pt-5">
-                <Button variant="outline" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(1)}>
+                <Button variant="ghost" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(1)}>
                   Back
                 </Button>
                 <Button className="px-8 font-bold" onClick={() => setActiveIntakeSubStep(3)}>
@@ -1436,7 +1436,7 @@ export default function PatientPortal({
               </div>
 
               <div className="mt-8 flex justify-between border-t border-slate-100 pt-5">
-                <Button variant="outline" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(2)}>
+                <Button variant="ghost" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(2)}>
                   Back
                 </Button>
                 <Button
@@ -1543,7 +1543,7 @@ export default function PatientPortal({
               </div>
 
               <div className="mt-8 flex justify-between border-t border-slate-100 pt-5">
-                <Button variant="outline" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(3)}>
+                <Button variant="ghost" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(3)}>
                   Back
                 </Button>
                 <Button className="px-8 font-bold" onClick={finishIntakeWizard}>
@@ -1740,7 +1740,7 @@ export default function PatientPortal({
 
           <div className="mt-8 flex flex-col gap-3 justify-end border-t border-slate-100 pt-6 sm:flex-row">
             <Button
-              variant="outline"
+              variant="ghost"
               className="px-6 font-semibold border-slate-300"
               onClick={() => {
                 if (matchedPatient) {
@@ -1856,7 +1856,7 @@ export default function PatientPortal({
                 </div>
               )}
               <div className="mt-8 flex gap-3">
-                <Button variant="outline" className="flex-1 py-3 border-slate-300 font-bold" onClick={startDoctorMatching}>
+                <Button variant="ghost" className="flex-1 py-3 border-slate-300 font-bold" onClick={startDoctorMatching}>
                   Re-Search Doctor
                 </Button>
                 <Button className="flex-1 py-3 font-bold" onClick={createSession} disabled={submitting}>
@@ -1893,7 +1893,7 @@ export default function PatientPortal({
                 Telemetry Synced
               </span>
               <Button
-                variant="outline"
+                variant="ghost"
                 className="py-1 h-7 text-[10px] font-bold border-indigo-800 text-indigo-300 bg-indigo-950/20 hover:bg-indigo-900/40 uppercase"
                 onClick={onSwitchToDoctor}
               >
@@ -1980,7 +1980,7 @@ export default function PatientPortal({
                 </div>
                 <div className="pt-2">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     className="w-full font-bold py-3.5 border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl text-xs flex items-center justify-center gap-2"
                     onClick={resetFlow}
                   >

@@ -253,7 +253,7 @@ export default function DoctorDashboard({ onBack }: Props) {
                     <div key={con.id} className="p-3 rounded-xl bg-slate-800/50 border border-slate-700/50">
                       <div className="flex items-center justify-between mb-1">
                         <p className="text-sm font-medium text-white">{patient?.name}</p>
-                        <Badge variant={con.outcome === 'better' ? 'success' : con.outcome === 'worse' ? 'danger' : 'warning'}>
+                        <Badge variant={con.outcome === 'better' ? 'success' : con.outcome === 'worse' ? 'critical' : 'warning'}>
                           {con.outcome}
                         </Badge>
                       </div>

@@ -169,14 +169,14 @@ export default function ClinicFlow({ onBack }: Props) {
               <p className="text-slate-500">Is this a new or returning patient?</p>
             </div>
             <div className="grid sm:grid-cols-2 gap-4 max-w-lg mx-auto">
-              <Card hover onClick={() => goTo('new-patient', 0)} className="p-6 text-center">
+              <Card onClick={() => goTo('new-patient', 0)} className="p-6 text-center">
                 <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 flex items-center justify-center mb-4">
                   <UserPlus className="w-8 h-8 text-emerald-600" />
                 </div>
                 <h3 className="font-bold text-slate-800 text-lg mb-1">New Patient</h3>
                 <p className="text-sm text-slate-500">First time visit registration</p>
               </Card>
-              <Card hover onClick={() => goTo('lookup', 0)} className="p-6 text-center">
+              <Card onClick={() => goTo('lookup', 0)} className="p-6 text-center">
                 <div className="w-16 h-16 mx-auto rounded-2xl bg-blue-50 flex items-center justify-center mb-4">
                   <UserCheck className="w-8 h-8 text-blue-600" />
                 </div>
@@ -268,7 +268,7 @@ export default function ClinicFlow({ onBack }: Props) {
                           <div key={c.id} className="bg-white rounded-lg p-3 border border-emerald-100">
                             <div className="flex items-center justify-between mb-1">
                               <span className="font-medium text-sm text-slate-800">{c.diagnosis}</span>
-                              <Badge variant={c.outcome === 'better' ? 'success' : c.outcome === 'worse' ? 'danger' : 'warning'}>
+                              <Badge variant={c.outcome === 'better' ? 'success' : c.outcome === 'worse' ? 'critical' : 'warning'}>
                                 {c.outcome || 'N/A'}
                               </Badge>
                             </div>
@@ -382,9 +382,9 @@ export default function ClinicFlow({ onBack }: Props) {
               <h3 className="font-semibold text-slate-700 mb-3">Did symptoms improve?</h3>
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { label: 'Better', emoji: '😊', color: 'emerald' },
-                  { label: 'Same', emoji: '😐', color: 'amber' },
-                  { label: 'Worse', emoji: '😟', color: 'red' },
+                  { label: 'Better', emoji: '', color: 'emerald' },
+                  { label: 'Same', emoji: '', color: 'amber' },
+                  { label: 'Worse', emoji: '', color: 'red' },
                 ].map(opt => (
                   <button key={opt.label} onClick={() => handleFollowUp(opt.label.toLowerCase())}
                     className={`p-4 rounded-xl border-2 transition-all text-center hover:shadow-md ${
@@ -689,7 +689,7 @@ export default function ClinicFlow({ onBack }: Props) {
                 {matchedDoctors.map((doc, i) => (
                   <Card key={doc.id} className={`p-4 transition-all ${
                     assignedDoctor?.id === doc.id ? 'ring-2 ring-emerald-500 border-emerald-300 bg-emerald-50/50' : ''
-                  }`} hover={!assignedDoctor}>
+                  }`} >
                     <div className="flex items-center gap-4">
                       <div className="relative">
                         <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold ${

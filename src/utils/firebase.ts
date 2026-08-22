@@ -1,5 +1,17 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore, doc, onSnapshot, setDoc, collection } from "firebase/firestore";
+import { 
+  getFirestore, 
+  collection, 
+  doc, 
+  setDoc, 
+  getDoc,
+  onSnapshot,
+  query,
+  where,
+  getDocs,
+  updateDoc,
+  addDoc
+} from "firebase/firestore";
 import { getStorage, ref, uploadBytes } from "firebase/storage";
 import type { Vitals } from "@/types";
 
@@ -25,12 +37,12 @@ if (firebaseConfig.projectId && firebaseConfig.apiKey) {
     db = getFirestore(app);
     storage = getStorage(app);
     isRealFirebase = true;
-    console.log("🔥 Firebase initialized successfully!");
+    console.log(" Firebase initialized successfully!");
   } catch (error) {
-    console.error("⚠️ Failed to initialize Firebase, falling back to simulated store:", error);
+    console.error(" Failed to initialize Firebase, falling back to simulated store:", error);
   }
 } else {
-  console.warn("⚠️ Firebase configuration missing VITE_FIREBASE_PROJECT_ID/API_KEY. Operating in Simulated Firebase Mode.");
+  console.warn(" Firebase configuration missing VITE_FIREBASE_PROJECT_ID/API_KEY. Operating in Simulated Firebase Mode.");
 }
 
 // SIMULATED DATABASE STATE (Simulates real-time Firestore updates locally across tabs/windows)
@@ -69,7 +81,7 @@ export async function pushVitalsToFirebase(sessionId: string, vitals: Vitals | n
     try {
       const sessionRef = doc(db, "sessions", sessionId);
       await setDoc(sessionRef, { vitals }, { merge: true });
-      console.log(`✅ Vitals successfully pushed to Firebase for Session: ${sessionId}`);
+      console.log(` Vitals successfully pushed to Firebase for Session: ${sessionId}`);
     } catch (err) {
       console.error("Error writing to Firebase Firestore:", err);
       // Fallback write
@@ -87,7 +99,7 @@ const writeLocalSimulated = (sessionId: string, vitals: Vitals | null) => {
   }
   localDb.sessions[sessionId].vitals = vitals;
   saveSimulatedDb(localDb);
-  console.log(`💾 Vitals updated in Simulated Firebase database for Session: ${sessionId}`, vitals);
+  console.log(` Vitals updated in Simulated Firebase database for Session: ${sessionId}`, vitals);
 };
 
 /**
@@ -98,7 +110,7 @@ export function listenToVitalsFromFirebase(
   callback: (vitals: Vitals | null) => void
 ): () => void {
   if (isRealFirebase && db) {
-    console.log(`📡 Listening to Firebase Firestore updates for Session: ${sessionId}`);
+    console.log(` Listening to Firebase Firestore updates for Session: ${sessionId}`);
     const sessionRef = doc(db, "sessions", sessionId);
     const unsubscribe = onSnapshot(
       sessionRef,
@@ -126,7 +138,7 @@ function setupSimulatedListener(
   sessionId: string,
   callback: (vitals: Vitals | null) => void
 ): () => void {
-  console.log(`📡 Listening to local Simulated Firebase updates for Session: ${sessionId}`);
+  console.log(` Listening to local Simulated Firebase updates for Session: ${sessionId}`);
   
   // Initial check
   const check = () => {
@@ -167,7 +179,7 @@ export async function uploadPrescriptionImage(consultationId: string, jobId: str
   }
 }
 
-export async function createOcrJob(jobId: string, patientId: string, consultationId: string, imagePath: string) {
+export async function createOcrJob(jobId: string, patientId: string, consultationId: string, imagePath: string, base64Image?: string) {
   if (isRealFirebase && db) {
     const jobRef = doc(db, "ocr_jobs", jobId);
     await setDoc(jobRef, {
@@ -175,14 +187,15 @@ export async function createOcrJob(jobId: string, patientId: string, consultatio
       patientId,
       consultationId,
       imagePath,
+      base64Image: base64Image || null,
       status: "pending",
-      createdAt: new Date().toISOString(),
+      createdAt: new Date().toISOString()
     });
   } else {
     const localDb = getSimulatedDb() as any;
     if (!localDb.ocr_jobs) localDb.ocr_jobs = {};
     localDb.ocr_jobs[jobId] = {
-      jobId, patientId, consultationId, imagePath, status: "pending"
+      jobId, patientId, consultationId, imagePath, base64Image: base64Image || null, status: "pending", createdAt: new Date().toISOString()
     };
     saveSimulatedDb(localDb);
   }
@@ -227,7 +240,8 @@ export function listenToOcrJob(jobId: string, callback: (data: any) => void) {
 export function listenToLiveConsultations(doctorId: string, callback: (requests: any[]) => void) {
   const q = query(
     collection(db, "consultations"),
-    where("doctorId", "==", doctorId)
+    where("doctorId", "==", doctorId),
+    where("status", "in", ["active", "in-progress"]) // Now filtered server-side! Requires composite index.
   );
   
   return onSnapshot(q, (snapshot) => {
@@ -235,11 +249,10 @@ export function listenToLiveConsultations(doctorId: string, callback: (requests:
       .map(doc => {
         const data = doc.data();
         return { id: data.id || doc.id, ...data };
-      })
-      .filter((c: any) => c.status === "active");
+      });
     callback(requests);
   }, (error) => {
-    console.error("Firestore consultations listener error:", error);
+    console.error("Firestore consultations listener error. You likely need to click the index link in the Firebase console:", error);
   });
 }
 

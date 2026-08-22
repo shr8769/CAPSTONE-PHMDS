@@ -63,8 +63,8 @@ class PrescriptionGrammarParser:
         matched_meds = cleanup_result.get("matched_meds", [])
         unmatched_meds = cleanup_result.get("unmatched_meds", [])
         
-        # Combine all detected medicine-like tokens
-        all_meds = matched_meds + unmatched_meds
+        # Only use medicines that strictly matched the dictionary
+        all_meds = matched_meds
         
         prescriptions = []
         

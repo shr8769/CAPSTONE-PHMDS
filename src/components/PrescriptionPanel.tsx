@@ -96,10 +96,13 @@ export default function PrescriptionPanel({
   };
 
   const savePrescription = () => {
-    if (medicines.length === 0) {
-      alert(
-        "Add at least one medicine"
-      );
+    if (mode === "digital" && medicines.length === 0) {
+      alert("Add at least one medicine");
+      return;
+    }
+    
+    if (mode === "handwritten" && !uploadedFile) {
+      alert("Please upload a prescription image");
       return;
     }
 
@@ -235,7 +238,7 @@ export default function PrescriptionPanel({
           />
 
           <Button
-            variant="outline"
+            variant="ghost"
             onClick={addMedicine}
             className="w-full"
           >

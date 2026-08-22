@@ -114,7 +114,7 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
     setIsVitalsSyncing(true);
     try {
       if (isVitalsNull) {
-        await pushVitalsToFirebase(currentSessionId, { heartRate: null, heartRateSTS: 0, spo2: null, spo2STS: 0, temperature: null, temperatureSTS: 0 });
+        await pushVitalsToFirebase(currentSessionId, { heartRate: null, heartRateSTS: 0, spo2: null, spo2STS: 0, temperature: null, temperatureSTS: 0, timestamp: Date.now() });
         addLog("Cleared telemetry tracking.");
       } else {
         await pushVitalsToFirebase(currentSessionId, {
@@ -124,6 +124,7 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
           spo2STS: Number((0.94 + Math.random() * 0.05).toFixed(2)),
           temperature,
           temperatureSTS: Number((0.91 + Math.random() * 0.07).toFixed(2)),
+          timestamp: Date.now(),
         });
         addLog(`Pushed Vitals -> HR: ${heartRate}bpm, SpO2: ${spo2}%, Temp: ${temperature}°F`);
       }
@@ -224,7 +225,7 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
                 {allConsultations.map((c) => (
                   <div key={c._firestoreId || c.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs">
                     <div className="flex items-center gap-3 min-w-0">
-                      <Badge variant={c.status === "in-progress" ? "success" : "warning"} className="text-[9px] font-bold px-1.5 py-0">
+                      <Badge variant={c.status === "in-progress" ? "success" : "critical"} className="text-[9px] font-bold px-1.5 py-0">
                         {c.status}
                       </Badge>
                       <div className="min-w-0">
@@ -414,7 +415,7 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
                     </h2>
                     <p className="text-[11px] text-slate-400 mt-0.5">Push vitals to any active consultation</p>
                   </div>
-                  <Badge variant={currentSessionId ? "success" : "danger"} className="font-black px-2.5 py-1 text-[10px]">
+                  <Badge variant={currentSessionId ? "success" : "critical"} className="font-black px-2.5 py-1 text-[10px]">
                     {currentSessionId ? `Session: ${currentSessionId.slice(0, 8)}` : "No Active Session"}
                   </Badge>
                 </div>
@@ -461,12 +462,12 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
                   <Video className="h-4 w-4 text-indigo-600" /> WebRTC Controls
                 </h3>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Button variant={webrtcMuted ? "danger" : "outline"} onClick={toggleWebRTCAudio}
+                  <Button variant={webrtcMuted ? "critical" : "ghost"} onClick={toggleWebRTCAudio}
                     className="font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2">
                     {webrtcMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                     {webrtcMuted ? "Audio Muted" : "Mute Audio"}
                   </Button>
-                  <Button variant={webrtcCamOff ? "danger" : "outline"} onClick={toggleWebRTCVideo}
+                  <Button variant={webrtcCamOff ? "critical" : "ghost"} onClick={toggleWebRTCVideo}
                     className="font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2">
                     {webrtcCamOff ? <VideoOff className="h-4 w-4" /> : <Video className="h-4 w-4" />}
                     {webrtcCamOff ? "Camera Disabled" : "Disable Camera"}
@@ -492,7 +493,7 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
                   <Database className="h-4 w-4 text-slate-400" /> Buffer Controls
                 </div>
-                <Button variant="outline" className="text-xs text-red-600 border-red-200 hover:bg-red-50 h-auto py-2 px-3" onClick={onResetSession}>
+                <Button variant="ghost" className="text-xs text-red-600 border-red-200 hover:bg-red-50 h-auto py-2 px-3" onClick={onResetSession}>
                   Reset Engine Buffers
                 </Button>
               </Card>

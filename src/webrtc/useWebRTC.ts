@@ -50,7 +50,7 @@ export function useWebRTC(consultationId: string, role: 'patient' | 'doctor') {
     if (mediaError) setError(mediaError);
   }, [mediaError]);
 
-  // ── Helpers ──────────────────────────────────────────────────
+  //  Helpers 
 
   const createPeerConnection = useCallback(() => {
     const pc = new RTCPeerConnection(ICE_SERVERS);
@@ -146,7 +146,7 @@ export function useWebRTC(consultationId: string, role: 'patient' | 'doctor') {
     }, backoffDelay);
   }, [consultationId, role, transition]);
 
-  // ── Network & Quality Observers ──────────────────────────────
+  //  Network & Quality Observers 
 
   // 1. Hard Offline/Online Detection
   useEffect(() => {
@@ -235,7 +235,7 @@ export function useWebRTC(consultationId: string, role: 'patient' | 'doctor') {
     return () => clearInterval(interval);
   }, [connectionState, consultationId, role, transition]);
 
-  // ── Patient: Start Call ──────────────────────────────────────
+  //  Patient: Start Call 
 
   const startCall = useCallback(async () => {
     if (!localStream) {
@@ -304,7 +304,7 @@ export function useWebRTC(consultationId: string, role: 'patient' | 'doctor') {
     }
   }, [localStream, consultationId, createPeerConnection, transition]);
 
-  // ── Doctor: Join Call ─────────────────────────────────────────
+  //  Doctor: Join Call 
 
   const joinCall = useCallback(async () => {
     if (!localStream) {
@@ -370,7 +370,7 @@ export function useWebRTC(consultationId: string, role: 'patient' | 'doctor') {
     }
   }, [localStream, consultationId, createPeerConnection, transition]);
 
-  // ── End Call ──────────────────────────────────────────────────
+  //  End Call 
 
   const endCall = useCallback(() => {
     if (isCleanedUpRef.current) return;

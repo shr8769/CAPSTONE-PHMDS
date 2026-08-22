@@ -1,75 +1,71 @@
 import React from 'react';
 
-// Badge component
+// BADGE - Strict semantic clinical variants
 export function Badge({ children, variant = 'default', className = '' }: {
   children: React.ReactNode;
-  variant?: 'default' | 'success' | 'warning' | 'danger' | 'info' | 'outline';
-  tone?: 'default' | 'success' | 'warning' | 'danger' | 'info' | 'outline';
+  variant?: 'default' | 'success' | 'warning' | 'critical' | 'info' | 'outline';
   className?: string;
 }) {
   const variants: Record<string, string> = {
-    default: 'bg-slate-100 text-slate-700',
-    success: 'bg-emerald-100 text-emerald-700',
-    warning: 'bg-amber-100 text-amber-700',
-    danger: 'bg-red-100 text-red-700',
-    info: 'bg-blue-100 text-blue-700',
-    outline: 'border border-slate-300 text-slate-600 bg-white',
+    default: 'bg-slate-800 text-slate-300',
+    success: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+    warning: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
+    critical: 'bg-rose-500/10 text-rose-400 border border-rose-500/20',
+    info: 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20',
+    outline: 'border border-slate-700 text-slate-400 bg-transparent',
   };
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${variants[variant]} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${variants[variant]} ${className}`}>
       {children}
     </span>
   );
 }
 
-// Card component
-export function Card({ children, className = '', onClick, hover = false }: {
+// CARD -> Refactored into Editorial Surface (No rounded bubbles or drop shadows)
+export function Card({ children, className = '', onClick }: {
   children: React.ReactNode;
   className?: string;
   onClick?: () => void;
-  hover?: boolean;
 }) {
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${hover ? 'cursor-pointer transition-all hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5' : ''} ${className}`}
+      className={`bg-slate-900 border border-slate-800 p-6 ${onClick ? 'cursor-pointer hover:border-indigo-500/50 transition-colors' : ''} ${className}`}
     >
       {children}
     </div>
   );
 }
 
-// Progress bar
+// PROGRESS BAR - Stripped of unnecessary colors, strict
 export function ProgressBar({ value, max = 100, color = 'emerald', label, showPercent = true, size = 'md' }: {
   value: number;
   max?: number;
-  color?: string;
+  color?: 'emerald' | 'amber' | 'rose' | 'indigo';
   label?: string;
   showPercent?: boolean;
   size?: 'sm' | 'md' | 'lg';
 }) {
   const percent = Math.round((value / max) * 100);
-  const heights = { sm: 'h-1.5', md: 'h-2.5', lg: 'h-4' };
+  const heights = { sm: 'h-1', md: 'h-2', lg: 'h-3' };
   const colors: Record<string, string> = {
     emerald: 'bg-emerald-500',
-    blue: 'bg-blue-500',
     amber: 'bg-amber-500',
-    red: 'bg-red-500',
-    purple: 'bg-purple-500',
-    teal: 'bg-teal-500',
+    rose: 'bg-rose-500',
+    indigo: 'bg-indigo-500',
   };
 
   return (
     <div className="w-full">
       {(label || showPercent) && (
-        <div className="flex justify-between items-center mb-1">
-          {label && <span className="text-xs font-medium text-slate-600">{label}</span>}
-          {showPercent && <span className="text-xs font-semibold text-slate-700">{percent}%</span>}
+        <div className="flex justify-between items-end mb-2">
+          {label && <span className="label-editorial">{label}</span>}
+          {showPercent && <span className="text-xs font-bold text-slate-300 tabular-nums">{percent}%</span>}
         </div>
       )}
-      <div className={`w-full ${heights[size]} bg-slate-100 rounded-full overflow-hidden`}>
+      <div className={`w-full ${heights[size]} bg-slate-800 overflow-hidden`}>
         <div
-          className={`${heights[size]} ${colors[color] || colors.emerald} rounded-full transition-all duration-700 ease-out`}
+          className={`${heights[size]} ${colors[color] || colors.emerald} transition-all duration-700 ease-out`}
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -77,121 +73,102 @@ export function ProgressBar({ value, max = 100, color = 'emerald', label, showPe
   );
 }
 
-// STS Gauge
+// STS GAUGE - Clinical instrument style
 export function STSGauge({ value, label, size = 64 }: { value: number; label: string; size?: number }) {
   const percentage = value * 100;
   const circumference = 2 * Math.PI * 24;
   const offset = circumference - (value * circumference);
-  const color = value >= 0.9 ? '#10b981' : value >= 0.7 ? '#f59e0b' : '#ef4444';
+  const color = value >= 0.8 ? '#10b981' : value >= 0.5 ? '#f59e0b' : '#f43f5e'; // emerald, amber, rose
 
   return (
-    <div className="flex flex-col items-center gap-1">
-      <svg width={size} height={size} viewBox="0 0 56 56">
-        <circle cx="28" cy="28" r="24" fill="none" stroke="#e2e8f0" strokeWidth="4" />
+    <div className="flex flex-col items-center gap-2">
+      <svg width={size} height={size} viewBox="0 0 56 56" className="transform -rotate-90">
+        <circle cx="28" cy="28" r="24" fill="none" stroke="#1e293b" strokeWidth="3" />
         <circle
           cx="28" cy="28" r="24" fill="none"
-          stroke={color} strokeWidth="4"
-          strokeLinecap="round"
+          stroke={color} strokeWidth="3"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          transform="rotate(-90 28 28)"
           className="transition-all duration-1000"
         />
-        <text x="28" y="32" textAnchor="middle" className="text-xs font-bold" fill={color}>
+        <text x="28" y="28" alignmentBaseline="middle" textAnchor="middle" className="text-[10px] font-bold" fill={color} transform="rotate(90 28 28)">
           {percentage.toFixed(0)}
         </text>
       </svg>
-      <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider">{label}</span>
+      {label && <span className="label-editorial">{label}</span>}
     </div>
   );
 }
 
-// Step indicator
+// STEP INDICATOR - Editorial tension lines instead of bubbles
 export function StepIndicator({ steps, current }: { steps: string[]; current: number }) {
   return (
-    <div className="flex items-center gap-1 w-full px-4">
+    <div className="flex flex-col gap-4 w-full">
       {steps.map((step, i) => (
-        <React.Fragment key={step}>
-          <div className="flex flex-col items-center gap-1 min-w-0">
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
-              i < current ? 'bg-emerald-500 text-white' :
-              i === current ? 'bg-emerald-500 text-white ring-4 ring-emerald-100' :
-              'bg-slate-200 text-slate-500'
-            }`}>
-              {i < current ? '✓' : i + 1}
-            </div>
-            <span className={`text-[10px] font-medium text-center leading-tight truncate max-w-[60px] ${
-              i <= current ? 'text-emerald-700' : 'text-slate-400'
-            }`}>{step}</span>
-          </div>
-          {i < steps.length - 1 && (
-            <div className={`flex-1 h-0.5 rounded-full mt-[-16px] min-w-[12px] ${
-              i < current ? 'bg-emerald-400' : 'bg-slate-200'
-            }`} />
-          )}
-        </React.Fragment>
+        <div key={step} className={`relative pl-4 border-l-2 py-1 ${i <= current ? 'border-emerald-500' : 'border-slate-800'}`}>
+          <span className={`label-editorial ${i === current ? 'text-emerald-400' : i < current ? 'text-slate-300' : 'text-slate-600'}`}>
+            {i + 1}. {step}
+          </span>
+        </div>
       ))}
     </div>
   );
 }
 
-// Vital Card
+// VITAL CARD - Asymmetric, tension border, no generic gradient boxes
 export function VitalCard({ label, value, unit, sts, icon, color = 'emerald' }: {
   label: string;
   value: number | string;
   unit: string;
   sts: number;
   icon: React.ReactNode;
-  color?: string;
+  color?: 'emerald' | 'rose' | 'amber' | 'indigo';
 }) {
-  const bgColors: Record<string, string> = {
-    emerald: 'from-emerald-500 to-teal-600',
-    blue: 'from-blue-500 to-indigo-600',
-    red: 'from-rose-500 to-red-600',
-    amber: 'from-amber-500 to-orange-600',
+  const accentColors: Record<string, string> = {
+    emerald: 'border-emerald-500/50 text-emerald-400',
+    rose: 'border-rose-500/50 text-rose-400',
+    amber: 'border-amber-500/50 text-amber-400',
+    indigo: 'border-indigo-500/50 text-indigo-400',
   };
 
   return (
-    <div className="relative overflow-hidden rounded-xl bg-white border border-slate-200 p-4">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">{label}</p>
-          <p className="text-2xl font-bold text-slate-800 mt-1">
-            {value}<span className="text-sm font-normal text-slate-400 ml-1">{unit}</span>
-          </p>
-        </div>
-        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${bgColors[color]} flex items-center justify-center text-white`}>
-          {icon}
-        </div>
+    <div className={`tension-border ${accentColors[color]} bg-slate-900 p-4 flex flex-col gap-4`}>
+      <div className="flex justify-between items-start">
+        <span className="label-editorial text-slate-300">{label}</span>
+        <div className="opacity-50">{icon}</div>
       </div>
-      <div className="mt-3 flex items-center gap-2">
-        <STSGauge value={sts} label="STS" size={40} />
-        <span className="text-[10px] text-slate-500">Sensor Trust Score</span>
+      <div>
+        <span className="text-3xl font-black tabular-nums tracking-tight text-white">{value}</span>
+        <span className="text-xs font-bold text-slate-500 ml-1">{unit}</span>
+      </div>
+      <div className="flex items-center gap-2 pt-3 border-t border-slate-800">
+        <STSGauge value={sts} label="" size={24} />
+        <span className="label-editorial">STS CONFIDENCE</span>
       </div>
     </div>
   );
 }
 
+// BUTTON - Strict functionality, no rounding, sharp intent
 export function Button({
   children,
   className = "",
-  variant = "default",
+  variant = "primary",
   onClick,
   type = "button",
   disabled = false,
 }: {
   children: React.ReactNode;
   className?: string;
-  variant?: "default" | "outline";
+  variant?: "primary" | "ghost" | "destructive";
   onClick?: () => void;
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
 }) {
   const variants = {
-    default:
-      "bg-indigo-600 text-white hover:bg-indigo-700",
-    outline:
-      "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+    primary: "bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 border border-indigo-500",
+    ghost: "bg-transparent text-slate-300 hover:text-white hover:bg-slate-800 border border-transparent",
+    destructive: "bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/30",
   };
 
   return (
@@ -199,34 +176,34 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
     >
       {children}
     </button>
   );
 }
 
-// Skeleton loader
+// SKELETON - Sharp functional blocks
 export function Skeleton({ className = '' }: { className?: string }) {
   return (
-    <div className={`animate-pulse bg-slate-200 rounded ${className}`} />
+    <div className={`animate-pulse bg-slate-800 border border-slate-700/50 ${className}`} />
   );
 }
 
-// Empty state
+// EMPTY STATE - Opinionated editorial layout. No "No data found".
 export function EmptyState({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 px-4">
-      <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+    <div className="tension-border border-slate-800 pl-6 py-4 flex flex-col gap-3">
+      <div className="text-slate-500">
         {icon}
       </div>
-      <h3 className="text-lg font-semibold text-slate-700 mb-1">{title}</h3>
-      <p className="text-sm text-slate-500 text-center max-w-sm">{description}</p>
+      <h3 className="text-sm font-bold text-white uppercase tracking-widest">{title}</h3>
+      <p className="text-xs text-slate-400 max-w-sm leading-relaxed">{description}</p>
     </div>
   );
 }
 
-// Section Title Component
+// SECTION TITLE - Strong typographic hierarchy
 export function SectionTitle({
   children,
   subtitle,
@@ -235,16 +212,15 @@ export function SectionTitle({
   subtitle?: string;
 }) {
   return (
-    <div className="mb-6">
-      <h2 className="text-xl font-bold text-slate-900">
-        {children}
-      </h2>
-
+    <div className="mb-8 border-b border-slate-800 pb-4">
       {subtitle && (
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="label-editorial mb-2 text-indigo-400">
           {subtitle}
         </p>
       )}
+      <h2 className="text-2xl font-black tracking-tight text-white">
+        {children}
+      </h2>
     </div>
   );
 }

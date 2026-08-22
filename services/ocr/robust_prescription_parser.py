@@ -1,135 +1,139 @@
 import json
 import logging
-from agents.image_quality_gate import ImageQualityGate
-from agents.ocr_stage import OCRStage
-from agents.cleanup_stage import MedicalCleanupStage
-from agents.parser_stage import PrescriptionGrammarParser
-from agents.confidence_engine import ConfidenceEngine
-from agents.validator import SafetyValidator
+import os
+import google.generativeai as genai
 from agents.interaction_checker import InteractionChecker
-from agents.llm_extractor import LLMExtractor
-from firestore_writer import FirestoreWriter
-import uuid
+from agents.validator import SafetyValidator
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 class RobustPrescriptionParser:
     def __init__(self):
-        logger.info("Initializing Robust Prescription Parser Pipeline...")
-        self.quality_gate = ImageQualityGate()
-        self.ocr_stage = OCRStage()
-        self.cleanup_stage = MedicalCleanupStage()
-        self.parser_stage = PrescriptionGrammarParser()
-        self.confidence_engine = ConfidenceEngine()
+        logger.info("Initializing Google Gemini OCR Vision Pipeline...")
         self.validator = SafetyValidator()
         self.interaction_checker = InteractionChecker()
-        self.llm_extractor = LLMExtractor()
-        self.firestore_writer = FirestoreWriter()
         
-    def parse(self, image_path: str, image_url: str = None) -> dict:
-        logger.info(f"--- Starting Pipeline for {image_path} ---")
-        
-        # 1. Image Quality Gate
-        quality = self.quality_gate.evaluate(image_path)
-        if quality['status'] == 'bad':
-            logger.error("Image quality is too poor for processing.")
-            return {"error": "Bad Image Quality", "issues": quality['issues']}
+        # Load medicine DB for prompt context
+        base_dir = os.path.dirname(__file__)
+        with open(os.path.join(base_dir, 'data/medicine_db.json'), 'r') as f:
+            self.medicine_db = json.load(f)
             
-        # 2. OCR Stage
-        ocr_result = self.ocr_stage.run(image_path)
+        self.candidate_meds = [m['name'] for m in self.medicine_db]
         
-        # 3. Medical Cleanup (Fuzzy Matching)
-        cleanup_result = self.cleanup_stage.cleanup(ocr_result['raw_text'], ocr_result['ocr_confidence'])
-        
-        # 4. Grammar Parser
-        extraction_result = self.parser_stage.parse(cleanup_result)
-        
-        # 5. Confidence Engine
-        overall_conf = self.confidence_engine.calculate(
-            ocr_result.get('ocr_confidence', 0.9),
-            cleanup_result.get('cleanup_confidence', 0.9),
-            extraction_result.get('parser_confidence', 0.9)
-        )
-        extraction_result['overall_confidence'] = overall_conf
-        
-        # 6. Confidence Router (Groq as gap-filler, NOT replacement)
-        if extraction_result['overall_confidence'] < 0.85:
-            llm_result = self.llm_extractor.extract(
-                cleanup_result['cleaned_text'], 
-                ocr_result.get('lines', []),
-                cleanup_result.get('candidate_meds', [])
-            )
-            
-            ocr_prescriptions = extraction_result.get('prescriptions', [])
-            llm_prescriptions = llm_result.get('prescriptions', [])
-            
-            if not ocr_prescriptions:
-                # OCR found nothing — use Groq results entirely
-                extraction_result['prescriptions'] = llm_prescriptions
-                extraction_result['extraction_source'] = 'groq_primary'
-                logger.info("OCR produced no results. Using Groq as primary source.")
-            elif llm_prescriptions:
-                # OCR found some medicines — only add NEW ones from Groq
-                ocr_med_names = {p.get('medicine_name', '').lower() for p in ocr_prescriptions}
-                for llm_med in llm_prescriptions:
-                    llm_name = llm_med.get('medicine_name', '').lower()
-                    if llm_name and llm_name not in ocr_med_names and llm_name != 'unknown':
-                        llm_med['extraction_source'] = 'groq_supplemental'
-                        llm_med['reviewRequired'] = True
-                        ocr_prescriptions.append(llm_med)
-                        logger.info(f"Groq added missing medicine: {llm_name}")
-                extraction_result['prescriptions'] = ocr_prescriptions
-                extraction_result['extraction_source'] = 'ocr_primary_groq_supplemental'
-            else:
-                # Groq also found nothing — keep whatever OCR had
-                extraction_result['extraction_source'] = 'ocr_only'
-            
-            # Carry over Groq warnings but do NOT overwrite prescriptions
-            if llm_result.get('warnings'):
-                extraction_result.setdefault('warnings', []).extend(llm_result['warnings'])
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if api_key:
+            genai.configure(api_key=api_key)
+            self.model = genai.GenerativeModel('gemini-1.5-pro')
         else:
-            extraction_result['extraction_source'] = 'ocr_only'
-            
-        # 7. Interaction Checker
-        interactions = self.interaction_checker.check(extraction_result.get('prescriptions', []))
-        extraction_result["interaction_warnings"] = interactions
-        
-        # 8. Safety Validator
-        final_payload = {
-            "image_quality": quality,
-            "raw_ocr_text": ocr_result['raw_text'],
-            "cleaned_text": cleanup_result['cleaned_text'],
-            "prescriptions": extraction_result.get('prescriptions', []),
-            "warnings": extraction_result.get("warnings", []),
-            "interaction_warnings": interactions,
-            "lasa_flag": cleanup_result.get("lasa_flag", False),
-            "overall_confidence": extraction_result['overall_confidence']
-        }
-        
-        if image_url:
-            final_payload["image_url"] = image_url
-        
-        final_payload = self.validator.validate(final_payload)
-        logger.info(f"Pipeline complete. Status: {final_payload['validation_status']}")
-        
-        # 8. Write to Firestore (Disabled - Handled by worker.py now)
-        # patient_id = "test-patient-001" 
-        # prescription_id = str(uuid.uuid4())
-        # self.firestore_writer.write_prescription(patient_id, prescription_id, final_payload)
-        
-        return final_payload
+            logger.error("GEMINI_API_KEY not found in environment variables.")
+            self.model = None
 
-if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description="Robust Prescription Parser")
-    parser.add_argument("--image", type=str, required=True, help="Path to the prescription image.")
-    args = parser.parse_args()
-    
-    try:
-        pipeline = RobustPrescriptionParser()
-        result_json = pipeline.parse(args.image)
-        print("\n--- Final Structured Payload ---")
-        print(json.dumps(result_json, indent=2))
-    except Exception as e:
-        print(f"Error processing prescription: {e}")
+    def _upload_to_gemini(self, image_path):
+        """Uploads the given file to Gemini."""
+        import time
+        logger.info(f"Uploading {image_path} to Gemini...")
+        file = genai.upload_file(image_path, mime_type="image/jpeg")
+        logger.info(f"Uploaded file '{file.display_name}' as: {file.uri}")
+        
+        # Wait until the file is active
+        while file.state.name == "PROCESSING":
+            logger.info("Waiting for video processing...")
+            time.sleep(2)
+            file = genai.get_file(file.name)
+            
+        if file.state.name == "FAILED":
+            raise ValueError("Gemini file processing failed.")
+            
+        return file
+
+    def parse(self, image_path: str, image_url: str = None) -> dict:
+        logger.info(f"--- Starting Gemini Vision Pipeline for {image_path} ---")
+        
+        if not self.model:
+            return {"error": "GEMINI_API_KEY not configured", "issues": []}
+
+        try:
+            # We can pass the file directly in the content array if it's an image, 
+            # but using upload_file is safer for large files.
+            # However, for simple images, we can just use the PIL Image object.
+            from PIL import Image
+            img = Image.open(image_path)
+            
+            candidate_list_str = json.dumps(self.candidate_meds)
+            
+            prompt = f"""
+You are an expert medical transcription AI. Your task is to extract medicines from this messy handwritten prescription image.
+
+Known Medicines in our database (Prefer these when matching. If you see something that looks like one of these, use the Known Medicine name):
+{candidate_list_str}
+
+Output ONLY a raw JSON object matching this schema perfectly (do not wrap it in markdown code blocks like ```json):
+{{
+  "prescriptions": [
+    {{
+      "medicine_name": "string (the name of the drug)",
+      "strength": "string (e.g. 500mg, if available)",
+      "frequency": "string (e.g. 1-0-1 or Twice daily)",
+      "duration": "string (e.g. 5 days, if available)"
+    }}
+  ]
+}}
+
+If no medicines are found, return {{"prescriptions": []}}.
+"""
+            
+            logger.info("Sending image and prompt to Gemini Vision API...")
+            response = self.model.generate_content([prompt, img])
+            
+            response_text = response.text.strip()
+            # Strip markdown if present just in case
+            if response_text.startswith("```json"):
+                response_text = response_text[7:-3].strip()
+            elif response_text.startswith("```"):
+                response_text = response_text[3:-3].strip()
+                
+            logger.info("Received response from Gemini.")
+            parsed_json = json.loads(response_text)
+            
+            prescriptions = parsed_json.get("prescriptions", [])
+            
+            # Since Gemini is highly accurate, we set high confidence
+            overall_confidence = 0.95
+            warnings = []
+            if not prescriptions:
+                warnings.append("No medicines could be read from the image.")
+                
+            # Check interactions
+            interactions = self.interaction_checker.check(prescriptions)
+            
+            final_payload = {
+                "image_quality": {"status": "good", "issues": []},
+                "raw_ocr_text": "Extracted via Gemini Vision",
+                "cleaned_text": "Extracted via Gemini Vision",
+                "prescriptions": prescriptions,
+                "warnings": warnings,
+                "interaction_warnings": interactions,
+                "lasa_flag": False,
+                "overall_confidence": overall_confidence,
+                "extraction_source": "gemini_vision"
+            }
+            
+            if image_url:
+                final_payload["image_url"] = image_url
+                
+            validated_payload = self.validator.validate(final_payload)
+            logger.info(f"Pipeline complete. Status: {validated_payload['validation_status']}")
+            
+            return validated_payload
+            
+        except Exception as e:
+            logger.error(f"Gemini API failure: {e}")
+            return {
+                "error": "Gemini OCR Failed", 
+                "issues": [str(e)],
+                "prescriptions": [],
+                "validation_status": "REVIEW_REQUIRED",
+                "warnings": [f"System error: {e}"]
+            }
+

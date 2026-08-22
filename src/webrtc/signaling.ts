@@ -25,7 +25,7 @@ import {
 import { db, isRealFirebase } from '@/utils/firebase';
 import type { SignalingOffer, SignalingAnswer, IceCandidateRecord, RoomStatus } from './types';
 
-// ── Room Lifecycle ──────────────────────────────────────────────
+//  Room Lifecycle 
 
 export async function createRoom(consultationId: string): Promise<void> {
   if (!isRealFirebase || !db) return;
@@ -68,7 +68,7 @@ export function listenToRoomStatus(
   });
 }
 
-// ── Offer / Answer ──────────────────────────────────────────────
+//  Offer / Answer 
 
 export async function sendOffer(consultationId: string, offer: SignalingOffer): Promise<void> {
   if (!isRealFirebase || !db) return;
@@ -108,7 +108,7 @@ export function listenForAnswer(
   });
 }
 
-// ── ICE Candidates ──────────────────────────────────────────────
+//  ICE Candidates 
 
 export async function addIceCandidate(
   consultationId: string,
@@ -136,7 +136,7 @@ export function listenForIceCandidates(
   });
 }
 
-// ── Cleanup ─────────────────────────────────────────────────────
+//  Cleanup 
 
 /**
  * Deletes all signaling subcollection docs.

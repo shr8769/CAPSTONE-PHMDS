@@ -1,40 +1,30 @@
 import logging
 import json
 import os
-import urllib.request
-import urllib.error
+from groq import Groq
 
 logger = logging.getLogger(__name__)
 
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b"
 
 class LLMExtractor:
     def __init__(self):
         logger.info("Initializing Groq LLMExtractor...")
         self.api_key = os.environ.get("GROQ_API_KEY")
+        self.client = None
         
         if self.api_key:
-            # Startup health check
             try:
+                self.client = Groq(api_key=self.api_key)
                 logger.info(f"Running startup health check for Groq model {GROQ_MODEL}...")
-                req = urllib.request.Request(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {self.api_key}",
-                        "Content-Type": "application/json",
-                        "User-Agent": "Mozilla/5.0"
-                    },
-                    data=json.dumps({
-                        "model": GROQ_MODEL,
-                        "messages": [{"role": "user", "content": "health check"}],
-                        "max_tokens": 10
-                    }).encode("utf-8")
+                completion = self.client.chat.completions.create(
+                    model=GROQ_MODEL,
+                    messages=[{"role": "user", "content": "health check"}],
+                    max_tokens=10
                 )
-                with urllib.request.urlopen(req) as response:
-                    if response.status == 200:
-                        logger.info("LLMExtractor health check passed. Groq is available.")
+                logger.info("LLMExtractor health check passed. Groq is available.")
             except Exception as e:
-                self.api_key = None
+                self.client = None
                 logger.error(f"Groq health check failed: {e}")
                 logger.warning("LLMExtractor will run in mock mode.")
         else:
@@ -78,34 +68,25 @@ When a medicine in the text matches a Known Medicine, use the Known Medicine nam
 }}
 """
         try:
-            req = urllib.request.Request(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {self.api_key}",
-                    "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0"
-                },
-                data=json.dumps({
-                    "model": GROQ_MODEL,
-                    "messages": [{"role": "user", "content": prompt}],
-                    "response_format": {"type": "json_object"},
-                    "temperature": 0.1
-                }).encode("utf-8")
+            completion = self.client.chat.completions.create(
+                model=GROQ_MODEL,
+                messages=[{"role": "user", "content": prompt}],
+                response_format={"type": "json_object"},
+                temperature=0.1
             )
-            with urllib.request.urlopen(req) as response:
-                result = json.loads(response.read().decode("utf-8"))
-                response_text = result["choices"][0]["message"]["content"]
-                parsed = json.loads(response_text)
+            response_text = completion.choices[0].message.content
+            parsed = json.loads(response_text)
+            
+            if "prescriptions" in parsed:
+                return {
+                    "prescriptions": parsed["prescriptions"],
+                    "warnings": ["Data extracted via Groq Llama 3 fallback. Human review strictly required."],
+                    "overall_confidence": 0.6
+                }
+            else:
+                logger.error("Groq failed to produce valid prescriptions key.")
+                return fallback_response
                 
-                if "prescriptions" in parsed:
-                    return {
-                        "prescriptions": parsed["prescriptions"],
-                        "warnings": ["Data extracted via Groq Llama 3 fallback. Human review strictly required."],
-                        "overall_confidence": 0.6
-                    }
-                else:
-                    logger.error("Groq failed to produce valid prescriptions key.")
-                    return fallback_response
                     
         except Exception as e:
             logger.error(f"Groq API failure: {e}")
