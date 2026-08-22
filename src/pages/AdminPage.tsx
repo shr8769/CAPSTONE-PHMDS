@@ -106,7 +106,7 @@ export default function AdminPage() {
               <Sliders className="h-3.5 w-3.5 text-purple-600 animate-pulse" />
               <span className="hidden sm:inline">Simulate</span>
             </button>
-            <Button variant="ghost" onClick={handleLogout}
+            <Button variant="outline" onClick={handleLogout}
               className="py-1 h-8 text-xs font-bold border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 flex items-center gap-1.5">
               <LogOut className="h-3.5 w-3.5 text-slate-400" /> Log Out
             </Button>
@@ -126,7 +126,7 @@ export default function AdminPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 h-[calc(100vh-57px)] overflow-hidden">
             <div className="h-full overflow-y-auto bg-white flex flex-col">
               <div className="sticky top-0 z-10 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white text-center py-2.5 shadow-md">
-                <span className="text-[10px] font-black uppercase tracking-widest"> Patient Intake Panel</span>
+                <span className="text-[10px] font-black uppercase tracking-widest">👤 Patient Intake Panel</span>
               </div>
               <div className="flex-1 p-4">
                 {/* PatientPortal rendered via AdminPanel or directly */}

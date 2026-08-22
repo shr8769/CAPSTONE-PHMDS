@@ -44,8 +44,8 @@ import type {
   Doctor,
 } from "@/types";
 
-import WebRTCFeed from "@/components/WebRTCFeed";
-import VitalsPanel from "@/components/VitalsPanel";
+import WebRTCFeed from "./WebRTCFeed";
+import VitalsPanel from "./VitalsPanel";
 
 
 interface PatientPortalProps {
@@ -247,10 +247,10 @@ export default function PatientPortal({
           riskDescription = `Dry air (humidity ${humidity}%) increases skin hydration loss. Eczema and dry scaling symptoms may become severe.`;
         } else if (humidity > 70 && temp > 28) {
           riskFactor = "High Fungal / Tinea Infection Risk";
-          riskDescription = `High humidity (${humidity}%) and warm weather (${temp}Â°C) create optimal conditions for fungal propagation and bacterial skin issues.`;
+          riskDescription = `High humidity (${humidity}%) and warm weather (${temp}°C) create optimal conditions for fungal propagation and bacterial skin issues.`;
         } else if (temp > 35) {
           riskFactor = "High Heat Rash (Miliaria) Risk";
-          riskDescription = `Extreme heat (${temp}Â°C) causes heavy sweating and blocked sweat ducts, increasing heat rash risks.`;
+          riskDescription = `Extreme heat (${temp}°C) causes heavy sweating and blocked sweat ducts, increasing heat rash risks.`;
         }
 
         setWeatherData({
@@ -486,11 +486,11 @@ export default function PatientPortal({
     if (!isMatchingRunning) return;
 
     const logsList = [
-      "ðŸ”„ Initializing real-time ride-hailing match engine...",
-      `ðŸ“ Parsing patient location details: ${patient.village}, ${patient.district}`,
-      `ðŸŒ Filtering available specialists fluent in: ${patient.language || "English"}`,
-      "ðŸ“Š Fetching real-time workload (current vs max loads)...",
-      "ðŸ§® Calculating compatibility matching score: specialty_match + language_match + availability - current_load...",
+      "🔄 Initializing real-time ride-hailing match engine...",
+      `📍 Parsing patient location details: ${patient.village}, ${patient.district}`,
+      `🌐 Filtering available specialists fluent in: ${patient.language || "English"}`,
+      "📊 Fetching real-time workload (current vs max loads)...",
+      "🧮 Calculating compatibility matching score: specialty_match + language_match + availability - current_load...",
     ];
 
     const interval = setInterval(() => {
@@ -517,7 +517,7 @@ export default function PatientPortal({
           
           setMatchingLogs(prevLogs => [
             ...prevLogs,
-            `âœ¨ Perfect match identified: ${matched.name} (${matched.specialty}) with a score of ${matched.matchScore}%!`
+            `✨ Perfect match identified: ${matched.name} (${matched.specialty}) with a score of ${matched.matchScore}%!`
           ]);
         }
         return Math.min(next, 100);
@@ -610,13 +610,13 @@ export default function PatientPortal({
         urgency: "medium",
         timestamp: new Date().toISOString(),
       });
-      console.log("âœ… Consultation pushed to Firestore for doctor:", assignedDoctor.id);
+      console.log("✅ Consultation pushed to Firestore for doctor:", assignedDoctor.id);
 
       setCurrentSession(session);
       onSessionCreated(session);
       setStep("in-consultation");
     } catch (err) {
-      console.error("âŒ Firestore consultation push failed:", err);
+      console.error("❌ Firestore consultation push failed:", err);
       setSubmissionError("Failed to send consultation request. Check your connection and try again.");
     } finally {
       setSubmitting(false);
@@ -679,14 +679,14 @@ export default function PatientPortal({
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Patient Portal</h1>
           <p className="text-sm text-slate-500 font-medium mt-1">
-            Rural Tele-Clinic Operating Desk â€¢ PHMDS Interface
+            Rural Tele-Clinic Operating Desk • PHMDS Interface
           </p>
-          <span className="text-[8px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded font-mono mt-1 inline-block">RBAC: patient â€¢ own data only</span>
+          <span className="text-[8px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded font-mono mt-1 inline-block">RBAC: patient • own data only</span>
         </div>
 
         <div className="flex items-center gap-3">
           {step !== "welcome" && (
-            <Button variant="ghost" onClick={resetFlow} className="text-xs py-1.5 h-8 font-semibold">
+            <Button variant="outline" onClick={resetFlow} className="text-xs py-1.5 h-8 font-semibold">
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
             </Button>
           )}
@@ -706,7 +706,7 @@ export default function PatientPortal({
                 <MapPin className="h-5 w-5 text-indigo-500 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold text-slate-800">
-                    Running Location: <span className="text-indigo-650 font-extrabold">{weatherData.locationName}</span> (Temp: {weatherData.temp}Â°C, Humidity: {weatherData.humidity}%)
+                    Running Location: <span className="text-indigo-650 font-extrabold">{weatherData.locationName}</span> (Temp: {weatherData.temp}°C, Humidity: {weatherData.humidity}%)
                   </p>
                   <p className="text-slate-500 font-medium mt-1">
                     <span className="font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-150 uppercase text-[9px] mr-1.5">
@@ -805,7 +805,7 @@ export default function PatientPortal({
               <Button className="flex-1 font-bold py-3.5" onClick={handlePatientLookup}>
                 Search Records <ChevronRight className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" className="font-bold py-3.5 border-slate-300" onClick={() => setStep("new-patient")}>
+              <Button variant="outline" className="font-bold py-3.5 border-slate-300" onClick={() => setStep("new-patient")}>
                 Skip to New Registration
               </Button>
             </div>
@@ -839,7 +839,7 @@ export default function PatientPortal({
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Age & Gender</p>
-                <p className="text-sm font-semibold text-slate-700 mt-0.5">{matchedPatient.age} years â€¢ {matchedPatient.gender}</p>
+                <p className="text-sm font-semibold text-slate-700 mt-0.5">{matchedPatient.age} years • {matchedPatient.gender}</p>
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Location</p>
@@ -869,7 +869,7 @@ export default function PatientPortal({
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     {previousConsultation.prescription?.medicines.map((m, idx) => (
                       <span key={idx} className="bg-white border border-indigo-100 px-2 py-0.5 rounded text-indigo-700 font-medium">
-                        {m.name} ({m.dose}) â€” {m.frequency}
+                        {m.name} ({m.dose}) — {m.frequency}
                       </span>
                     ))}
                   </div>
@@ -1033,7 +1033,7 @@ export default function PatientPortal({
 
             {/* Submit */}
             <div className="pt-4 flex gap-3">
-              <Button variant="ghost" className="flex-1 py-3 border-slate-300" onClick={() => setStep("existing-patient-found")}>
+              <Button variant="outline" className="flex-1 py-3 border-slate-300" onClick={() => setStep("existing-patient-found")}>
                 Cancel
               </Button>
               <Button className="flex-1 py-3" onClick={handleWorseIntakeSubmit}>
@@ -1210,7 +1210,7 @@ export default function PatientPortal({
                 try {
                   const savedId = await registerPatientInFirebase(patient);
                   setPatient(prev => ({ ...prev, id: savedId }));
-                  console.log("âœ… Patient saved to Firebase:", savedId);
+                  console.log("✅ Patient saved to Firebase:", savedId);
                 } catch (e) {
                   console.warn("Firebase patient save failed, continuing locally:", e);
                 }
@@ -1257,12 +1257,12 @@ export default function PatientPortal({
                       }`}
                     >
                       <span className="text-2xl mb-1">
-                        {part === "Face" ? "ðŸ‘¤" : part === "Scalp" ? "ðŸ’‡" : part === "Arms" ? "ðŸ’ª" : part === "Legs" ? "ðŸ¦µ" : part === "Back" ? "ðŸ§" : part === "Hands" ? "âœ‹" : part === "Feet" ? "ðŸ¦¶" : part === "Chest" ? "ðŸ‘•" : part === "Neck" ? "ðŸ§£" : "ðŸ©²"}
+                        {part === "Face" ? "👤" : part === "Scalp" ? "💇" : part === "Arms" ? "💪" : part === "Legs" ? "🦵" : part === "Back" ? "🧍" : part === "Hands" ? "✋" : part === "Feet" ? "🦶" : part === "Chest" ? "👕" : part === "Neck" ? "🧣" : "🩲"}
                       </span>
                       <span className="text-xs">{part}</span>
                       {isSelected && (
                         <div className="absolute top-2 right-2 h-4 w-4 bg-indigo-500 text-white rounded-full flex items-center justify-center text-[10px]">
-                          âœ“
+                          ✓
                         </div>
                       )}
                     </button>
@@ -1271,7 +1271,7 @@ export default function PatientPortal({
               </div>
 
               <div className="mt-8 flex justify-between border-t border-slate-100 pt-5">
-                <Button variant="ghost" className="px-6 font-semibold" onClick={() => setStep("new-patient")}>
+                <Button variant="outline" className="px-6 font-semibold" onClick={() => setStep("new-patient")}>
                   Back
                 </Button>
                 <Button
@@ -1320,7 +1320,7 @@ export default function PatientPortal({
               </div>
 
               <div className="mt-8 flex justify-between border-t border-slate-100 pt-5">
-                <Button variant="ghost" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(0)}>
+                <Button variant="outline" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(0)}>
                   Back
                 </Button>
                 <Button
@@ -1398,7 +1398,7 @@ export default function PatientPortal({
               </div>
 
               <div className="mt-8 flex justify-between border-t border-slate-100 pt-5">
-                <Button variant="ghost" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(1)}>
+                <Button variant="outline" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(1)}>
                   Back
                 </Button>
                 <Button className="px-8 font-bold" onClick={() => setActiveIntakeSubStep(3)}>
@@ -1436,7 +1436,7 @@ export default function PatientPortal({
               </div>
 
               <div className="mt-8 flex justify-between border-t border-slate-100 pt-5">
-                <Button variant="ghost" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(2)}>
+                <Button variant="outline" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(2)}>
                   Back
                 </Button>
                 <Button
@@ -1543,7 +1543,7 @@ export default function PatientPortal({
               </div>
 
               <div className="mt-8 flex justify-between border-t border-slate-100 pt-5">
-                <Button variant="ghost" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(3)}>
+                <Button variant="outline" className="px-6 font-semibold" onClick={() => setActiveIntakeSubStep(3)}>
                   Back
                 </Button>
                 <Button className="px-8 font-bold" onClick={finishIntakeWizard}>
@@ -1606,7 +1606,7 @@ export default function PatientPortal({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400 font-semibold uppercase">Age & Gender</span>
-                  <span className="font-bold text-slate-800">{patient.age} Yrs â€¢ {patient.gender}</span>
+                  <span className="font-bold text-slate-800">{patient.age} Yrs • {patient.gender}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400 font-semibold uppercase">Contact Phone</span>
@@ -1658,7 +1658,7 @@ export default function PatientPortal({
                   <div>
                     <span className="text-slate-400 font-semibold uppercase">Fever Status</span>
                     <p className={`font-bold mt-1 ${intake.fever ? "text-rose-600" : "text-emerald-600"}`}>
-                      {intake.fever ? "âš ï¸ Present" : "âœ“ Absent"}
+                      {intake.fever ? "⚠️ Present" : "✓ Absent"}
                     </p>
                   </div>
                 </div>
@@ -1740,7 +1740,7 @@ export default function PatientPortal({
 
           <div className="mt-8 flex flex-col gap-3 justify-end border-t border-slate-100 pt-6 sm:flex-row">
             <Button
-              variant="ghost"
+              variant="outline"
               className="px-6 font-semibold border-slate-300"
               onClick={() => {
                 if (matchedPatient) {
@@ -1820,16 +1820,16 @@ export default function PatientPortal({
 
                   <div className="flex items-center gap-4">
                     <div className="h-16 w-16 rounded-xl bg-slate-200 border border-slate-300 flex items-center justify-center font-bold text-2xl text-slate-505 shadow-inner shrink-0 transition-transform group-hover:scale-105">
-                      ðŸ‘¤
+                      👤
                     </div>
                     <div>
                       <h3 className="font-extrabold text-slate-900 text-base">{assignedDoctor.name}</h3>
                       <p className="text-xs text-indigo-650 font-bold tracking-wide mt-0.5">{assignedDoctor.specialty} Specialist</p>
                       
                       <div className="flex items-center gap-4 mt-2.5 text-slate-500 text-[10px] font-semibold">
-                        <span>â­ {assignedDoctor.rating} Rating</span>
+                        <span>⭐ {assignedDoctor.rating} Rating</span>
                         <div className="w-1 h-1 bg-slate-300 rounded-full" />
-                        <span>ðŸ’¼ {assignedDoctor.experience} Yrs Exp</span>
+                        <span>💼 {assignedDoctor.experience} Yrs Exp</span>
                       </div>
                     </div>
                   </div>
@@ -1852,11 +1852,11 @@ export default function PatientPortal({
               {submissionError && (
                 <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium flex items-center gap-2">
                   <span className="flex-1">{submissionError}</span>
-                  <button onClick={() => setSubmissionError(null)} className="text-rose-400 hover:text-rose-600 font-bold">âœ•</button>
+                  <button onClick={() => setSubmissionError(null)} className="text-rose-400 hover:text-rose-600 font-bold">✕</button>
                 </div>
               )}
               <div className="mt-8 flex gap-3">
-                <Button variant="ghost" className="flex-1 py-3 border-slate-300 font-bold" onClick={startDoctorMatching}>
+                <Button variant="outline" className="flex-1 py-3 border-slate-300 font-bold" onClick={startDoctorMatching}>
                   Re-Search Doctor
                 </Button>
                 <Button className="flex-1 py-3 font-bold" onClick={createSession} disabled={submitting}>
@@ -1880,7 +1880,7 @@ export default function PatientPortal({
               <div>
                 <h3 className="font-extrabold text-sm tracking-tight text-indigo-50">Active Video Consultation Room</h3>
                 <p className="text-[10px] text-indigo-300 font-semibold uppercase tracking-wider">
-                  Connected to Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')} â€¢ {assignedDoctor.specialty}
+                  Connected to Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')} • {assignedDoctor.specialty}
                 </p>
               </div>
             </div>
@@ -1893,7 +1893,7 @@ export default function PatientPortal({
                 Telemetry Synced
               </span>
               <Button
-                variant="ghost"
+                variant="outline"
                 className="py-1 h-7 text-[10px] font-bold border-indigo-800 text-indigo-300 bg-indigo-950/20 hover:bg-indigo-900/40 uppercase"
                 onClick={onSwitchToDoctor}
               >
@@ -1920,16 +1920,74 @@ export default function PatientPortal({
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Left: Video Streams */}
             <div className="lg:col-span-2 space-y-4">
-              <div className="h-[500px] w-full rounded-2xl overflow-hidden border border-slate-200 relative">
-                {webrtcEnabled ? (
-                  <WebRTCFeed consultationId={currentSession?.consultation?.id || ""} role="patient" onEnd={resetFlow} autoStart />
-                ) : (
-                  <div className="h-full w-full bg-slate-900 flex flex-col items-center justify-center text-slate-400">
-                    <VideoOff className="h-12 w-12 text-slate-500 mb-4" />
-                    <h3 className="font-bold text-slate-300">WebRTC Disabled</h3>
-                    <p className="text-xs mt-1">Video calling is currently offline.</p>
-                  </div>
-                )}
+              <div className="grid gap-4 md:grid-cols-2">
+                {/* Patient WebRTC Video feed */}
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Patient Local Camera Feed</span>
+                  {webrtcEnabled ? (
+                    <WebRTCFeed onEnd={resetFlow} role="patient" sessionId={currentSession?.consultation?.id} doctorJoined={doctorJoined} />
+                  ) : (
+                    <div className="aspect-video bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center text-slate-400 shadow-inner">
+                      <VideoOff className="h-12 w-12 text-slate-500 mb-4" />
+                      <h3 className="font-bold text-slate-300">WebRTC Disabled</h3>
+                      <p className="text-xs mt-1">Video calling is currently offline.</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Doctor Simulated Stream */}
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Incoming Doctor Stream</span>
+                  <Card className="relative flex aspect-video items-center justify-center overflow-hidden bg-slate-950 border border-slate-800 shadow-xl rounded-2xl group">
+                    {doctorVideoEnabled ? (
+                      /* Simulated Doctor Video Avatar */
+                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-indigo-950/40 to-slate-950 text-slate-350">
+                        <div className="absolute w-32 h-32 rounded-full bg-indigo-500/5 animate-pulse duration-3000" />
+                        <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-slate-800 border-2 border-indigo-500 text-white shadow-2xl mb-3">
+                          <span className="text-2xl">👤</span>
+                          <span className="absolute bottom-0 right-0 flex h-3.5 w-3.5">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+                          </span>
+                        </div>
+                        <div className="text-center z-10">
+                          <h4 className="font-extrabold text-sm text-slate-200">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</h4>
+                          <p className="text-[9px] text-indigo-400 font-bold tracking-widest uppercase mt-0.5">Dermatology Tele-Consultant</p>
+                          <p className="text-[10px] text-slate-500 mt-2 bg-slate-900/80 px-2.5 py-0.5 rounded-full border border-slate-800 font-medium">
+                            {doctorAudioEnabled ? "🎙️ Mic Connected" : "🔇 Mic Muted"} • 1080p Link
+                          </p>
+                        </div>
+                        {/* Audio visualizer */}
+                        {doctorAudioEnabled && (
+                          <div className="absolute bottom-4 flex gap-1 h-4">
+                            {[...Array(6)].map((_, i) => (
+                              <div
+                                key={i}
+                                className="w-0.5 bg-indigo-400 rounded-full animate-pulse"
+                                style={{
+                                  height: `${Math.floor(Math.random() * 12) + 4}px`,
+                                  animationDelay: `${i * 0.1}s`,
+                                }}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      /* Camera Muted Feed */
+                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 text-slate-350 select-none">
+                        <div className="p-3.5 rounded-full bg-slate-850 border border-slate-800 mb-2">
+                          <VideoOff className="h-8 w-8 text-rose-500" />
+                        </div>
+                        <h4 className="font-extrabold text-xs text-slate-300">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</h4>
+                        <p className="text-[9px] text-slate-500 tracking-wider uppercase mt-0.5">Camera feed disabled by remote user</p>
+                        <p className="text-[10px] text-slate-550 mt-2 bg-slate-950 px-2.5 py-0.5 rounded-full border border-slate-800 font-bold">
+                          {doctorAudioEnabled ? "🎙️ Mic Connected" : "🔇 Mic Muted"}
+                        </p>
+                      </div>
+                    )}
+                  </Card>
+                </div>
               </div>
 
               {/* Shared Chat Console */}
@@ -1962,7 +2020,7 @@ export default function PatientPortal({
                 <div className="space-y-3 text-xs">
                   <div className="flex justify-between">
                     <span className="text-slate-400 font-semibold">Consultation ID:</span>
-                    <span className="font-mono font-bold text-slate-700">{currentSession ? currentSession.id : "â€”"}</span>
+                    <span className="font-mono font-bold text-slate-700">{currentSession ? currentSession.id : "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400 font-semibold">Matched Doctor:</span>
@@ -1970,17 +2028,17 @@ export default function PatientPortal({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400 font-semibold">Running Region:</span>
-                    <span className="font-bold text-slate-700">{patient.district || "â€”"}</span>
+                    <span className="font-bold text-slate-700">{patient.district || "—"}</span>
                   </div>
                   {weatherData && (
                     <div className="p-3 bg-amber-50/50 border border-amber-100 rounded-xl text-[11px] text-amber-800 leading-relaxed font-medium">
-                      âš ï¸ <strong>Regional Outbreak Precaution:</strong> {weatherData.riskFactor} is active in this clinic's operating area.
+                      ⚠️ <strong>Regional Outbreak Precaution:</strong> {weatherData.riskFactor} is active in this clinic's operating area.
                     </div>
                   )}
                 </div>
                 <div className="pt-2">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     className="w-full font-bold py-3.5 border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl text-xs flex items-center justify-center gap-2"
                     onClick={resetFlow}
                   >

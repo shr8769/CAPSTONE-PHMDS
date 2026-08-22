@@ -38,7 +38,15 @@ import {
   Lock,
 } from "lucide-react";
 import { Card, Button, Badge } from "@/components/ui";
-import { checkDoctorAuthentication, listenToLiveConsultations, updateConsultationStatus, fetchConsultationsByDoctor } from "@/utils/firebase";
+import { 
+  checkDoctorAuthentication, 
+  listenToLiveConsultations, 
+  updateConsultationStatus, 
+  fetchConsultationsByDoctor,
+  uploadPrescriptionImage,
+  createOcrJob,
+  listenToOcrJob
+} from "@/utils/firebase";
 
 import PrescriptionPanel from "./PrescriptionPanel";
 import PatientVitalsView from "./PatientVitalsView";
@@ -76,8 +84,10 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
   const [sessionTimer, setSessionTimer] = useState(0);
 
   // OCR Upload States
+  const [ocrJobId, setOcrJobId] = useState<string | null>(null);
   const [ocrImage, setOcrImage] = useState<string | null>(null);
-  const [ocrStatus, setOcrStatus] = useState<"idle" | "uploading" | "scanning" | "completed">("idle");
+  const [ocrStatus, setOcrStatus] = useState<"idle" | "uploading" | "scanning" | "completed" | "failed">("idle");
+  const [ocrError, setOcrError] = useState<string | null>(null);
   const [extractedMedicines, setExtractedMedicines] = useState<Array<{ name: string; dose: string; freq: string; duration: string }>>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -205,29 +215,66 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
   };
 
   // Handle OCR file simulation
-  const handleOcrFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleOcrFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!activeConsultation) return;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      setOcrImage(reader.result as string);
+    try {
       setOcrStatus("uploading");
+      setOcrError(null);
+      setOcrJobId(null);
+      setExtractedMedicines([]);
 
-      setTimeout(() => {
-        setOcrStatus("scanning");
-        setTimeout(() => {
-          setOcrStatus("completed");
-          setExtractedMedicines([
-            { name: "Clobetasol Propionate 0.05% Cream", dose: "Apply thin layer", freq: "Once daily at night", duration: "7 days" },
-            { name: "Tab. Levocetirizine 5mg", dose: "1 Tablet", freq: "1-0-1 (After meals)", duration: "5 days" },
-            { name: "Liquid Paraffin & White Soft Paraffin Lotion", dose: "Liberal application", freq: "Thrice daily", duration: "14 days" },
-          ]);
-        }, 1600);
-      }, 1000);
-    };
-    reader.readAsDataURL(file);
+      const newJobId = `job-${Date.now()}`;
+      setOcrJobId(newJobId);
+
+      // Read as base64 for fast local preview
+      const reader = new FileReader();
+      reader.onload = () => {
+        setOcrImage(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+
+      // 1. Upload to Storage
+      const imagePath = await uploadPrescriptionImage(activeConsultation.consultation.id, newJobId, file);
+      
+      // 2. Create OCR Job Document
+      await createOcrJob(newJobId, activeConsultation.patient.id, activeConsultation.consultation.id, imagePath);
+      
+      setOcrStatus("scanning");
+
+    } catch (err: any) {
+      setOcrStatus("failed");
+      setOcrError(err.message || "Failed to upload image");
+    }
   };
+
+  // Listen for OCR completion
+  useEffect(() => {
+    if (ocrJobId && (ocrStatus === 'uploading' || ocrStatus === 'scanning')) {
+      const unsubscribe = listenToOcrJob(ocrJobId, (data) => {
+        if (data?.status === 'completed') {
+          setOcrStatus('completed');
+          
+          // Map API response to UI state
+          if (data.extractedData?.medications) {
+            const mappedMedicines = data.extractedData.medications.map((m: any) => ({
+              name: m.name,
+              dose: m.dosage || m.dose,
+              freq: m.frequency || m.freq,
+              duration: m.duration || "N/A"
+            }));
+            setExtractedMedicines(mappedMedicines);
+          }
+        } else if (data?.status === 'failed') {
+          setOcrStatus('failed');
+          setOcrError(data.error || "OCR Processing failed");
+        }
+      });
+      return () => unsubscribe();
+    }
+  }, [ocrJobId, ocrStatus]);
 
   const formatTimer = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -847,8 +894,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                           </Button>
                         </div>
                       )}
-
-                      {/* Scanning / Uploading Status */}
+                    {/* Scanning / Uploading Status */}
                       {(ocrStatus === "uploading" || ocrStatus === "scanning") && (
                         <div className="border border-slate-800 rounded-xl p-6 text-center space-y-3 bg-slate-950/60">
                           {ocrImage && (
@@ -863,6 +909,25 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                             {ocrStatus === "uploading" ? "Uploading high-res Rx image..." : "Extracting handwriting via OCR..."}
                           </div>
                           <p className="text-[10px] text-slate-500">Cross-referencing Jan Aushadhi generic pharmaceutical directory...</p>
+                        </div>
+                      )}
+
+                      {/* Failed Status */}
+                      {ocrStatus === "failed" && (
+                        <div className="border border-red-800 rounded-xl p-6 text-center space-y-3 bg-red-950/20">
+                          <div className="w-10 h-10 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 flex items-center justify-center mx-auto">
+                            <XCircle className="w-5 h-5" />
+                          </div>
+                          <p className="text-xs font-bold text-red-400">OCR Extraction Failed</p>
+                          <p className="text-[11px] text-red-300/80 max-w-xs mx-auto">
+                            {ocrError || "An error occurred while processing the prescription image."}
+                          </p>
+                          <Button 
+                            onClick={() => { setOcrStatus("idle"); setOcrError(null); }}
+                            className="mt-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs h-8 px-4 rounded-lg"
+                          >
+                            Try Again
+                          </Button>
                         </div>
                       )}
 

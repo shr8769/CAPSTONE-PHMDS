@@ -211,7 +211,7 @@ export default function DoctorPage() {
           </div>
           <div className="flex items-center gap-2">
             {session && <Badge variant="success" className="uppercase text-[9px] font-extrabold tracking-wide">Session Active</Badge>}
-            <Button variant="ghost" onClick={handleLogout}
+            <Button variant="outline" onClick={handleLogout}
               className="py-1 h-8 text-xs font-bold border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 flex items-center gap-1.5">
               <LogOut className="h-3.5 w-3.5 text-slate-400" /> Log Out
             </Button>
