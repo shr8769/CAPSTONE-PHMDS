@@ -38,14 +38,13 @@ import {
   Lock,
 } from "lucide-react";
 import { Card, Button, Badge } from "@/components/ui";
+import { extractMedicinesFromImage } from "@/utils/geminiOcr";
 import { 
   checkDoctorAuthentication, 
   listenToLiveConsultations, 
   updateConsultationStatus, 
   fetchConsultationsByDoctor,
-  uploadPrescriptionImage,
-  createOcrJob,
-  listenToOcrJob
+  createConsultationRequest
 } from "@/utils/firebase";
 
 import PrescriptionPanel from "./PrescriptionPanel";
@@ -206,6 +205,33 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
     updateConsultationStatus(item.id, "completed");
   };
 
+  const handleSimulatePatient = async () => {
+    if (!currentDoctor) {
+      alert("Please authenticate first by entering a Doctor UID in the top right (e.g. DR-1234).");
+      return;
+    }
+    const dummyPatient = {
+      patientId: `PAT-TEST-${Math.floor(Math.random() * 9999)}`,
+      patientName: "Test Patient (OCR Demo)",
+      patientAge: 45,
+      patientGender: "Male",
+      patientPhone: "9999999999",
+      doctorId: currentDoctor.id,
+      intake: {
+        symptoms: ["Skin rash", "Itching"],
+        bodyParts: ["Arm"]
+      },
+      status: "active"
+    };
+    try {
+      await createConsultationRequest(dummyPatient);
+    } catch (e) {
+      console.error(e);
+      alert("Failed to create simulated patient.");
+    }
+  };
+
+
   const handleCloseFile = () => {
     if (activeConsultation?.consultation?.id) {
       updateConsultationStatus(activeConsultation.consultation.id, "active");
@@ -214,67 +240,35 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
     setActivePanel("ai-camera");
   };
 
-  // Handle OCR file simulation
+  // Handle OCR file upload — calls Gemini directly from browser (no Python worker needed)
   const handleOcrFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!activeConsultation) return;
 
     try {
       setOcrStatus("uploading");
       setOcrError(null);
-      setOcrJobId(null);
       setExtractedMedicines([]);
 
-      const newJobId = `job-${Date.now()}`;
-      setOcrJobId(newJobId);
-
-      // Read as base64 for fast local preview
+      // Show image preview immediately
       const reader = new FileReader();
-      reader.onload = () => {
-        setOcrImage(reader.result as string);
-      };
+      reader.onload = () => setOcrImage(reader.result as string);
       reader.readAsDataURL(file);
 
-      // 1. Upload to Storage
-      const imagePath = await uploadPrescriptionImage(activeConsultation.consultation.id, newJobId, file);
-      
-      // 2. Create OCR Job Document
-      await createOcrJob(newJobId, activeConsultation.patient.id, activeConsultation.consultation.id, imagePath);
-      
+      // Switch to scanning state
       setOcrStatus("scanning");
+
+      // Call Gemini Vision directly — results in 3-5 seconds
+      const medicines = await extractMedicinesFromImage(file);
+
+      setExtractedMedicines(medicines);
+      setOcrStatus("completed");
 
     } catch (err: any) {
       setOcrStatus("failed");
-      setOcrError(err.message || "Failed to upload image");
+      setOcrError(err.message || "OCR failed. Please try a clearer image.");
     }
   };
-
-  // Listen for OCR completion
-  useEffect(() => {
-    if (ocrJobId && (ocrStatus === 'uploading' || ocrStatus === 'scanning')) {
-      const unsubscribe = listenToOcrJob(ocrJobId, (data) => {
-        if (data?.status === 'completed') {
-          setOcrStatus('completed');
-          
-          // Map API response to UI state
-          if (data.extractedData?.medications) {
-            const mappedMedicines = data.extractedData.medications.map((m: any) => ({
-              name: m.name,
-              dose: m.dosage || m.dose,
-              freq: m.frequency || m.freq,
-              duration: m.duration || "N/A"
-            }));
-            setExtractedMedicines(mappedMedicines);
-          }
-        } else if (data?.status === 'failed') {
-          setOcrStatus('failed');
-          setOcrError(data.error || "OCR Processing failed");
-        }
-      });
-      return () => unsubscribe();
-    }
-  }, [ocrJobId, ocrStatus]);
 
   const formatTimer = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -936,7 +930,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5">
-                              <CheckCircle2 className="w-3.5 h-3.5" /> 3 Medicines Recognized
+                              <CheckCircle2 className="w-3.5 h-3.5" /> {extractedMedicines.length} Medicine{extractedMedicines.length !== 1 ? "s" : ""} Recognized
                             </span>
                             <Button
                               onClick={() => {
@@ -979,9 +973,15 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                     <Pill className="h-7 w-7 text-slate-400" />
                   </div>
                   <p className="text-sm font-semibold text-slate-300">No Patient Encounter Selected</p>
-                  <p className="text-xs text-slate-500 mt-1 max-w-sm">
+                  <p className="text-xs text-slate-500 mt-1 max-w-sm mb-6">
                     Please accept a consultation from the left triage queue to create or scan electronic prescriptions.
                   </p>
+                  <Button 
+                    onClick={handleSimulatePatient}
+                    className="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs h-8 px-4 rounded-lg"
+                  >
+                    Generate Test Patient (Demo)
+                  </Button>
                 </div>
               )}
             </div>

@@ -5,7 +5,10 @@ from groq import Groq
 
 logger = logging.getLogger(__name__)
 
-GROQ_MODEL = "openai/gpt-oss-120b"
+# Stable Groq text model for LLM fallback (not a vision model — OCR text is passed as string).
+# Previously "openai/gpt-oss-120b" which does not exist on Groq (caused silent init failure).
+# Override via GROQ_LLM_MODEL env var if needed.
+GROQ_MODEL = os.environ.get("GROQ_LLM_MODEL", "llama-3.3-70b-versatile")
 
 class LLMExtractor:
     def __init__(self):

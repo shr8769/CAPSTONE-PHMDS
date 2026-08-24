@@ -1,0 +1,4 @@
+image_filename,drug_name,dose,frequency,duration
+example_rx_001.jpg,Augmentin,625mg,1-0-1,5 days
+example_rx_001.jpg,Dolo,650mg,SOS,3 days
+example_rx_002.jpg,Pantoprazole,40mg,1-0-0,14 days
