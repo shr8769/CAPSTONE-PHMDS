@@ -5,3 +5,12 @@ dist/
 .env
 .env.*
 !.env.example
+venv/
+.venv/
+node/
+node-v22.14.0-win-x64/
+*.zip
+__pycache__/
+*.pyc
+medical-chatbot-refactored/
+data/*.pdf

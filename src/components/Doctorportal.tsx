@@ -49,6 +49,7 @@ import {
 
 import PrescriptionPanel from "./PrescriptionPanel";
 import PatientVitalsView from "./PatientVitalsView";
+import RAGBotPopup from "./RAGBotPopup";
 import type { Session, Prescription } from "@/types";
 import { maskPhone } from "@/utils/rbac";
 
@@ -1131,6 +1132,9 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
           </div>
         </aside>
       </div>
+
+      {/* Floating RAG Clinical AI Assistant Chatbot Pop-Up */}
+      <RAGBotPopup activePatient={activeConsultation?.patient} />
     </div>
   );
 }
