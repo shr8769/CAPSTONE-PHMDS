@@ -60,7 +60,7 @@ def get_vector_db():
 
 class ChatRequest(BaseModel):
     query: str
-    model_name: Optional[str] = "openai/gpt-oss-120b"
+    model_name: Optional[str] = "llama-3.3-70b-versatile"
     patient_context: Optional[dict] = None
 
 class SearchSource(BaseModel):
@@ -85,7 +85,7 @@ def root_info():
 @app.get("/api/chat")
 def get_chat_info():
     return {
-        "notice": "This endpoint accepts POST requests with JSON payload: { 'query': 'your prompt', 'model_name': 'openai/gpt-oss-120b' }",
+        "notice": "This endpoint accepts POST requests with JSON payload: { 'query': 'your prompt', 'model_name': 'llama-3.3-70b-versatile' }",
         "interactive_docs": "http://localhost:8000/docs"
     }
 
@@ -137,7 +137,7 @@ def query_rag_assistant(req: ChatRequest):
                 print("Tavily search notice:", se)
 
         llm = ChatGroq(
-            model=req.model_name or "openai/gpt-oss-120b",
+            model=req.model_name or "llama-3.3-70b-versatile",
             temperature=0.2,
             max_tokens=1200,
             api_key=groq_api_key,
