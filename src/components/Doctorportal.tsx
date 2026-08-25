@@ -42,6 +42,7 @@ import { checkDoctorAuthentication, listenToLiveConsultations, updateConsultatio
 
 import PrescriptionPanel from "./PrescriptionPanel";
 import PatientVitalsView from "./PatientVitalsView";
+import FirebaseStreamSection from "./FirebaseStreamSection";
 import type { Session, Prescription } from "@/types";
 import { maskPhone } from "@/utils/rbac";
 
@@ -51,7 +52,7 @@ interface DoctorPortalProps {
   onEndSession?: () => void;
 }
 
-type ActivePanel = "ai-camera" | "vitals" | "prescription" | "video";
+type ActivePanel = "ai-camera" | "vitals" | "prescription" | "video" | "firebase-streams";
 
 export default function DoctorPortal({ doctorUid, session: propSession, onEndSession }: DoctorPortalProps) {
   const [inputToken, setInputToken] = useState("");
@@ -966,6 +967,16 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
               </div>
             </div>
           )}
+
+          {/* Expanded View: Firebase Cloud Streams Multi-Hub */}
+          {activePanel === "firebase-streams" && (
+            <div className="h-full flex flex-col relative bg-slate-950 animate-crossfade-in" key="firebase-streams">
+              <FirebaseStreamSection
+                activeConsultation={activeConsultation}
+                currentDoctor={currentDoctor}
+              />
+            </div>
+          )}
         </main>
 
         {/* ══════════════════════════════════════════════════ */}
@@ -1043,6 +1054,41 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
               <p className="text-[11px] text-slate-400 leading-relaxed">
                 Full-screen patient face-to-face consultation stream with studio audio controls.
               </p>
+            </button>
+
+            {/* Module 4: ECG Streaming (Real-Time IoT, ECG & AI Feeds) */}
+            <button
+              onClick={() => setActivePanel(activePanel === "firebase-streams" ? "ai-camera" : "firebase-streams")}
+              className={`w-full rounded-2xl border p-4 text-left transition cursor-pointer ${
+                activePanel === "firebase-streams"
+                  ? "bg-sky-500/10 border-sky-500/60 shadow-md ring-1 ring-sky-500/30"
+                  : "bg-slate-900/90 border-slate-800 hover:border-slate-700"
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                    activePanel === "firebase-streams" ? "bg-sky-500 text-white font-bold" : "bg-slate-800 text-sky-400"
+                  }`}>
+                    <Activity className="w-4 h-4 animate-pulse" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-slate-100">ECG Streaming</p>
+                    <p className="text-[10px] text-sky-400 font-mono">Live Lead II • IoT • AI</p>
+                  </div>
+                </div>
+                <ChevronRight className={`w-4 h-4 transition ${activePanel === "firebase-streams" ? "text-sky-400 rotate-90" : "text-slate-600"}`} />
+              </div>
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                Continuous real-time Lead II ECG waveform, P-Q-R-S-T-U interval analysis, IoT vitals, and cloud packet stream.
+              </p>
+              <div className="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span className="flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  <span>Real-Time Stream</span>
+                </span>
+                <span className="text-emerald-400 font-bold">16ms Latency</span>
+              </div>
             </button>
           </div>
 
