@@ -40,7 +40,7 @@ const RAG_API_URL = "http://localhost:8000/api/chat";
 export default function RAGBotPopup({ activePatient }: RAGBotPopupProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [modelName, setModelName] = useState("llama-3.3-70b-versatile");
+  const [modelName, setModelName] = useState("openai/gpt-oss-20b");
   const [inputQuery, setInputQuery] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
@@ -190,7 +190,7 @@ export default function RAGBotPopup({ activePatient }: RAGBotPopupProps) {
                     onChange={(e) => setModelName(e.target.value)}
                     className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-0.5 text-[10px] focus:outline-none focus:border-teal-500 font-mono"
                   >
-                    <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+                    <option value="openai/gpt-oss-20b">openai/gpt-oss-20b</option>
                     <option value="qwen/qwen3.6-27b">qwen/qwen3.6-27b</option>
                     <option value="groq/compound">groq/compound</option>
                   </select>

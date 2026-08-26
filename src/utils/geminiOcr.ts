@@ -27,6 +27,15 @@ export interface ExtractedMedicine {
   duration: string;
 }
 
+export interface OcrResult {
+  patient_name: string;
+  patient_age: string;
+  date: string;
+  diagnosis: string;
+  advice: string;
+  medicines: ExtractedMedicine[];
+}
+
 /** Convert a File to a base64 data URL string (keeps the data: header for Groq). */
 function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -43,7 +52,7 @@ function fileToDataUrl(file: File): Promise<string> {
  * 2. ```json ... ``` code fence wrapping
  * 3. Prose prefix/suffix around the JSON array
  */
-function safeJsonParse(raw: string): ExtractedMedicine[] {
+function safeJsonParse(raw: string): OcrResult {
   // Layer 1: strip <think> blocks
   let cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
 
@@ -53,36 +62,69 @@ function safeJsonParse(raw: string): ExtractedMedicine[] {
   if (cleaned.endsWith("```")) cleaned = cleaned.slice(0, -3);
   cleaned = cleaned.trim();
 
-  // Layer 3: find the JSON array even if prose surrounds it
-  const arrayStart = cleaned.indexOf("[");
-  const arrayEnd = cleaned.lastIndexOf("]");
-  if (arrayStart !== -1 && arrayEnd !== -1) {
-    cleaned = cleaned.slice(arrayStart, arrayEnd + 1);
+  // Layer 3: find the JSON object
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start !== -1 && end !== -1) {
+    cleaned = cleaned.slice(start, end + 1);
   }
 
   const parsed = JSON.parse(cleaned);
-  if (!Array.isArray(parsed)) throw new Error("Groq returned a non-array JSON response");
 
-  return parsed.map((m: any) => ({
-    name: m.name || m.medicine_name || "Unknown",
+  // Safely extract medicines array
+  let medsRaw = parsed.medicines || parsed.Rx || parsed.prescriptions || [];
+  if (!Array.isArray(medsRaw)) {
+    // Attempt to recover if model returned a dictionary for Rx
+    if (typeof medsRaw === 'object' && medsRaw !== null) {
+        medsRaw = Object.keys(medsRaw).map(k => ({ name: k, dose: medsRaw[k] }));
+    } else {
+        medsRaw = [];
+    }
+  }
+
+  const medicines = medsRaw.map((m: any) => ({
+    name: m.name || m.medicine_name || m.drug_name || "Unknown",
     dose: m.dose || m.dosage || m.strength || "N/A",
     freq: m.freq || m.frequency || "N/A",
     duration: m.duration || "N/A"
   }));
+
+  return {
+    patient_name: parsed.patient_name || parsed.Name || "N/A",
+    patient_age: parsed.patient_age || parsed.Age || "N/A",
+    date: parsed.date || parsed.Date || "N/A",
+    diagnosis: parsed.diagnosis || parsed.Diagnosis || "N/A",
+    advice: parsed.advice || parsed.Advice || "N/A",
+    medicines
+  };
 }
 
 /** Core Groq Vision API call. Returns raw Response so caller can inspect error codes. */
 async function callGroqVision(dataUrl: string, model: string): Promise<Response> {
-  const prompt = `You are a medical transcription AI. Extract all medicines from this handwritten prescription image.
+  const prompt = `You are a medical transcription AI. Extract all information from this handwritten prescription image.
 
-Output a JSON array of medicines. Each element must have exactly these fields:
-{"name":"string","dose":"string","freq":"string","duration":"string"}
+Output MUST be a single JSON object. Ensure it is not wrapped in markdown. The object must exactly match this schema:
+{
+  "patient_name": "string or N/A",
+  "patient_age": "string or N/A",
+  "date": "string or N/A",
+  "diagnosis": "string or N/A",
+  "advice": "string or N/A",
+  "medicines": [
+    {
+      "name": "string",
+      "dose": "string",
+      "freq": "string",
+      "duration": "string"
+    }
+  ]
+}
 
 Rules:
-- Extract every medicine visible in the image
-- If a field is not readable, use "N/A"
-- If no medicines found, return []
-- Do not add any explanation, prose, or code fences — output only the JSON array`;
+- Extract everything visible in the image.
+- If a field is not readable, use "N/A".
+- If no medicines found, medicines should be [].
+- Output ONLY the JSON object, nothing else.`;
 
   return fetch(GROQ_API_URL, {
     method: "POST",
@@ -110,7 +152,7 @@ Rules:
 }
 
 /**
- * Extract medicines from a prescription image using Groq Vision.
+ * Extract rich data from a prescription image using Groq Vision.
  * Results appear in 2-4 seconds.
  *
  * @param file  - The prescription image file
@@ -119,7 +161,7 @@ Rules:
 export async function extractMedicinesFromImage(
   file: File,
   model: string = PRIMARY_MODEL
-): Promise<ExtractedMedicine[]> {
+): Promise<OcrResult> {
   if (!GROQ_API_KEY) {
     throw new Error(
       "VITE_GROQ_API_KEY is not set. Add it to .env and restart the dev server."

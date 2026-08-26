@@ -1,4 +1,19 @@
 image_filename,drug_name,dose,frequency,duration
-example_rx_001.jpg,Augmentin,625mg,1-0-1,5 days
-example_rx_001.jpg,Dolo,650mg,SOS,3 days
-example_rx_002.jpg,Pantoprazole,40mg,1-0-0,14 days
+prescription-1.jpg,Konchanaar guggul,2 tab,Before dinner,3
+prescription-1.jpg,Chandraprabha Vati,1 tab,N/A,3
+prescription-1.jpg,Cruel Cep,1 Cap,with milk,2
+prescription-1.jpg,Sigru Cep,2 cap,N/A,2
+prescription-1.jpg,Stypion tab,1 tab,N/A,2
+prescription-2.jpg,Tab Sizodon Plus,N/A,"1 morning, 1 night",6 months
+prescription-2.jpg,Tab Quetipin,200mg,"1 morning, 1 night",6 months
+prescription-2.jpg,Tab Ativan (Clonazepam),0.5mg,1 night,6 months
+prescription-2.jpg,Tab Rivotril (Clonazepam),0.5mg,1 night,6 months
+prescription-2.jpg,Tab SERTA,50mg,1 night,6 months
+prescription-3.jpg,ERROR: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/chat/completions,N/A,N/A,N/A
+prescription-4.png,ERROR: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/chat/completions,N/A,N/A,N/A
+prescription-5.jpg,Augmentin,625mg,1-0-1,5 days
+prescription-5.jpg,Enzoflam,N/A,1-0-1,5 days
+prescription-5.jpg,Pan-D,40mg,1-0-0,5 days
+prescription-5.jpg,Hexigel,N/A,1-0-1,1 week
+prescription-6.jpeg,ERROR: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/chat/completions,N/A,N/A,N/A
+prescription-7.jpeg,ERROR: 429 Client Error: Too Many Requests for url: https://api.groq.com/openai/v1/chat/completions,N/A,N/A,N/A

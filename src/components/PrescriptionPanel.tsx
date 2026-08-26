@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   FileText,
   PenTool,
@@ -15,15 +15,18 @@ import type {
   Medicine,
   Prescription,
 } from "@/types";
+import { OcrResult } from "@/utils/geminiOcr";
 
 interface PrescriptionPanelProps {
   onPrescribed: (
     prescription: Prescription
   ) => void;
+  externalOcrResult?: OcrResult | null;
 }
 
 export default function PrescriptionPanel({
   onPrescribed,
+  externalOcrResult
 }: PrescriptionPanelProps) {
   const [mode, setMode] = useState<
     "digital" | "handwritten"
@@ -48,6 +51,31 @@ export default function PrescriptionPanel({
       duration: "",
       instructions: "",
     });
+
+  useEffect(() => {
+    if (externalOcrResult) {
+      if (externalOcrResult.medicines.length > 0) {
+        setMedicines((prev) => {
+          // Combine existing with new, avoiding exact duplicates
+          const newMeds = externalOcrResult.medicines
+            .filter((nm) => !prev.some((pm) => pm.name === nm.name))
+            .map(nm => ({
+              name: nm.name,
+              dose: nm.dose,
+              frequency: nm.freq,
+              duration: nm.duration,
+              instructions: ""
+            }));
+          return [...prev, ...newMeds];
+        });
+      }
+      if (externalOcrResult.advice && externalOcrResult.advice !== "N/A") {
+        setInstructions((prev) => 
+          prev ? prev + "\n" + externalOcrResult.advice : externalOcrResult.advice
+        );
+      }
+    }
+  }, [externalOcrResult]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -295,7 +323,7 @@ export default function PrescriptionPanel({
             (medicine, index) => (
               <div
                 key={index}
-                className="rounded-lg border bg-slate-50 p-3"
+                className="rounded-lg border border-slate-700 bg-slate-900/50 p-3"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-medium">
@@ -309,7 +337,7 @@ export default function PrescriptionPanel({
                   </Badge>
                 </div>
 
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-slate-400">
                   {medicine.dose}
                   {" • "}
                   {

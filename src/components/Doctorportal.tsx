@@ -38,13 +38,14 @@ import {
   Lock,
 } from "lucide-react";
 import { Card, Button, Badge } from "@/components/ui";
-import { extractMedicinesFromImage } from "@/utils/geminiOcr";
+import { extractMedicinesFromImage, OcrResult } from "@/utils/geminiOcr";
 import { 
   checkDoctorAuthentication, 
   listenToLiveConsultations, 
   updateConsultationStatus, 
   fetchConsultationsByDoctor,
-  createConsultationRequest
+  createConsultationRequest,
+  updateConsultationPrescription
 } from "@/utils/firebase";
 
 import PrescriptionPanel from "./PrescriptionPanel";
@@ -88,7 +89,8 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
   const [ocrImage, setOcrImage] = useState<string | null>(null);
   const [ocrStatus, setOcrStatus] = useState<"idle" | "uploading" | "scanning" | "completed" | "failed">("idle");
   const [ocrError, setOcrError] = useState<string | null>(null);
-  const [extractedMedicines, setExtractedMedicines] = useState<Array<{ name: string; dose: string; freq: string; duration: string }>>([]);
+  const [ocrResult, setOcrResult] = useState<OcrResult | null>(null);
+  const [confirmedOcrResult, setConfirmedOcrResult] = useState<OcrResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Consultation Session Timer
@@ -249,7 +251,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
     try {
       setOcrStatus("uploading");
       setOcrError(null);
-      setExtractedMedicines([]);
+      setOcrResult(null);
 
       // Show image preview immediately
       const reader = new FileReader();
@@ -260,9 +262,9 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
       setOcrStatus("scanning");
 
       // Call Gemini Vision directly — results in 3-5 seconds
-      const medicines = await extractMedicinesFromImage(file);
+      const result = await extractMedicinesFromImage(file);
 
-      setExtractedMedicines(medicines);
+      setOcrResult(result);
       setOcrStatus("completed");
 
     } catch (err: any) {
@@ -853,7 +855,15 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                     <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
                       <Stethoscope className="w-4 h-4 text-blue-400" /> Digital Prescription Form
                     </h3>
-                    <PrescriptionPanel onPrescribed={setLatestPrescription} />
+                    <PrescriptionPanel 
+                      onPrescribed={(prescription) => {
+                        setLatestPrescription(prescription);
+                        if (activeConsultation?.consultation?.id) {
+                          updateConsultationPrescription(activeConsultation.consultation.id, prescription).catch(console.error);
+                        }
+                      }} 
+                      externalOcrResult={confirmedOcrResult} 
+                    />
                   </div>
 
                   {/* Right Column: OCR Handwritten Rx Uploader */}
@@ -927,16 +937,17 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                       )}
 
                       {/* Completed OCR Extraction Results */}
-                      {ocrStatus === "completed" && (
+                      {ocrStatus === "completed" && ocrResult && (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5">
-                              <CheckCircle2 className="w-3.5 h-3.5" /> {extractedMedicines.length} Medicine{extractedMedicines.length !== 1 ? "s" : ""} Recognized
+                              <CheckCircle2 className="w-3.5 h-3.5" /> {ocrResult.medicines.length} Medicine{ocrResult.medicines.length !== 1 ? "s" : ""} Recognized
                             </span>
                             <Button
                               onClick={() => {
                                 setOcrStatus("idle");
                                 setOcrImage(null);
+                                setOcrResult(null);
                               }}
                               variant="outline"
                               className="text-[10px] h-6 px-2 border-slate-700 text-slate-400 hover:text-white"
@@ -945,8 +956,20 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                             </Button>
                           </div>
 
+                          {/* Render Extracted Context */}
+                          <div className="grid grid-cols-2 gap-2 text-xs">
+                            <div className="p-2 rounded bg-slate-900 border border-slate-700">
+                              <span className="text-slate-500 block text-[9px] uppercase tracking-wide">Diagnosis</span>
+                              <span className="text-slate-200 font-semibold">{ocrResult.diagnosis}</span>
+                            </div>
+                            <div className="p-2 rounded bg-slate-900 border border-slate-700">
+                              <span className="text-slate-500 block text-[9px] uppercase tracking-wide">Advice</span>
+                              <span className="text-slate-200 font-semibold truncate block" title={ocrResult.advice}>{ocrResult.advice}</span>
+                            </div>
+                          </div>
+
                           <div className="space-y-2">
-                            {extractedMedicines.map((med, idx) => (
+                            {ocrResult.medicines.map((med, idx) => (
                               <div key={idx} className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
                                 <div className="flex justify-between">
                                   <span className="text-xs font-bold text-slate-200">{med.name}</span>
@@ -960,7 +983,10 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                             ))}
                           </div>
 
-                          <Button className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 rounded-lg mt-2">
+                          <Button 
+                            onClick={() => setConfirmedOcrResult(ocrResult)}
+                            className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 rounded-lg mt-2"
+                          >
                             Add Extracted Items to Final Prescription
                           </Button>
                         </div>

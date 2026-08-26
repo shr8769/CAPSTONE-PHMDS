@@ -17,12 +17,13 @@ import { getStorage, ref, uploadBytes } from "firebase/storage";
 import type { Vitals } from "@/types";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyADbmNULY3jUUsZ0_XBzXScLeka7aEQJqw",
-  authDomain: "web-rtc-41ee1.firebaseapp.com",
-  projectId: "web-rtc-41ee1",
-  storageBucket: "web-rtc-41ee1.firebasestorage.app",
-  messagingSenderId: "29251675601",
-  appId: "1:29251675601:web:4d22b8d7f361032261acf0"
+  apiKey: "AIzaSyBtC0FAaTBYqfmXDfoaPnflYESUuikY1b0",
+  authDomain: "cap-final-work.firebaseapp.com",
+  projectId: "cap-final-work",
+  storageBucket: "cap-final-work.firebasestorage.app",
+  messagingSenderId: "971997964051",
+  appId: "1:971997964051:web:6a84a09369a98b8aba1ce6",
+  measurementId: "G-EP1YDD0TLP"
 };
 
 let app: any = null;
@@ -244,6 +245,14 @@ export async function updateConsultationStatus(consultationId: string, status: s
   const snapshot = await getDocs(q);
   if (!snapshot.empty) {
     await updateDoc(doc(db, "consultations", snapshot.docs[0].id), { status });
+  }
+}
+
+export async function updateConsultationPrescription(consultationId: string, prescription: any) {
+  const q = query(collection(db, "consultations"), where("id", "==", consultationId));
+  const snapshot = await getDocs(q);
+  if (!snapshot.empty) {
+    await updateDoc(doc(db, "consultations", snapshot.docs[0].id), { prescription });
   }
 }
 
