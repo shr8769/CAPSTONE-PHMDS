@@ -88,6 +88,8 @@ export interface Vitals {
   temperature: number | null;
   temperatureSTS: number | null;
 
+  ecgData?: number[];
+
   timestamp: string;
 }
 

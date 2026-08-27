@@ -106,13 +106,30 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
 
   // Setup peer connection and signaling
   useEffect(() => {
-    if (!sessionId || !stream) return;
+    if (!sessionId) return;
     clearConnectTimeout();
 
     let signalingDone = false;
     let unsubs: (() => void)[] = [];
     const pc = createPeerConnection();
     pcRef.current = pc;
+    
+    // Listen for WebRTC DataChannels (telemetry)
+    pc.ondatachannel = (event) => {
+      const channel = event.channel;
+      if (channel.label === "telemetry") {
+        console.log(`[WebRTC] Telemetry channel opened!`);
+        channel.onmessage = (e) => {
+          try {
+            const val = parseFloat(e.data);
+            if (!isNaN(val)) {
+              console.log(`[Telemetry] Received: ${val}`);
+              window.dispatchEvent(new CustomEvent("telemetry", { detail: val }));
+            }
+          } catch (err) {}
+        };
+      }
+    };
     setConnectionState("connecting");
     setError("");
 
@@ -186,30 +203,6 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
         } catch (e) {}
       }
     };
-    window.addEventListener("storage", handleStorage);
-
-    // Check for existing offer/answer in localStorage (catches data written before mount)
-    if (role === "patient") {
-      const existingAnswer = lsRead("answer");
-      if (existingAnswer && pc.signalingState === "have-local-offer") {
-        pc.setRemoteDescription(new RTCSessionDescription(existingAnswer)).catch(() => {});
-      }
-    } else {
-      const existingOffer = lsRead("offer");
-      if (existingOffer && !pc.currentRemoteDescription && pc.signalingState === "stable") {
-        pc.setRemoteDescription(new RTCSessionDescription(existingOffer))
-          .then(() => pc.createAnswer())
-          .then((answer) => pc.setLocalDescription(answer))
-          .then(() => {
-            if (pc.localDescription) {
-              writeAnswer(sessionId, pc.localDescription).catch(() => {});
-              lsWrite("answer", pc.localDescription);
-            }
-          })
-          .catch(console.error);
-      }
-    }
-
     if (role === "patient") {
       // Patient creates offer
       pc.createOffer()
@@ -217,7 +210,6 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
         .then(() => {
           if (pc.localDescription) {
             writeOffer(sessionId, pc.localDescription).catch(() => {});
-            lsWrite("offer", pc.localDescription);
           }
         })
         .catch(console.error);
@@ -230,33 +222,64 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
       unsubs.push(unsubAnswer);
     } else {
       // Doctor listens for offer
+      console.log(`[WebRTC] Listening for offer on session ${sessionId}`);
       const unsubOffer = listenForOffer(sessionId, (offer) => {
+        console.log("[WebRTC] Received offer from Firestore!", offer.type);
         if (!pc.currentRemoteDescription && pc.signalingState === "stable") {
+          console.log("[WebRTC] Setting remote description...");
           pc.setRemoteDescription(new RTCSessionDescription(offer))
-            .then(() => pc.createAnswer())
-            .then((answer) => pc.setLocalDescription(answer))
+            .then(() => {
+              console.log("[WebRTC] Forcing recvonly transceivers before creating answer...");
+              pc.getTransceivers().forEach(t => {
+                if (t.direction === 'recvonly' || t.direction === 'sendrecv' || t.direction === 'inactive') {
+                   // if we have no local stream, force it to receive
+                   if (!stream) {
+                     try { t.direction = 'recvonly'; } catch(e){}
+                   }
+                }
+              });
+              console.log("[WebRTC] Creating answer...");
+              return pc.createAnswer();
+            })
+            .then((answer) => {
+              console.log("[WebRTC] Setting local description (answer)...");
+              return pc.setLocalDescription(answer);
+            })
             .then(() => {
               if (pc.localDescription) {
-                writeAnswer(sessionId, pc.localDescription).catch(() => {});
-                lsWrite("answer", pc.localDescription);
+                console.log("[WebRTC] Writing answer to Firestore...");
+                writeAnswer(sessionId, pc.localDescription)
+                  .then(() => console.log("[WebRTC] Answer written successfully!"))
+                  .catch((e) => console.error("[WebRTC] Failed to write answer:", e));
               }
             })
-            .catch(console.error);
+            .catch((e) => console.error("[WebRTC] Negotiation failed:", e));
+        } else {
+          console.log("[WebRTC] Ignored offer. currentRemoteDescription is", !!pc.currentRemoteDescription, "signalingState is", pc.signalingState);
         }
       });
       unsubs.push(unsubOffer);
     }
 
     // Add local tracks
-    stream.getTracks().forEach((track) => {
-      try { pc.addTrack(track, stream); } catch (e) {}
-    });
+    if (stream) {
+      stream.getTracks().forEach((track) => {
+        try { pc.addTrack(track, stream); } catch (e) {}
+      });
+    }
 
     pc.ontrack = (event) => {
-      const [remote] = event.streams;
-      setRemoteStream(remote);
-      if (remoteVideoRef.current) {
-        remoteVideoRef.current.srcObject = remote;
+      if (event.streams && event.streams.length > 0) {
+        setRemoteStream(event.streams[0]);
+        if (remoteVideoRef.current) {
+          remoteVideoRef.current.srcObject = event.streams[0];
+        }
+      } else {
+        const newStream = new MediaStream([event.track]);
+        setRemoteStream(newStream);
+        if (remoteVideoRef.current) {
+          remoteVideoRef.current.srcObject = newStream;
+        }
       }
     };
 
@@ -319,7 +342,7 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
   const isFailed = connectionState === "failed";
 
   return (
-    <Card className="relative flex aspect-video items-center justify-center overflow-hidden bg-slate-950 border border-slate-800 shadow-xl rounded-2xl group">
+    <Card className="relative flex w-full h-full aspect-video items-center justify-center overflow-hidden bg-slate-950 border border-slate-800 shadow-xl rounded-2xl group">
       <video
         ref={remoteVideoRef}
         autoPlay playsInline

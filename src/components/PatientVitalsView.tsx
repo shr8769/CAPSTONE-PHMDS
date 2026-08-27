@@ -16,9 +16,10 @@ import {
 import { Card, Badge, Button } from "@/components/ui";
 import type { Vitals } from "@/types";
 import { listenToVitalsFromFirebase } from "@/utils/firebase";
+import LiveECGChart from "./LiveECGChart";
 
 interface PatientVitalsViewProps {
-  activeConsultation: any;
+  activeConsultation: any | null;
   expanded?: boolean;
 }
 
@@ -294,28 +295,7 @@ export default function PatientVitalsView({ activeConsultation, expanded = false
           <span className="text-[11px] font-mono text-slate-500">Sweep Speed: 25mm/s • 1mV/cm</span>
         </div>
 
-        {/* Animated ECG Waveform Canvas */}
-        <div className="h-28 rounded-xl bg-slate-950 border border-slate-800/80 relative overflow-hidden flex items-center px-4">
-          
-          {/* ECG Grid lines */}
-          <div
-            className="absolute inset-0 opacity-15"
-            style={{
-              backgroundImage: `linear-gradient(to right, #22c55e 1px, transparent 1px), linear-gradient(to bottom, #22c55e 1px, transparent 1px)`,
-              backgroundSize: "20px 20px",
-            }}
-          />
-
-          {/* SVG Animated Pulse Wave */}
-          <svg className="w-full h-20 text-emerald-400 stroke-current fill-none stroke-2 relative z-10" viewBox="0 0 800 100" preserveAspectRatio="none">
-            <path
-              d="M 0 50 L 80 50 L 95 40 L 105 60 L 115 50 L 140 50 L 150 15 L 160 85 L 170 35 L 180 55 L 190 50 L 250 50 L 265 40 L 275 60 L 285 50 L 310 50 L 320 15 L 330 85 L 340 35 L 350 55 L 360 50 L 420 50 L 435 40 L 445 60 L 455 50 L 480 50 L 490 15 L 500 85 L 510 35 L 520 55 L 530 50 L 590 50 L 605 40 L 615 60 L 625 50 L 650 50 L 660 15 L 670 85 L 680 35 L 690 55 L 700 50 L 800 50"
-            />
-          </svg>
-
-          {/* Sweep scanner line */}
-          <div className="absolute top-0 bottom-0 w-8 bg-gradient-to-r from-transparent via-emerald-400/30 to-emerald-400/80 animate-scan-line pointer-events-none" />
-        </div>
+        <LiveECGChart className="h-28 w-full" />
       </div>
 
       {/* Clinical Notes & Telemetry Audit Log */}

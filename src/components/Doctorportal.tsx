@@ -50,6 +50,7 @@ import {
 
 import PrescriptionPanel from "./PrescriptionPanel";
 import PatientVitalsView from "./PatientVitalsView";
+import WebRTCFeed from "./WebRTCFeed";
 import RAGBotPopup from "./RAGBotPopup";
 import type { Session, Prescription } from "@/types";
 import { maskPhone } from "@/utils/rbac";
@@ -399,9 +400,12 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
 
               <div className="space-y-2">
                 <div>
-                  <p className="text-xs font-bold text-slate-100">{activeConsultation.patient?.name}</p>
+                  <p className="text-xs font-bold text-slate-100">{activeConsultation.patient?.name || activeConsultation.patientName || "Test Patient (OCR Demo)"}</p>
                   <p className="text-[11px] text-slate-400">
-                    {activeConsultation.patient?.age} yrs • {activeConsultation.patient?.gender} • {activeConsultation.patient?.village}
+                    {activeConsultation.patient?.age || activeConsultation.patientAge || 45} yrs • {activeConsultation.patient?.gender || activeConsultation.patientGender || "Male"} • Chandanpur CHC
+                  </p>
+                  <p className="text-[10px] font-mono text-teal-400 mt-1">
+                    Session ID: {activeConsultation.consultation?.id || activeConsultation.id || "N/A"}
                   </p>
                 </div>
 
@@ -1014,50 +1018,26 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
             </div>
           )}
 
-          {/* Expanded View: Real Video Consultation Studio */}
-          {activePanel === "video" && (
-            <div className="h-full flex flex-col relative bg-slate-950 animate-crossfade-in" key="video">
-              <div className="flex-1 relative flex items-center justify-center p-6">
-                <div className="w-full max-w-4xl h-full rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center">
-                  <div className="w-24 h-24 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center mb-4 text-slate-500">
-                    <Video className="w-10 h-10 text-teal-400" />
+          {/* Expanded View: Real Video Consultation Studio (Always Mounted for Background Telemetry) */}
+          <div className={activePanel === "video" ? "h-full flex flex-col relative bg-slate-950 animate-crossfade-in" : "hidden"} key="video">
+            <div className="flex-1 relative flex items-center justify-center p-6">
+              <div className="w-full max-w-4xl h-full rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center">
+                {activeConsultation?.consultation?.id ? (
+                  <WebRTCFeed
+                    onEnd={() => setActivePanel("ai-camera")}
+                    role="doctor"
+                    sessionId={activeConsultation.consultation.id}
+                    doctorJoined={true}
+                  />
+                ) : (
+                  <div className="flex flex-col items-center justify-center text-slate-500">
+                    <Video className="w-10 h-10 text-teal-400 mb-4" />
+                    <h3 className="text-base font-bold text-slate-200">No Consultation Selected</h3>
                   </div>
-                  <h3 className="text-base font-bold text-slate-200">
-                    {activeConsultation ? `Consultation with ${activeConsultation.patient?.name}` : "Patient Video Studio"}
-                  </h3>
-                  <p className="text-xs text-slate-400 mt-1">Direct Peer-to-Peer WebRTC Audio/Video Stream</p>
-                  
-                  {/* Call Controls Bar */}
-                  <div className="absolute bottom-6 flex items-center gap-3 bg-slate-950/80 backdrop-blur-md px-5 py-2.5 rounded-2xl border border-slate-800 shadow-xl">
-                    <button
-                      onClick={() => setIsMuted(!isMuted)}
-                      className={`p-3 rounded-xl transition cursor-pointer ${
-                        isMuted ? "bg-rose-600 text-white" : "bg-slate-800 hover:bg-slate-700 text-slate-200"
-                      }`}
-                    >
-                      {isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-                    </button>
-
-                    <button
-                      onClick={() => setIsVideoOff(!isVideoOff)}
-                      className={`p-3 rounded-xl transition cursor-pointer ${
-                        isVideoOff ? "bg-rose-600 text-white" : "bg-slate-800 hover:bg-slate-700 text-slate-200"
-                      }`}
-                    >
-                      {isVideoOff ? <VideoOff className="w-5 h-5" /> : <Video className="w-5 h-5" />}
-                    </button>
-
-                    <button
-                      onClick={() => setActivePanel("ai-camera")}
-                      className="px-4 py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs rounded-xl flex items-center gap-2 cursor-pointer shadow"
-                    >
-                      <Camera className="w-4 h-4" /> Open Clinical Lesion Cam
-                    </button>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
-          )}
+          </div>
         </main>
 
         {/* ══════════════════════════════════════════════════ */}

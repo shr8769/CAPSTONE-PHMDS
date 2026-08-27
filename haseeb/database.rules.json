@@ -1,0 +1,33 @@
+{
+  "rules": {
+    "UsersData": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    "webrtcSessions": {
+      "$sessionId": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        "offer": {
+          ".validate": "newData.hasChildren(['type','sdp'])"
+        },
+        "answer": {
+          ".validate": "newData.hasChildren(['type','sdp'])"
+        },
+        "pythonCandidates": {
+          "$candidateId": {
+            ".validate": "newData.hasChildren(['candidate','sdpMid','sdpMLineIndex'])"
+          }
+        },
+        "webCandidates": {
+          "$candidateId": {
+            ".validate": "newData.hasChildren(['candidate','sdpMid','sdpMLineIndex'])"
+          }
+        }
+      }
+    }
+  }
+}
+

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Realtime Camera Console</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg-a: #0b1020;
+      --bg-b: #1d2f6f;
+      --panel: rgba(10, 14, 30, 0.75);
+      --ink: #f5f7ff;
+      --muted: #b7c2ea;
+      --accent: #54d2d2;
+      --danger: #ff5f6d;
+      --ok: #5af78e;
+      --line: rgba(132, 153, 230, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(84, 210, 210, 0.22), transparent 35%),
+        radial-gradient(circle at 90% 80%, rgba(120, 120, 255, 0.20), transparent 40%),
+        linear-gradient(135deg, var(--bg-a), var(--bg-b));
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: min(960px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 50px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      animation: rise 450ms ease-out;
+    }
+
+    @keyframes rise {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.4px;
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--danger); }
+
+    .content {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+    }
+
+    input, button {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(8, 12, 26, 0.65);
+      color: var(--ink);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: 1px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: rgba(84, 210, 210, 0.16);
+    }
+
+    .video-wrap {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #090d1c, #04070f);
+      width: 640px;
+      height: 640px;
+      max-width: 100%;
+      max-height: min(70vh, 100vw);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      .video-wrap {
+        width: min(94vw, 640px);
+        height: min(94vw, 640px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="head">
+      <h1 class="title">Firebase WebRTC Viewer</h1>
+      <div id="status" class="status">Initializing...</div>
+    </div>
+
+    <div class="content">
+      <div id="authBox">
+        <div class="row">
+          <input id="email" type="email" placeholder="Email" autocomplete="username" />
+          <input id="password" type="password" placeholder="Password" autocomplete="current-password" />
+          <button id="loginBtn" type="button">Login</button>
+        </div>
+      </div>
+
+      <div id="viewerBox" class="hidden">
+        <div class="row" style="grid-template-columns: 1fr auto auto;">
+          <input id="sessionId" type="text" value="default" />
+          <button id="connectBtn" type="button">Connect Stream</button>
+          <button id="logoutBtn" type="button">Logout</button>
+        </div>
+        <div class="video-wrap">
+          <video id="remoteVideo" autoplay playsinline muted></video>
+        </div>
+        <div class="hint">Signaling only uses Firebase Realtime Database. Frames stay on WebRTC media path.</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBG7uSsKpkh0URCIXcgsD7vlrXSHKQa2eM",
+      authDomain: "ai-stream-bbe24.firebaseapp.com",
+      databaseURL: "https://ai-stream-bbe24-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ai-stream-bbe24",
+      storageBucket: "ai-stream-bbe24.firebasestorage.app",
+      messagingSenderId: "201361411723",
+      appId: "1:201361411723:web:6d36f098391326e6dd4e8e"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    const auth = firebase.auth();
+    const db = firebase.database();
+    const statusEl = document.getElementById("status");
+    const authBox = document.getElementById("authBox");
+    const viewerBox = document.getElementById("viewerBox");
+    const emailEl = document.getElementById("email");
+    const passEl = document.getElementById("password");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const connectBtn = document.getElementById("connectBtn");
+    const sessionEl = document.getElementById("sessionId");
+    const remoteVideo = document.getElementById("remoteVideo");
+
+    let pc = null;
+    let pyCandidatesRef = null;
+    let webCandidatesRef = null;
+    let sessionRef = null;
+
+    function setStatus(text, isError = false, isOk = false) {
+      statusEl.textContent = text;
+      statusEl.classList.toggle("err", isError);
+      statusEl.classList.toggle("ok", isOk);
+    }
+
+    async function signIn() {
+      const email = emailEl.value.trim();
+      const password = passEl.value;
+      if (!email || !password) {
+        setStatus("Enter email and password", true, false);
+        return;
+      }
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+      } catch (err) {
+        setStatus(`Login failed: ${err.message}`, true, false);
+      }
+    }
+
+    function cleanupPeer() {
+      if (pyCandidatesRef) {
+        pyCandidatesRef.off();
+        pyCandidatesRef = null;
+      }
+      if (pc) {
+        pc.ontrack = null;
+        pc.onicecandidate = null;
+        pc.onconnectionstatechange = null;
+        pc.close();
+        pc = null;
+      }
+      remoteVideo.srcObject = null;
+    }
+
+    async function connectWebRTC() {
+      cleanupPeer();
+      const sessionId = (sessionEl.value || "default").trim();
+      sessionRef = db.ref(`webrtcSessions/${sessionId}`);
+      webCandidatesRef = sessionRef.child("webCandidates");
+      pyCandidatesRef = sessionRef.child("pythonCandidates");
+
+      setStatus("Waiting for Python offer...");
+      const offerSnap = await sessionRef.child("offer").get();
+      if (!offerSnap.exists()) {
+        setStatus("No offer found yet. Start Python sender first.", true, false);
+        return;
+      }
+
+      pc = new RTCPeerConnection({
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+      });
+
+      pc.ontrack = (event) => {
+        remoteVideo.srcObject = event.streams[0];
+      };
+
+      pc.onconnectionstatechange = () => {
+        const state = pc.connectionState;
+        if (state === "connected") {
+          setStatus("WebRTC connected", false, true);
+        } else if (state === "failed" || state === "disconnected" || state === "closed") {
+          setStatus(`WebRTC state: ${state}`, true, false);
+        } else {
+          setStatus(`WebRTC state: ${state}`);
+        }
+      };
+
+      pc.onicecandidate = async (event) => {
+        if (!event.candidate) {
+          return;
+        }
+        await webCandidatesRef.push({
+          candidate: event.candidate.candidate,
+          sdpMid: event.candidate.sdpMid,
+          sdpMLineIndex: event.candidate.sdpMLineIndex,
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        });
+      };
+
+      const offer = offerSnap.val();
+      await pc.setRemoteDescription(new RTCSessionDescription(offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+
+      await sessionRef.child("answer").set({
+        type: pc.localDescription.type,
+        sdp: pc.localDescription.sdp,
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+
+      pyCandidatesRef.on("child_added", async (snap) => {
+        const c = snap.val();
+        if (!c || !c.candidate) {
+          return;
+        }
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate({
+            candidate: c.candidate,
+            sdpMid: c.sdpMid,
+            sdpMLineIndex: c.sdpMLineIndex
+          }));
+        } catch (err) {
+          setStatus(`Failed to add remote ICE: ${err.message}`, true, false);
+        }
+      });
+
+      setStatus("Answer posted. Connecting...");
+    }
+
+    loginBtn.addEventListener("click", signIn);
+    connectBtn.addEventListener("click", () => {
+      connectWebRTC().catch((err) => setStatus(`Connect failed: ${err.message}`, true, false));
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      cleanupPeer();
+      await auth.signOut();
+    });
+
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        authBox.classList.add("hidden");
+        viewerBox.classList.remove("hidden");
+        setStatus(`Logged in as ${user.email}`, false, true);
+      } else {
+        cleanupPeer();
+        authBox.classList.remove("hidden");
+        viewerBox.classList.add("hidden");
+        setStatus("Please log in");
+      }
+    });
+  </script>
+</body>
+</html>
