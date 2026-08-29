@@ -23,6 +23,8 @@ import base64
 import cv2
 import numpy as np
 import serial
+import json
+import socket
 
 import firebase_admin
 from firebase_admin import credentials, firestore
@@ -42,47 +44,120 @@ from av import VideoFrame
 
 
 # ─────────────────────────────────────────────
-#  CAMERA VIDEO TRACK  (directly reads USB cam)
+#  UDP VIDEO TRACK & RECEIVER (for Node-RED AI CAM)
 # ─────────────────────────────────────────────
-class CameraVideoTrack(VideoStreamTrack):
-    """Opens the USB AI camera directly. No UDP middleman."""
+class SharedFrameBuffer:
+    def __init__(self) -> None:
+        self._frame = None
+        self._lock = asyncio.Lock()
 
-    def __init__(self, camera_index: int = 1, fps: int = 20) -> None:
+    async def set_frame(self, frame: np.ndarray) -> None:
+        async with self._lock:
+            self._frame = frame
+
+    async def get_frame(self) -> np.ndarray:
+        async with self._lock:
+            if self._frame is None:
+                blank = np.zeros((480, 640, 3), dtype=np.uint8)
+                cv2.putText(blank, "Waiting for AI Cam UDP...", (40, 240), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 255), 2)
+                return blank
+            return self._frame.copy()
+
+class UDPVideoTrack(VideoStreamTrack):
+    def __init__(self, shared_buffer: SharedFrameBuffer, fps: int = 20) -> None:
         super().__init__()
-        self.fps = fps
-        self.frame_interval = 1.0 / fps
-        self._cap = cv2.VideoCapture(camera_index)
-        if not self._cap.isOpened():
-            print(f"[Camera] WARNING: Camera index {camera_index} not found. Trying index 0...")
-            self._cap = cv2.VideoCapture(0)
-        self._cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-        self._cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-        self._cap.set(cv2.CAP_PROP_FPS, fps)
-        self._loop = None
-        print(f"[Camera] Opened at {int(self._cap.get(cv2.CAP_PROP_FRAME_WIDTH))}x"
-              f"{int(self._cap.get(cv2.CAP_PROP_FRAME_HEIGHT))}")
-
-    def _read_frame_sync(self):
-        ret, frame = self._cap.read()
-        if not ret or frame is None:
-            return np.zeros((480, 640, 3), dtype=np.uint8)
-        return frame
+        self.shared_buffer = shared_buffer
+        self.frame_interval = 1.0 / max(1, fps)
 
     async def recv(self) -> VideoFrame:
         pts, time_base = await self.next_timestamp()
-        loop = asyncio.get_running_loop()
-        image = await loop.run_in_executor(None, self._read_frame_sync)
-        vf = VideoFrame.from_ndarray(image, format="bgr24")
-        vf.pts = pts
-        vf.time_base = time_base
-        return vf
+        image = await self.shared_buffer.get_frame()
+        frame = VideoFrame.from_ndarray(image, format="bgr24")
+        frame.pts = pts
+        frame.time_base = time_base
+        await asyncio.sleep(self.frame_interval)
+        return frame
 
-    def stop(self):
-        super().stop()
+class UDPReceiver:
+    def __init__(self, host: str, port: int, shared_buffer: SharedFrameBuffer, stop_event: asyncio.Event) -> None:
+        self.host = host
+        self.port = port
+        self.shared_buffer = shared_buffer
+        self.prev_time = time.time()
+        self.stop_event = stop_event
+
+    @staticmethod
+    def _extract_frame_field(message) -> str | None:
+        for key in ("frame", "image", "frame_b64", "payload", "data"):
+            value = message.get(key)
+            if isinstance(value, str) and value:
+                return value
+        return None
+
+    def _draw_detections(self, frame: np.ndarray, detections: list, fps: float) -> np.ndarray:
+        for det in detections:
+            box = det.get("box", {})
+            x = int(box.get("x", 0))
+            y = int(box.get("y", 0))
+            w = int(box.get("w", 0))
+            h = int(box.get("h", 0))
+            
+            label = det.get("label", "Unknown")
+            conf = det.get("confidence", 0.0)
+
+            # Draw box and label
+            cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+            cv2.putText(frame, f"{label} {conf:.1f}%", (x, max(0, y - 10)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
+                        
+        cv2.putText(frame, f"UDP FPS: {fps:.1f}", (10, 30),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 0), 2)
+        return frame
+
+    async def run(self) -> None:
+        loop = asyncio.get_running_loop()
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.bind((self.host, self.port))
+        sock.setblocking(False)
+        print(f"[UDP] Listening for AI Camera on {self.host}:{self.port}")
+
         try:
-            self._cap.release()
-        except Exception:
-            pass
+            while not self.stop_event.is_set():
+                try:
+                    packet, _ = await loop.sock_recvfrom(sock, 65535)
+                except Exception:
+                    await asyncio.sleep(0.01)
+                    continue
+
+                try:
+                    payload = json.loads(packet.decode("utf-8"))
+                    b64 = self._extract_frame_field(payload)
+                    if not b64:
+                        continue
+                    jpg_bytes = base64.b64decode(b64)
+                    arr = np.frombuffer(jpg_bytes, dtype=np.uint8)
+                    frame = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+                    if frame is None:
+                        continue
+                        
+                    curr_time = time.time()
+                    delta = max(curr_time - self.prev_time, 1e-6)
+                    fps = 1.0 / delta
+                    self.prev_time = curr_time
+
+                    detections = payload.get("detections", [])
+                    if isinstance(detections, str):
+                        try:
+                            detections = json.loads(detections)
+                        except:
+                            detections = []
+                    
+                    frame_with_overlay = self._draw_detections(frame, detections, fps)
+                    await self.shared_buffer.set_frame(frame_with_overlay)
+                except Exception as exc:
+                    pass
+        finally:
+            sock.close()
 
 
 # ─────────────────────────────────────────────
@@ -253,10 +328,14 @@ async def run_sender(args: argparse.Namespace) -> None:
     )
     pc = RTCPeerConnection(configuration=rtc_config)
 
-    # ── Add Camera Track (directly from USB cam) ──
-    camera_track = CameraVideoTrack(camera_index=args.camera, fps=args.fps)
+    # ── Initialize UDP Buffer and Receiver ──
+    shared_buffer = SharedFrameBuffer()
+    udp_receiver = UDPReceiver(args.udp_host, args.udp_port, shared_buffer, stop_event)
+
+    # ── Add Video Track (via UDP) ──
+    camera_track = UDPVideoTrack(shared_buffer=shared_buffer, fps=args.fps)
     pc.addTrack(camera_track)
-    print(f"[Camera] Streaming from camera index {args.camera}")
+    print(f"[WebRTC] Video track added (UDP source)")
 
     # ── Add Microphone Audio Track ──
     if not args.no_audio:
@@ -326,29 +405,33 @@ async def run_sender(args: argparse.Namespace) -> None:
 
     # ── Start tasks in parallel ──
     serial_task = asyncio.create_task(serial_reader())
+    udp_task = asyncio.create_task(udp_receiver.run())
 
     # ── Firebase Video Relay (primary for cross-network) ──
     # Run in a plain daemon thread so it's 100% immune to WebRTC/asyncio failures
     relay_stop = threading.Event()
     def _relay_thread():
         frame_ref = signaling.db.collection('live_stream').document(args.session_id)
-        cap = cv2.VideoCapture(args.camera)
-        if not cap.isOpened():
-            cap = cv2.VideoCapture(0)
         print("[Firebase Relay] \U0001f534 LIVE \u2014 streaming to Firestore (works on any network!)")
+        
+        # We need an event loop for the async get_frame
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        
         while not relay_stop.is_set():
-            ret, frame = cap.read()
-            if ret:
-                small = cv2.resize(frame, (480, 360))
-                _, buf = cv2.imencode('.jpg', small, [cv2.IMWRITE_JPEG_QUALITY, 60])
-                b64 = base64.b64encode(buf).decode('utf-8')
-                try:
-                    frame_ref.set({'frame': b64, 'ts': time.time()})
-                except Exception as e:
-                    print(f"[Firebase Relay] Write error: {e}")
+            # Get latest frame with AI boxes from SharedFrameBuffer
+            frame = loop.run_until_complete(shared_buffer.get_frame())
+            
+            small = cv2.resize(frame, (480, 360))
+            _, buf = cv2.imencode('.jpg', small, [cv2.IMWRITE_JPEG_QUALITY, 60])
+            b64 = base64.b64encode(buf).decode('utf-8')
+            try:
+                frame_ref.set({'frame': b64, 'ts': time.time()})
+            except Exception as e:
+                print(f"[Firebase Relay] Write error: {e}")
             time.sleep(0.15)  # ~6-7 FPS
-        cap.release()
         print("[Firebase Relay] Stopped.")
+        loop.close()
 
     relay_thread = threading.Thread(target=_relay_thread, daemon=True)
     relay_thread.start()
@@ -378,6 +461,7 @@ async def run_sender(args: argparse.Namespace) -> None:
         if candidate_task:
             candidate_task.cancel()
         serial_task.cancel()
+        udp_task.cancel()
         camera_track.stop()
         try:
             await pc.close()
@@ -393,8 +477,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--service-account",
                         default="cap-final-work-firebase-adminsdk-fbsvc-37a79d6f01.json",
                         help="Firebase service account JSON path")
-    parser.add_argument("--camera", type=int, default=1,
-                        help="Camera index: 0=built-in laptop cam, 1=USB AI cam (default: 1)")
+    parser.add_argument("--udp-host", default="0.0.0.0",
+                        help="UDP bind host for AI cam")
+    parser.add_argument("--udp-port", type=int, default=5005,
+                        help="UDP bind port for AI cam")
     parser.add_argument("--fps", type=int, default=20,
                         help="Target FPS (default: 20)")
     parser.add_argument("--port", default=None,
