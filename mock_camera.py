@@ -8,7 +8,7 @@ UDP_IP = "127.0.0.1"
 UDP_PORT = 5005
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-cap = cv2.VideoCapture(0)
+cap = cv2.VideoCapture(1)  # 0 = built-in webcam, 1 = USB AI cam
 
 print(f"Streaming webcam to {UDP_IP}:{UDP_PORT} via UDP...")
 

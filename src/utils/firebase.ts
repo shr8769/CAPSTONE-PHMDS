@@ -11,7 +11,8 @@ import {
   getDocs,
   updateDoc,
   addDoc,
-  deleteDoc
+  deleteDoc,
+  arrayUnion
 } from "firebase/firestore";
 import { getStorage, ref, uploadBytes } from "firebase/storage";
 import type { Vitals } from "@/types";
@@ -339,6 +340,22 @@ const STUN_SERVERS = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" },
+    {
+      urls: ["turn:relay1.expressturn.com:3478"],
+      username: "efITLKGCFWSHQCCYPL",
+      credential: "uS1C0gAMEFqAoF1A"
+    },
+    {
+      urls: ["turn:openrelay.metered.ca:443?transport=tcp"],
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    },
+    {
+      urls: ["turn:numb.viagenie.ca"],
+      username: "webrtc@live.com",
+      credential: "muazkh"
+    }
   ],
 };
 
@@ -367,7 +384,7 @@ export async function writeAnswer(sessionId: string, answer: any) {
 export async function addIceCandidate(sessionId: string, candidate: any, role: "patient" | "doctor") {
   try {
     await setDoc(signalingDocRef(sessionId), {
-      [`ice_${role}`]: candidate
+      [`ice_${role}`]: arrayUnion(candidate)
     }, { merge: true });
   } catch (e) {
     console.warn("ICE candidate write failed:", e);

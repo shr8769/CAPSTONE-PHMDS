@@ -10,7 +10,9 @@ import {
   writeOffer, writeAnswer,
   listenForOffer, listenForAnswer,
   listenForIceCandidate, addIceCandidate,
+  db,
 } from "@/utils/firebase";
+import { onSnapshot, doc } from "firebase/firestore";
 
 interface WebRTCFeedProps {
   onEnd?: () => void;
@@ -40,6 +42,9 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [connectionState, setConnectionState] = useState("new");
   const [retryKey, setRetryKey] = useState(0);
+
+  // Firebase relay frame — used when WebRTC video is not connected
+  const [relayFrame, setRelayFrame] = useState<string | null>(null);
 
   // Get local media stream
   useEffect(() => {
@@ -159,9 +164,17 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
 
     // ── Firestore signaling path ──
     const remoteField = role === "patient" ? "doctor" : "patient";
-    const unsubIce = listenForIceCandidate(sessionId, remoteField, (candidate) => {
-      if (candidate && pc.remoteDescription) {
-        pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
+    const addedIce = new Set<string>();
+    const unsubIce = listenForIceCandidate(sessionId, remoteField, (candidates) => {
+      if (candidates && pc.remoteDescription) {
+        const candArray = Array.isArray(candidates) ? candidates : [candidates];
+        candArray.forEach(candidate => {
+          if (!candidate) return;
+          const candStr = candidate.candidate;
+          if (addedIce.has(candStr)) return;
+          addedIce.add(candStr);
+          pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
+        });
       }
     });
     unsubs.push(unsubIce);
@@ -196,9 +209,13 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
         } catch (e) {}
       } else if (e.key === lsKey(sessionId, `ice_${remoteField}`) && e.newValue) {
         try {
-          const candidate = JSON.parse(e.newValue);
-          if (candidate && pc.remoteDescription) {
-            pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
+          const candidates = JSON.parse(e.newValue);
+          if (candidates && pc.remoteDescription) {
+            const candArray = Array.isArray(candidates) ? candidates : [candidates];
+            candArray.forEach(candidate => {
+              if (!candidate) return;
+              pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
+            });
           }
         } catch (e) {}
       }
@@ -326,6 +343,18 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
     }
   }, [videoEnabled]);
 
+  // ── Firebase Relay: always-on video stream via Firestore ──
+  useEffect(() => {
+    if (!sessionId) return;
+    const unsubRelay = onSnapshot(doc(db, 'live_stream', sessionId), (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data?.frame) setRelayFrame(data.frame);
+      }
+    });
+    return () => unsubRelay();
+  }, [sessionId]);
+
 // Retry when doctor joins (patient side) — only if connection actually failed
   useEffect(() => {
     if (doctorJoined && connectionState === "failed") {
@@ -343,6 +372,7 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
 
   return (
     <Card className="relative flex w-full h-full aspect-video items-center justify-center overflow-hidden bg-slate-950 border border-slate-800 shadow-xl rounded-2xl group">
+      {/* WebRTC remote video — preferred when connected */}
       <video
         ref={remoteVideoRef}
         autoPlay playsInline
@@ -350,6 +380,14 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
           remoteStream ? "opacity-100" : "opacity-0"
         }`}
       />
+      {/* Firebase Relay — fallback video stream for cross-network via Firestore */}
+      {!remoteStream && relayFrame && (
+        <img
+          src={`data:image/jpeg;base64,${relayFrame}`}
+          className="absolute inset-0 h-full w-full object-cover"
+          alt="Live Camera Feed (Firebase Relay)"
+        />
+      )}
       <video
         ref={localVideoRef}
         autoPlay muted playsInline

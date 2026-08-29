@@ -1026,7 +1026,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                   <WebRTCFeed
                     onEnd={() => setActivePanel("ai-camera")}
                     role="doctor"
-                    sessionId={activeConsultation.consultation.id}
+                    sessionId="default_session"
                     doctorJoined={true}
                   />
                 ) : (
