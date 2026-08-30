@@ -102,10 +102,22 @@ class UDPReceiver:
                     continue
 
                 try:
-                    payload = json.loads(packet.decode("utf-8"))
-                    b64 = self._extract_frame_field(payload)
+                    decoded_packet = packet.decode("utf-8").strip()
+                    try:
+                        payload = json.loads(decoded_packet)
+                        b64 = self._extract_frame_field(payload)
+                        detections = payload.get("detections", [])
+                    except json.JSONDecodeError:
+                        # Fallback: maybe the node is sending raw base64 string directly
+                        b64 = decoded_packet
+                        detections = []
+
+                    if getattr(b64, 'startswith', None) and b64.startswith("data:image"):
+                        b64 = b64.split(",", 1)[-1]
+                        
                     if not b64:
                         continue
+                        
                     jpg_bytes = base64.b64decode(b64)
                     arr = np.frombuffer(jpg_bytes, dtype=np.uint8)
                     frame = cv2.imdecode(arr, cv2.IMREAD_COLOR)
@@ -126,8 +138,8 @@ class UDPReceiver:
                     
                     frame_with_overlay = self._draw_detections(frame, detections, fps)
                     await self.shared_buffer.set_frame(frame_with_overlay)
-                except Exception:
-                    pass
+                except Exception as e:
+                    print(f"[UDP Error] Failed to process packet: {e} | Packet start: {packet[:50]}")
         finally:
             sock.close()
 
@@ -163,54 +175,63 @@ async def run_sender(args: argparse.Namespace) -> None:
             return
 
         sensor_ref = db.collection('live_sensor').document(args.session_id)
-        loop = asyncio.get_running_loop()
-
-        def read_loop():
-            while not stop_event.is_set():
-                try:
-                    if ser.in_waiting > 0:
-                        line = ser.readline().decode('utf-8', errors='ignore').strip()
-                        if line:
-                            # Validate it's a number
+        
+        while not stop_event.is_set():
+            try:
+                if ser.in_waiting > 0:
+                    line = ser.readline().decode('utf-8', errors='ignore').strip()
+                    if line:
+                        try:
                             val = float(line)
-                            # Push to Firebase
-                            try:
-                                sensor_ref.set({'val': val, 'ts': time.time()})
-                            except:
-                                pass
-                    else:
-                        time.sleep(0.01)
-                except Exception:
-                    time.sleep(0.01)
-            ser.close()
-            print("[Sensor] Serial port closed.")
-
-        await loop.run_in_executor(None, read_loop)
+                            # Push to Firebase asynchronously to not block
+                            asyncio.create_task(asyncio.to_thread(sensor_ref.set, {'val': val, 'ts': time.time()}))
+                        except:
+                            pass
+                else:
+                    await asyncio.sleep(0.01)
+            except Exception:
+                await asyncio.sleep(0.01)
+        ser.close()
+        print("[Sensor] Serial port closed.")
 
     serial_task = asyncio.create_task(serial_reader())
 
     # ── Firebase Video Relay (primary) ──
-    def _relay_thread():
-        frame_ref = db.collection('live_stream').document(args.session_id)
-        print("[Firebase Relay] \U0001f534 LIVE \u2014 streaming to Firestore")
+    async def _relay_loop():
+        path = f"live_stream/{args.session_id}"
+        frame_ref = db.document(path)
+        print(f"[Firebase Relay] \U0001f534 LIVE \u2014 streaming to Firestore: {path}")
         
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
+        write_task = None
         
-        while not stop_event.is_set():
-            frame = loop.run_until_complete(shared_buffer.get_frame())
-            small = cv2.resize(frame, (480, 360))
-            _, buf = cv2.imencode('.jpg', small, [cv2.IMWRITE_JPEG_QUALITY, 60])
-            b64 = base64.b64encode(buf).decode('utf-8')
+        def _do_write(b64_data):
             try:
-                frame_ref.set({'frame': b64, 'ts': time.time()})
+                # User requested explicit logging with timestamp, path, size, success
+                start_t = time.time()
+                frame_ref.set({'frame': b64_data, 'ts': start_t})
+                payload_size = len(b64_data.encode('utf-8'))
+                print(f"[{start_t:.2f}] [SUCCESS] path={path} size={payload_size} bytes")
             except Exception as e:
-                print(f"[Firebase Relay] Write error: {e}")
-            time.sleep(0.15)  # ~6-7 FPS
-        loop.close()
+                print(f"[{time.time():.2f}] [FAILURE] path={path} error={e}")
 
-    relay_thread = threading.Thread(target=_relay_thread, daemon=True)
-    relay_thread.start()
+        while not stop_event.is_set():
+            frame = await shared_buffer.get_frame()
+            
+            # Preserve aspect ratio while scaling height down to 240
+            h, w = frame.shape[:2]
+            scale = 240.0 / h
+            new_w = int(w * scale)
+            small = cv2.resize(frame, (new_w, 240))
+            _, buf = cv2.imencode('.jpg', small, [cv2.IMWRITE_JPEG_QUALITY, 40])
+            b64 = base64.b64encode(buf).decode('utf-8')
+            
+            # Start background write if previous is done, to avoid lagging behind
+            if write_task is None or write_task.done():
+                write_task = asyncio.create_task(asyncio.to_thread(_do_write, b64))
+                
+            await asyncio.sleep(0.1)  # Max 10 FPS
+
+    relay_task = asyncio.create_task(_relay_loop())
 
     # ── Keep alive ──
     print("[*] System running. Press Ctrl+C to stop.")
@@ -222,6 +243,7 @@ async def run_sender(args: argparse.Namespace) -> None:
     finally:
         stop_event.set()
         serial_task.cancel()
+        relay_task.cancel()
         udp_task.cancel()
         print("[*] Stream stopped. Goodbye!")
 

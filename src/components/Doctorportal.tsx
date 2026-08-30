@@ -50,7 +50,7 @@ import {
 
 import PrescriptionPanel from "./PrescriptionPanel";
 import PatientVitalsView from "./PatientVitalsView";
-import WebRTCFeed from "./WebRTCFeed";
+import LiveFrameFeed from "./LiveFrameFeed";
 import RAGBotPopup from "./RAGBotPopup";
 import type { Session, Prescription } from "@/types";
 import { maskPhone } from "@/utils/rbac";
@@ -1023,7 +1023,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
             <div className="flex-1 relative flex items-center justify-center p-6">
               <div className="w-full max-w-4xl h-full rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center">
                 {activeConsultation?.consultation?.id ? (
-                  <WebRTCFeed
+                  <LiveFrameFeed
                     onEnd={() => setActivePanel("ai-camera")}
                     role="doctor"
                     sessionId="default_session"

@@ -44,7 +44,7 @@ import type {
   Doctor,
 } from "@/types";
 
-import WebRTCFeed from "./WebRTCFeed";
+import LiveFrameFeed from "./LiveFrameFeed";
 import VitalsPanel from "./VitalsPanel";
 
 
@@ -1925,7 +1925,7 @@ export default function PatientPortal({
                 <div className="space-y-2">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Patient Local Camera Feed</span>
                   {webrtcEnabled ? (
-                    <WebRTCFeed onEnd={resetFlow} role="patient" sessionId={currentSession?.consultation?.id} doctorJoined={doctorJoined} />
+                    <LiveFrameFeed onEnd={resetFlow} role="patient" sessionId={currentSession?.consultation?.id} doctorJoined={doctorJoined} />
                   ) : (
                     <div className="aspect-video bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center text-slate-400 shadow-inner">
                       <VideoOff className="h-12 w-12 text-slate-500 mb-4" />

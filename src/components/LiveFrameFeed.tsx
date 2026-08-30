@@ -4,32 +4,56 @@ import { Card } from "@/components/ui";
 import { db } from "@/utils/firebase";
 import { onSnapshot, doc } from "firebase/firestore";
 
-interface WebRTCFeedProps {
+interface LiveFrameFeedProps {
   onEnd?: () => void;
   role?: "patient" | "doctor";
   sessionId?: string;
   doctorJoined?: boolean;
 }
 
-export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJoined }: WebRTCFeedProps) {
+export default function LiveFrameFeed({ onEnd, role = "patient", sessionId, doctorJoined }: LiveFrameFeedProps) {
   const [relayFrame, setRelayFrame] = useState<string | null>(null);
   const [isFailed, setIsFailed] = useState(false);
+  const [lastFrameTime, setLastFrameTime] = useState<number>(0);
+  const [isStalled, setIsStalled] = useState(false);
 
   // ── Firebase Relay: always-on video stream via Firestore ──
   useEffect(() => {
     if (!sessionId) return;
     console.log(`[Firebase Relay] Subscribing to live_stream/${sessionId}`);
     const unsubRelay = onSnapshot(doc(db, 'live_stream', sessionId), (snap) => {
+      const receive_t = Date.now();
       if (snap.exists()) {
         const data = snap.data();
-        if (data?.frame) setRelayFrame(data.frame);
+        if (data?.frame) {
+          const size = new Blob([data.frame]).size;
+          console.log(`[${receive_t}] [Firebase onSnapshot] SUCCESS | Size: ${size} bytes | Firebase ts: ${data.ts} | First 50: ${data.frame.substring(0, 50)}`);
+          setRelayFrame(data.frame);
+          setLastFrameTime(receive_t);
+          setIsStalled(false);
+        } else {
+          console.log(`[${receive_t}] [Firebase onSnapshot] NO FRAME DATA IN DOC`);
+        }
+      } else {
+        console.log(`[${receive_t}] [Firebase onSnapshot] DOCUMENT DOES NOT EXIST`);
       }
     }, (error) => {
-      console.error("[Firebase Relay] Error:", error);
+      console.error(`[${Date.now()}] [Firebase onSnapshot] ERROR:`, error);
       setIsFailed(true);
     });
     return () => unsubRelay();
   }, [sessionId]);
+
+  // Staleness Checker
+  useEffect(() => {
+    if (!lastFrameTime) return;
+    const interval = setInterval(() => {
+      if (Date.now() - lastFrameTime > 3000) {
+        setIsStalled(true);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [lastFrameTime]);
 
   const endCall = () => {
     setRelayFrame(null);
@@ -45,11 +69,12 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
       {relayFrame && (
         <img
           src={`data:image/jpeg;base64,${relayFrame}`}
-          className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+          className="absolute inset-0 h-full w-full object-contain transition-opacity duration-300"
           alt="Live Camera Feed (Firebase Relay)"
         />
       )}
 
+      {/* Empty State vs Stalled State */}
       {!relayFrame && !isFailed && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-slate-900 to-slate-950 text-slate-300 select-none">
           <div className="relative flex flex-col items-center justify-center w-full h-full p-6 text-center">
@@ -71,6 +96,19 @@ export default function WebRTCFeed({ onEnd, role = "patient", sessionId, doctorJ
               </p>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Stalled Overlay (Stream started but stopped) */}
+      {relayFrame && isStalled && !isFailed && (
+        <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm flex flex-col items-center justify-center z-10 select-none transition-all duration-500">
+           <div className="flex flex-col items-center gap-3">
+             <div className="h-12 w-12 rounded-full border-t-2 border-r-2 border-amber-500 animate-spin" />
+             <div className="text-center">
+               <h3 className="font-semibold text-amber-400 text-lg shadow-black drop-shadow-md">Feed Stalled</h3>
+               <p className="text-sm text-slate-300 shadow-black drop-shadow-md mt-1">Reconnecting to camera stream...</p>
+             </div>
+           </div>
         </div>
       )}
 
