@@ -110,3 +110,44 @@ The frontend UI and state management are ready. When connecting real hardware, c
    npm run dev
    ```
 4. Access the Doctor Portal at: **`http://localhost:5173/doctor`** (Sign in with UID code `DR-4192`).
+
+---
+
+## Clinical RAG on the hosted doctor portal
+
+Firebase Hosting cannot run Streamlit or FAISS. The doctor chatbot (`RAGBotPopup`) talks to `/api/chat`:
+
+1. **Production (same Firebase project)** — Hosting rewrites `/health` and `/api/**` to Cloud Function `ragapi` (Habif chunks + Groq). Requires Blaze.
+2. **Fallback** — If the function is down, the browser calls Groq directly using `VITE_GROQ_API_KEY` (same key OCR already uses). The bot still answers on the live portal.
+3. **Local** — `python services/clinical_assistant/server.py` on port 8000 (optional Docker: `docker compose up rag-api`).
+
+```bash
+# 1. Put GROQ_API_KEY and VITE_GROQ_API_KEY in .env
+# 2. Production builds must NOT point VITE_RAG_API_URL at localhost
+npm run build
+firebase deploy --only functions,hosting
+```
+
+The function predeploy step exports the vectorstore into `functions/data/chunks.json` (not a public Hosting URL).
+
+### Local Python API
+
+```bash
+python services/clinical_assistant/server.py
+```
+
+### Local Docker
+
+```bash
+docker compose up --build rag-api
+```
+
+### Optional Cloud Run instead of Functions
+
+```bash
+docker build -f services/clinical_assistant/Dockerfile -t gcr.io/YOUR_GCP_PROJECT/phmds-rag .
+docker push gcr.io/YOUR_GCP_PROJECT/phmds-rag
+gcloud run deploy phmds-rag --image gcr.io/YOUR_GCP_PROJECT/phmds-rag --region us-central1 --memory 2Gi --allow-unauthenticated --set-env-vars GROQ_API_KEY=YOUR_KEY
+```
+
+Then set `VITE_RAG_API_URL` to the Cloud Run URL **before** `npm run build`.

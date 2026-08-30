@@ -11,10 +11,11 @@ import {
   Globe,
   AlertCircle,
   UserCheck,
-  ChevronDown,
   CheckCircle2,
   Cpu
 } from "lucide-react";
+
+import { canUseGroqFallback, checkRagHealth, sendRagQuery } from "@/utils/ragClient";
 
 interface Message {
   id: string;
@@ -35,17 +36,16 @@ interface RAGBotPopupProps {
   } | null;
 }
 
-const RAG_API_URL = "http://localhost:8000/api/chat";
-
 export default function RAGBotPopup({ activePatient }: RAGBotPopupProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [modelName, setModelName] = useState("openai/gpt-oss-20b");
+  const [modelName, setModelName] = useState("llama-3.3-70b-versatile");
   const [inputQuery, setInputQuery] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [serverOnline, setServerOnline] = useState<boolean | null>(null);
+  const [ragMode, setRagMode] = useState<"python" | "firebase" | "groq" | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -57,19 +57,22 @@ export default function RAGBotPopup({ activePatient }: RAGBotPopupProps) {
     scrollToBottom();
   }, [messages, loading]);
 
-  // Check health status of Python RAG backend
   const checkBackendHealth = async () => {
-    try {
-      const res = await fetch("http://localhost:8000/health", { signal: AbortSignal.timeout(3000) });
-      if (res.ok) {
-        setServerOnline(true);
-        setError(null);
-      } else {
-        setServerOnline(false);
-      }
-    } catch {
-      setServerOnline(false);
+    const health = await checkRagHealth();
+    if (health.ok) {
+      setServerOnline(true);
+      setRagMode(health.backend === "firebase-functions" ? "firebase" : "python");
+      setError(null);
+      return;
     }
+    if (canUseGroqFallback()) {
+      setServerOnline(true);
+      setRagMode("groq");
+      setError(null);
+      return;
+    }
+    setServerOnline(false);
+    setRagMode(null);
   };
 
   useEffect(() => {
@@ -95,28 +98,20 @@ export default function RAGBotPopup({ activePatient }: RAGBotPopupProps) {
     setError(null);
 
     try {
-      const res = await fetch(RAG_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: textToSend.trim(),
-          model_name: modelName,
-          patient_context: activePatient ? {
-            name: activePatient.name,
-            age: activePatient.age,
-            gender: activePatient.gender,
-            symptoms: activePatient.symptoms
-          } : undefined
-        })
+      const data = await sendRagQuery({
+        query: textToSend.trim(),
+        modelName,
+        patient: activePatient
+          ? {
+              name: activePatient.name,
+              age: activePatient.age,
+              gender: activePatient.gender,
+              symptoms: activePatient.symptoms
+            }
+          : undefined
       });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail || `Server returned error status ${res.status}`);
-      }
-
-      const data = await res.json();
       setServerOnline(true);
+      setRagMode(data.mode);
 
       const assistantMsg: Message = {
         id: (Date.now() + 1).toString(),
@@ -130,7 +125,7 @@ export default function RAGBotPopup({ activePatient }: RAGBotPopupProps) {
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (e: any) {
       setError(e.message || "Failed to connect to RAG microservice backend.");
-      setServerOnline(false);
+      if (!canUseGroqFallback()) setServerOnline(false);
     } finally {
       setLoading(false);
     }
@@ -190,6 +185,7 @@ export default function RAGBotPopup({ activePatient }: RAGBotPopupProps) {
                     onChange={(e) => setModelName(e.target.value)}
                     className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-0.5 text-[10px] focus:outline-none focus:border-teal-500 font-mono"
                   >
+                    <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
                     <option value="openai/gpt-oss-20b">openai/gpt-oss-20b</option>
                     <option value="qwen/qwen3.6-27b">qwen/qwen3.6-27b</option>
                     <option value="groq/compound">groq/compound</option>
@@ -208,7 +204,12 @@ export default function RAGBotPopup({ activePatient }: RAGBotPopupProps) {
                   )}
                   {serverOnline === true && (
                     <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" /> Backend Live
+                      <CheckCircle2 className="w-3 h-3" />
+                      {ragMode === "firebase"
+                        ? "Hosted RAG Live"
+                        : ragMode === "groq"
+                          ? "Groq Hosted"
+                          : "Backend Live"}
                     </span>
                   )}
                 </div>
@@ -229,12 +230,18 @@ export default function RAGBotPopup({ activePatient }: RAGBotPopupProps) {
                 </div>
               )}
 
+              {ragMode === "groq" && (
+                <div className="px-4 py-2 bg-sky-950/40 border-b border-sky-500/20 text-[11px] text-sky-200">
+                  Hosted Groq mode is active (literature index not attached). Deploy Cloud Functions for Habif-grounded RAG.
+                </div>
+              )}
+
               {/* Offline Warning Banner */}
               {serverOnline === false && (
                 <div className="p-3 bg-amber-950/40 border-b border-amber-500/30 text-amber-200 text-xs flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <div className="text-[11px] leading-relaxed">
-                    <b>RAG Microservice Offline:</b> Run <code>python services/clinical_assistant/server.py</code> to connect local FAISS vector store.
+                    <b>RAG offline:</b> Local: run <code>python services/clinical_assistant/server.py</code>. Hosted: deploy <code>firebase deploy --only functions,hosting</code> and set <code>VITE_GROQ_API_KEY</code> before build.
                   </div>
                 </div>
               )}

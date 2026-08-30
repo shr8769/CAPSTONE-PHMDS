@@ -15,16 +15,17 @@ load_dotenv()
 
 app = FastAPI(title="PHMDS 2.0 Clinical Assistant RAG API")
 
-# Enable CORS for React Frontend
+_cors_raw = os.environ.get("CORS_ORIGINS", "*").strip()
+_cors_origins = ["*"] if _cors_raw == "*" else [o.strip() for o in _cors_raw.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=_cors_origins,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-DB_FAISS_PATH = "vectorstore/db_faiss"
+DB_FAISS_PATH = os.environ.get("DB_FAISS_PATH", "vectorstore/db_faiss")
 
 DERMATOLOGY_SYSTEM_PROMPT = """
 You are a Senior Dermatology Clinical Decision Support Assistant for PHMDS 2.0. 
@@ -77,16 +78,16 @@ class ChatResponse(BaseModel):
 def root_info():
     return {
         "message": "PHMDS 2.0 Tele-Dermatology RAG Assistant API is Online!",
-        "health_check": "http://localhost:8000/health",
-        "interactive_docs": "http://localhost:8000/docs",
-        "chat_endpoint": "POST http://localhost:8000/api/chat"
+        "health_check": "/health",
+        "interactive_docs": "/docs",
+        "chat_endpoint": "POST /api/chat"
     }
 
 @app.get("/api/chat")
 def get_chat_info():
     return {
         "notice": "This endpoint accepts POST requests with JSON payload: { 'query': 'your prompt', 'model_name': 'openai/gpt-oss-20b' }",
-        "interactive_docs": "http://localhost:8000/docs"
+        "interactive_docs": "/docs"
     }
 
 @app.get("/health")
@@ -168,4 +169,4 @@ def query_rag_assistant(req: ChatRequest):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))

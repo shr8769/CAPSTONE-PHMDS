@@ -1,0 +1,15 @@
+services:
+  rag-api:
+    build:
+      context: .
+      dockerfile: services/clinical_assistant/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8000"
+      DB_FAISS_PATH: /app/vectorstore/db_faiss
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://cap-final-work.web.app,https://cap-final-work.firebaseapp.com,http://localhost:5173,http://localhost:4173}
+    restart: unless-stopped

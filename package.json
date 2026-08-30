@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "prepare-rag": "node scripts/prepare-rag-function.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",
