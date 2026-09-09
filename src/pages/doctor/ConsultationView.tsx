@@ -4,7 +4,7 @@ import {
   Brain, Activity, Heart, Thermometer, Wind, AlertCircle,
   FileText, Send, Clock, Eye,
   Plus, Trash2, Download, Printer, CheckCircle2,
-  Shield, Zap, MessageSquare, Layers
+  Shield, Zap, MessageSquare, Layers, Sparkles
 } from 'lucide-react';
 import { Badge, VitalCard, STSGauge, ProgressBar } from '../../components/ui';
 import { mockPatients, mockConsultations, mockLiveVitals, mockLiveAI } from '../../data/mockData';
@@ -14,7 +14,7 @@ interface Props {
   onBack: () => void;
 }
 
-type Tab = 'ai-stream' | 'vitals' | 'assistant' | 'history' | 'prescription';
+type Tab = 'ai-stream' | 'vitals' | 'assistant' | 'history' | 'prescription' | 'live-intake';
 
 export default function ConsultationView({ onBack }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>('ai-stream');
@@ -41,7 +41,14 @@ export default function ConsultationView({ onBack }: Props) {
   const [prescGenerated, setPrescGenerated] = useState(false);
 
   const patient = mockPatients[0];
-  // Previous consultations available in mockConsultations[0]
+
+  // Live AI Intake State
+  const [liveIntakeData, setLiveIntakeData] = useState<{
+    conversation: Array<{ role: string; text: string; time: string }>;
+    patientName: string;
+    previousDiagnosis: string;
+    outcome: string;
+  } | null>(null);
 
   // Timer
   useEffect(() => {
@@ -84,19 +91,81 @@ export default function ConsultationView({ onBack }: Props) {
     setPrescMedicines(prev => prev.map((m, i) => i === index ? { ...m, [field]: value } : m));
   };
 
+  // Listen for patient chat messages via BroadcastChannel
+  useEffect(() => {
+    let bc: BroadcastChannel | null = null;
+    try {
+      bc = new BroadcastChannel("phmds_consultation_chat");
+      bc.onmessage = (e) => {
+        if (e.data?.type === "patient_message" && e.data?.text) {
+          setChatMessages(prev => [...prev, {
+            from: 'patient',
+            text: e.data.text,
+            time: e.data.time || new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+          }]);
+        }
+      };
+    } catch (err) {
+      console.warn("BroadcastChannel error:", err);
+    }
+    return () => {
+      bc?.close();
+    };
+  }, []);
+
+  // Listen for Live AI Intake updates from patient portal
+  useEffect(() => {
+    let bc: BroadcastChannel | null = null;
+    try {
+      bc = new BroadcastChannel("phmds_ai_intake");
+      bc.onmessage = (e) => {
+        if (e.data?.type === "ai_intake_update") {
+          setLiveIntakeData({
+            conversation: e.data.conversation,
+            patientName: e.data.patientName,
+            previousDiagnosis: e.data.previousDiagnosis,
+            outcome: e.data.outcome,
+          });
+          // Also automatically switch to the tab if data comes in and we are not on it
+          setActiveTab(prev => prev === 'live-intake' ? prev : 'live-intake');
+        }
+      };
+    } catch (err) {
+      console.warn("AI intake BroadcastChannel error:", err);
+    }
+    return () => {
+      bc?.close();
+    };
+  }, []);
+
   const sendChat = () => {
     if (!chatInput.trim()) return;
+    const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const text = chatInput.trim();
     setChatMessages(prev => [...prev, {
       from: 'doctor',
-      text: chatInput,
-      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      text: text,
+      time: time,
     }]);
+    try {
+      const bc = new BroadcastChannel("phmds_consultation_chat");
+      bc.postMessage({
+        type: "doctor_message",
+        text: text,
+        time: time,
+        senderName: "Dr. JJ",
+      });
+      bc.close();
+    } catch (err) {
+      console.warn("BroadcastChannel post error:", err);
+    }
     setChatInput('');
   };
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'ai-stream', label: 'AI Stream', icon: <Brain className="w-4 h-4" /> },
     { id: 'vitals', label: 'Vitals', icon: <Activity className="w-4 h-4" /> },
+    { id: 'live-intake', label: 'Live Intake', icon: <Sparkles className="w-4 h-4 text-violet-400" /> },
     { id: 'assistant', label: 'Clinical AI', icon: <Zap className="w-4 h-4" /> },
     { id: 'history', label: 'History', icon: <Clock className="w-4 h-4" /> },
     { id: 'prescription', label: 'Prescription', icon: <FileText className="w-4 h-4" /> },
@@ -336,6 +405,63 @@ export default function ConsultationView({ onBack }: Props) {
                        AI provides evidence only. Final diagnosis is the doctor's decision.
                     </p>
                   </div>
+                </div>
+              )}
+
+              {/* Live Intake Tab */}
+              {activeTab === 'live-intake' && (
+                <div className="space-y-4 animate-fade-in flex flex-col h-full min-h-[300px]">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-violet-400" /> Live AI Intake
+                      </h3>
+                      <p className="text-[10px] text-slate-400 mt-1">Pre-consultation context gathered by AI</p>
+                    </div>
+                    {liveIntakeData?.outcome && (
+                      <Badge variant="outline" className={`text-[10px] ${
+                        liveIntakeData.outcome === 'better' ? 'text-emerald-400 border-emerald-400/30' :
+                        liveIntakeData.outcome === 'worse' ? 'text-rose-400 border-rose-400/30' :
+                        'text-amber-400 border-amber-400/30'
+                      }`}>
+                        Condition: {liveIntakeData.outcome.toUpperCase()}
+                      </Badge>
+                    )}
+                  </div>
+
+                  {!liveIntakeData ? (
+                    <div className="flex-1 flex flex-col items-center justify-center p-6 text-center border border-dashed border-slate-700/50 rounded-xl">
+                      <Sparkles className="w-8 h-8 text-slate-600 mb-3" />
+                      <p className="text-sm font-medium text-slate-400">Waiting for patient...</p>
+                      <p className="text-xs text-slate-500 mt-1">AI intake will appear here when the patient starts answering questions.</p>
+                    </div>
+                  ) : (
+                    <div className="flex-1 flex flex-col">
+                      <div className="p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-xl mb-3">
+                        <p className="text-xs text-indigo-300 font-medium">Previous Diagnosis: {liveIntakeData.previousDiagnosis}</p>
+                      </div>
+                      
+                      <div className="flex-1 overflow-y-auto pr-2 space-y-3">
+                        {liveIntakeData.conversation.map((msg, i) => {
+                          const isAI = msg.role === 'ai';
+                          return (
+                            <div key={i} className={`flex flex-col ${isAI ? 'items-start' : 'items-end'}`}>
+                              <div className={`max-w-[85%] px-3 py-2 rounded-xl text-xs ${
+                                isAI 
+                                  ? 'bg-slate-800 text-slate-300 rounded-tl-sm border border-slate-700' 
+                                  : 'bg-violet-600 text-white rounded-br-sm'
+                              }`}>
+                                <p>{msg.text}</p>
+                                <p className={`text-[9px] mt-1 text-right ${isAI ? 'text-slate-500' : 'text-violet-300'}`}>
+                                  {msg.time}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 

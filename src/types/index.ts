@@ -8,6 +8,7 @@ export type ClinicStep =
   | "lookup"
   | "existing-patient-found"
   | "existing-patient-worse"
+  | "ai-intake"
   | "intake"
   | "summary"
   | "matching"

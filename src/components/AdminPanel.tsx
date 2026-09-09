@@ -190,7 +190,7 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex gap-1 mb-6 bg-slate-100 p-1 rounded-xl w-fit">
+      <div className="flex flex-wrap gap-1 mb-6 bg-slate-100 p-1 rounded-xl w-full sm:w-fit">
         {([
           { id: "consultations", label: "Live Consultations", icon: Clock },
           { id: "patients", label: "Patient Registry", icon: Users },
@@ -254,7 +254,7 @@ export default function AdminPanel({ currentSessionId, onResetSession }: AdminPa
       {activeTab === "patients" && (
         <div className="space-y-4">
           <Card className="p-5 bg-white border border-slate-200 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <h3 className="font-extrabold text-xs text-slate-800 uppercase tracking-wider flex items-center gap-2">
                 <Users className="h-4 w-4 text-indigo-600" /> Registered Patients ({allPatients.length})
               </h3>

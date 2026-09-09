@@ -428,3 +428,77 @@ export async function fetchConsultationsByDoctor(doctorId: string): Promise<any[
     .filter(c => c.status === "completed" || c.status === "in-progress")
     .sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
 }
+
+/**
+ * Store generated OTP in Firebase Firestore
+ */
+export async function storeOtpInFirebase(phone: string, otp: string): Promise<boolean> {
+  if (db && isRealFirebase) {
+    try {
+      await setDoc(doc(db, "otps", phone), {
+        phone,
+        otp,
+        createdAt: new Date().toISOString(),
+        verified: false,
+      });
+      console.log("✅ OTP saved to Firestore collection 'otps' for phone:", phone);
+      return true;
+    } catch (e) {
+      console.warn("Firestore OTP write failed, falling back to simulated store:", e);
+    }
+  }
+  const sim = getSimulatedDb() as any;
+  if (!sim.otps) sim.otps = {};
+  sim.otps[phone] = { otp, createdAt: new Date().toISOString(), verified: false };
+  saveSimulatedDb(sim);
+  return true;
+}
+
+/**
+ * Verify OTP from Firebase Firestore
+ */
+export async function verifyOtpInFirebase(phone: string, enteredOtp: string): Promise<boolean> {
+  if (db && isRealFirebase) {
+    try {
+      const snap = await getDoc(doc(db, "otps", phone));
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data.otp === enteredOtp) {
+          await updateDoc(doc(db, "otps", phone), { verified: true, verifiedAt: new Date().toISOString() });
+          return true;
+        }
+      }
+    } catch (e) {
+      console.warn("Firestore OTP verify error, fallback to simulated store:", e);
+    }
+  }
+  const sim = getSimulatedDb() as any;
+  if (sim.otps && sim.otps[phone] && sim.otps[phone].otp === enteredOtp) {
+    sim.otps[phone].verified = true;
+    saveSimulatedDb(sim);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Record a verified patient phone number in Firebase Firestore
+ */
+export async function recordPatientPhoneVerification(phone: string, authUid?: string): Promise<boolean> {
+  if (db && isRealFirebase) {
+    try {
+      await setDoc(doc(db, "otps", phone), {
+        phone,
+        verified: true,
+        verifiedAt: new Date().toISOString(),
+        authUid: authUid || null,
+        lastLogin: new Date().toISOString(),
+      }, { merge: true });
+      console.log("✅ Phone login recorded in Firestore 'otps':", phone);
+      return true;
+    } catch (e) {
+      console.warn("Firestore record write failed:", e);
+    }
+  }
+  return true;
+}

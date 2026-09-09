@@ -152,7 +152,7 @@ export default function DoctorPage() {
                       onChange={e => setNewName(e.target.value)}
                       className="w-full bg-slate-950/60 border border-slate-700 text-slate-100 rounded-xl px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none transition-colors placeholder:text-slate-600" />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Specialty</label>
                       <select value={newSpecialty}
@@ -210,7 +210,7 @@ export default function DoctorPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {session && <Badge variant="success" className="uppercase text-[9px] font-extrabold tracking-wide">Session Active</Badge>}
+            {session && <Badge variant="success" className="hidden sm:inline uppercase text-[9px] font-extrabold tracking-wide">Session Active</Badge>}
             <Button variant="ghost" onClick={handleLogout}
               className="py-1 h-8 text-xs font-bold border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 flex items-center gap-1.5">
               <LogOut className="h-3.5 w-3.5 text-slate-400" /> Log Out

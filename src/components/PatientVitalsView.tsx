@@ -156,7 +156,7 @@ export default function PatientVitalsView({ activeConsultation, expanded = false
       </div>
 
       {/* Patient demographics badge */}
-      <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 grid grid-cols-4 gap-4 mb-6">
+      <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div>
           <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">Patient</span>
           <span className="text-xs font-semibold text-slate-200 block mt-0.5">{patient?.name || "Patient Record"}</span>
@@ -178,7 +178,7 @@ export default function PatientVitalsView({ activeConsultation, expanded = false
       </div>
 
       {/* Primary 4-Metric Hospital Display Grid */}
-      <div className="grid grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         
         {/* Metric 1: Heart Rate */}
         <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 relative overflow-hidden group">
@@ -295,7 +295,7 @@ export default function PatientVitalsView({ activeConsultation, expanded = false
       </div>
 
       {/* Clinical Notes & Telemetry Audit Log */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
           <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-400" /> Sensor Signal Integrity & Compliance

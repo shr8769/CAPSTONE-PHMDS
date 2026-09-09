@@ -147,7 +147,7 @@ export default function AdminPage() {
       {isDrawerOpen && (
         <>
           <div className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs" onClick={() => setIsDrawerOpen(false)} />
-          <div className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-2xl bg-slate-50 shadow-2xl border-l border-slate-200 overflow-y-auto">
+          <div className="fixed top-0 right-0 bottom-0 z-50 w-full sm:max-w-2xl bg-slate-50 shadow-2xl border-l border-slate-200 overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10 shadow-xs">
               <div>
                 <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">

@@ -33,6 +33,11 @@ body {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
 }
 
 @keyframes pulse-ring {

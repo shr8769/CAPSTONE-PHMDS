@@ -65,6 +65,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
   const [historyLoading, setHistoryLoading] = useState(false);
   const [activePanel, setActivePanel] = useState<ActivePanel>("ai-camera");
   const [searchQueue, setSearchQueue] = useState("");
+  const [mobileTab, setMobileTab] = useState<"queue" | "camera" | "modules">("camera");
 
   // Clinical HUD interactive states
   const [zoomLevel, setZoomLevel] = useState<1 | 2 | 4>(1);
@@ -293,7 +294,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
 
   // --- MAIN CLINICAL WORKSTATION DASHBOARD ---
   return (
-    <div className="h-[calc(100vh-56px)] flex flex-col bg-slate-950 text-slate-100 overflow-hidden font-sans">
+    <div className="h-[calc(100vh-56px)] flex flex-col bg-slate-950 text-slate-100 overflow-hidden font-sans pb-14 lg:pb-0">
       
       {/* ─── TOP CLINICAL STATUS HEADER ─── */}
       <header className="h-12 shrink-0 border-b border-slate-800/80 bg-slate-900/90 px-4 flex items-center justify-between backdrop-blur-md z-10">
@@ -320,14 +321,14 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
             </div>
           )}
 
-          <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/60">
+          <div className="hidden sm:flex items-center gap-2 text-[11px] text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/60">
             <Wifi className="w-3.5 h-3.5 text-emerald-400" />
             <span className="font-mono">14ms</span>
             <span className="text-slate-600">•</span>
             <span className="text-emerald-400 font-semibold">WebRTC 1080p</span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+          <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400">
             <Lock className="w-3.5 h-3.5 text-slate-500" />
             <span className="text-[10px] text-slate-400">E2E Encrypted</span>
           </div>
@@ -340,7 +341,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
         {/* ══════════════════════════════════════════════════ */}
         {/* LEFT SIDEBAR: Patient Triage & Active Chart EMR   */}
         {/* ══════════════════════════════════════════════════ */}
-        <aside className="w-[300px] shrink-0 border-r border-slate-800/80 flex flex-col bg-slate-900/60 doctor-sidebar overflow-hidden">
+        <aside className={`${mobileTab === "queue" ? "flex" : "hidden"} lg:flex w-full lg:w-[300px] shrink-0 border-r border-slate-800/80 flex-col bg-slate-900/60 doctor-sidebar overflow-hidden`}>
           
           {/* Active Patient Chart Card (If active) */}
           {activeConsultation ? (
@@ -547,14 +548,14 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
         {/* ══════════════════════════════════════════════════ */}
         {/* CENTER MAIN: Clinical Camera & AI Stream Console  */}
         {/* ══════════════════════════════════════════════════ */}
-        <main className="flex-1 min-w-0 flex flex-col bg-slate-950 relative overflow-hidden">
+        <main className={`${mobileTab === "camera" ? "flex" : "hidden"} lg:flex flex-1 min-w-0 flex-col bg-slate-950 relative overflow-hidden`}>
           
           {/* Main Display: AI Camera Feed (Default View) */}
           {activePanel === "ai-camera" && (
             <div className="h-full flex flex-col relative bg-slate-950 animate-crossfade-in">
               
               {/* Clinical Camera Toolbar / HUD */}
-              <div className="h-10 border-b border-slate-800 px-4 flex items-center justify-between bg-slate-900/60 z-10">
+              <div className="min-h-10 h-auto border-b border-slate-800 px-4 py-1.5 flex flex-wrap items-center justify-between gap-y-1.5 bg-slate-900/60 z-10">
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-bold text-slate-200 flex items-center gap-1.5 uppercase tracking-wider">
                     <Camera className="w-3.5 h-3.5 text-teal-400" />
@@ -685,7 +686,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                 </div>
 
                 {/* Picture-in-Picture Patient Face Video */}
-                <div className="absolute bottom-24 right-6 w-44 h-32 rounded-xl bg-slate-900 border-2 border-slate-700 shadow-2xl overflow-hidden z-20">
+                <div className="absolute bottom-16 md:bottom-24 right-3 md:right-6 w-28 h-20 sm:w-44 sm:h-32 rounded-xl bg-slate-900 border-2 border-slate-700 shadow-2xl overflow-hidden z-20">
                   <div className="w-full h-full flex flex-col items-center justify-center bg-slate-800 text-slate-400 text-center p-2">
                     <User className="w-8 h-8 text-slate-500 mb-1" />
                     <p className="text-[10px] font-bold text-slate-200 truncate w-full">
@@ -699,7 +700,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
               </div>
 
               {/* Bottom Clinical AI Telemetry & Diagnosis Panel */}
-              <div className="h-28 border-t border-slate-800 bg-slate-900/90 p-3.5 px-6 grid grid-cols-3 gap-6 items-center z-10">
+              <div className="h-auto lg:h-28 border-t border-slate-800 bg-slate-900/90 p-3.5 px-4 lg:px-6 grid grid-cols-1 md:grid-cols-3 gap-3 lg:gap-6 items-center z-10">
                 {/* Differential Diagnosis Engine */}
                 <div>
                   <div className="flex justify-between items-center mb-1.5">
@@ -733,7 +734,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                 </div>
 
                 {/* ABCDE Lesion Screening Rules */}
-                <div className="border-l border-r border-slate-800 px-6">
+                <div className="md:border-l md:border-r border-slate-800 md:px-6">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
                     ABCDE Derm Rule-Out Metrics
                   </span>
@@ -806,9 +807,9 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
               </div>
 
               {activeConsultation ? (
-                <div className="grid grid-cols-12 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {/* Left Column: Digital Prescription Writer */}
-                  <div className="col-span-7 space-y-4">
+                  <div className="lg:col-span-7 space-y-4">
                     <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
                       <Stethoscope className="w-4 h-4 text-blue-400" /> Digital Prescription Form
                     </h3>
@@ -816,7 +817,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
                   </div>
 
                   {/* Right Column: OCR Handwritten Rx Uploader */}
-                  <div className="col-span-5 space-y-4">
+                  <div className="lg:col-span-5 space-y-4">
                     <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
                       <Scan className="w-4 h-4 text-amber-400" /> OCR Handwritten Script Scanner
                     </h3>
@@ -982,7 +983,7 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
         {/* ══════════════════════════════════════════════════ */}
         {/* RIGHT SIDEBAR: Clinical Workspace Modules         */}
         {/* ══════════════════════════════════════════════════ */}
-        <aside className="w-[300px] shrink-0 border-l border-slate-800/80 flex flex-col bg-slate-900/70 doctor-sidebar overflow-y-auto">
+        <aside className={`${mobileTab === "modules" ? "flex" : "hidden"} lg:flex w-full lg:w-[300px] shrink-0 border-l border-slate-800/80 flex-col bg-slate-900/70 doctor-sidebar overflow-y-auto`}>
           <div className="p-4 space-y-4">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
               Clinical Workspace Modules
@@ -1112,6 +1113,37 @@ export default function DoctorPortal({ doctorUid, session: propSession, onEndSes
           </div>
         </aside>
       </div>
+
+      {/* ─── MOBILE BOTTOM NAV BAR (hidden on lg+) ─── */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 h-14 bg-slate-900 border-t border-slate-800/80 flex items-stretch">
+        <button
+          onClick={() => setMobileTab("queue")}
+          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer ${
+            mobileTab === "queue" ? "text-teal-400 bg-teal-500/10" : "text-slate-500"
+          }`}
+        >
+          <ClipboardList className="w-5 h-5" />
+          Queue
+        </button>
+        <button
+          onClick={() => setMobileTab("camera")}
+          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer border-l border-r border-slate-800 ${
+            mobileTab === "camera" ? "text-teal-400 bg-teal-500/10" : "text-slate-500"
+          }`}
+        >
+          <Camera className="w-5 h-5" />
+          Camera
+        </button>
+        <button
+          onClick={() => setMobileTab("modules")}
+          className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer ${
+            mobileTab === "modules" ? "text-teal-400 bg-teal-500/10" : "text-slate-500"
+          }`}
+        >
+          <Layers className="w-5 h-5" />
+          Modules
+        </button>
+      </nav>
     </div>
   );
 }
