@@ -1,7 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /*
+   * PHMDS Design Tokens — do not hardcode these values in components.
+   * Use via Tailwind arbitrary properties, e.g. bg-(--color-bg), text-(--color-text-primary).
+   *
+   * Background & surface
+   */
+  --color-bg: #F7F4EE;           /* warm off-white — daylight/clinic readable */
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EFEAE0;
+
+  /* Text */
+  --color-text-primary: #1B3A34;   /* deep forest-teal, headings */
+  --color-text-body: #33423E;
+  --color-text-muted: #5B7065;     /* muted sage — secondary text, borders */
+
+  /*
+   * Accent — use sparingly: one button, one underline, one small icon per section.
+   * Never as a background wash.
+   */
+  --color-accent: #C4622D;         /* muted terracotta / marigold */
+  --color-accent-hover: #A84F21;
+
+  /* Borders */
+  --color-border: #DDD6C7;
+
+  /*
+   * Fonts
+   * --font-heading: used on h1/h2/h3; includes Noto Serif as Indic fallback.
+   * --font-body: used on body copy; includes Noto Sans as Indic fallback.
+   * Both families have quality Devanagari + Kannada glyph support for i18n.
+   */
+  --font-heading: 'Source Serif 4', 'Noto Serif Kannada', 'Noto Serif Devanagari', 'Noto Serif', serif;
+  --font-body: 'Inter', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+
+  /* Legacy primary/accent scale — retained for doctor/patient dashboard pages */
   --color-primary-50: #ecfdf5;
   --color-primary-100: #d1fae5;
   --color-primary-200: #a7f3d0;

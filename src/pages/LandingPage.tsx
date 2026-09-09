@@ -1,113 +1,579 @@
-import { Stethoscope, Shield, Wifi, Brain, Activity, ArrowRight, Heart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import {
+  Video,
+  Activity,
+  FileText,
+  Wifi,
+  Bot,
+  FilePlus,
+  Mail,
+  ChevronRight,
+} from 'lucide-react';
+import { useLocale, SUPPORTED_LOCALES, type LocaleCode } from '@/i18n';
+
+// ─── Design-token helper classes ────────────────────────────────────────────
+//
+// All color/font values resolve to the CSS custom properties in index.css.
+// Do NOT reach for Tailwind's built-in color scale (slate-*, emerald-*) here —
+// use the token names below. If you need a new color, add it to @theme first.
+//
+// bg         → bg-(--color-bg)
+// surface    → bg-(--color-surface)
+// surface-m  → bg-(--color-surface-muted)
+// text-h     → text-(--color-text-primary)
+// text-body  → text-(--color-text-body)
+// text-muted → text-(--color-text-muted)
+// accent     → bg-(--color-accent)  /  text-(--color-accent)
+// border     → border-(--color-border)
+// font-head  → font-(--font-heading)
+// font-body  → font-(--font-body)
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const [t, locale, setLocale] = useLocale();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-teal-500/5 rounded-full blur-3xl" />
-        {/* Grid pattern */}
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0)',
-          backgroundSize: '40px 40px'
-        }} />
-      </div>
+    <div
+      className="min-h-screen"
+      style={{
+        backgroundColor: 'var(--color-bg)',
+        color: 'var(--color-text-body)',
+        fontFamily: 'var(--font-body)',
+      }}
+    >
+      {/* ── Navigation ─────────────────────────────────────────────────────── */}
+      <header
+        className="sticky top-0 z-50 flex items-center justify-between px-6 py-4 backdrop-blur-md"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--color-bg) 90%, transparent)',
+          borderBottom: '1px solid var(--color-border)',
+        }}
+      >
+        {/* Logo + wordmark */}
+        {/* TODO: Replace SVG with real PHMDS logo when available. Current mark is a
+            placeholder leaf-cross motif — not a heartbeat-monitor glyph. */}
+        <div className="flex items-center gap-3 shrink-0">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect x="14" y="2" width="4" height="28" rx="2" fill="var(--color-text-primary)" />
+            <rect x="2" y="14" width="28" height="4" rx="2" fill="var(--color-text-primary)" />
+            <circle cx="16" cy="16" r="5" fill="var(--color-accent)" />
+          </svg>
+          <span
+            className="text-xl font-semibold tracking-tight"
+            style={{ fontFamily: 'var(--font-heading)', color: 'var(--color-text-primary)' }}
+          >
+            PHMDS
+          </span>
+        </div>
 
-      <div className="relative z-10 min-h-screen flex flex-col">
-        {/* Header */}
-        <header className="flex items-center justify-between px-8 py-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center">
-              <Heart className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-white tracking-tight">PHMDS</h1>
-              <p className="text-[10px] text-emerald-400/80 uppercase tracking-[0.2em]">Tele-Clinic OS</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs text-emerald-400">System Online</span>
-          </div>
-        </header>
+        {/* Nav links — hidden on small screens */}
+        <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
+          {[
+            { href: '#features', label: t.nav.features },
+            { href: '#how-it-works', label: t.nav.howItWorks },
+            { href: '#impact', label: t.nav.impact },
+          ].map(({ href, label }) => (
+            <a
+              key={href}
+              href={href}
+              className="text-sm font-medium transition-colors"
+              style={{ color: 'var(--color-text-muted)' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'var(--color-text-primary)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'var(--color-text-muted)')}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
 
-        {/* Main Content */}
-        <main className="flex-1 flex flex-col items-center justify-center px-4 pb-12">
-          {/* Title Section */}
-          <div className="text-center mb-12 animate-slide-up">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-6">
-              <Shield className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-xs font-medium text-emerald-400">Primary Healthcare Medical Decision Support</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight">
-              Rural Dermatology<br />
-              <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">
-                Tele-Clinic
+        {/* Right side: language selector + log in */}
+        <div className="flex items-center gap-4">
+          {/*
+           * Language selector — rendered as plain text segments, not flag icons.
+           * TODO: Confirm pilot region language set with team before shipping a
+           * translated build. Currently: EN · हिन्दी · ಕನ್ನಡ (Karnataka pilot assumption).
+           */}
+          <div
+            className="hidden md:flex items-center gap-1 text-sm"
+            style={{ color: 'var(--color-text-muted)' }}
+            role="group"
+            aria-label="Language selector"
+          >
+            {SUPPORTED_LOCALES.map((loc, i) => (
+              <span key={loc.code} className="flex items-center gap-1">
+                {i > 0 && <span aria-hidden="true" style={{ color: 'var(--color-border)' }}>·</span>}
+                <button
+                  onClick={() => setLocale(loc.code as LocaleCode)}
+                  className="transition-colors hover:underline underline-offset-2"
+                  style={{
+                    color: locale === loc.code ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
+                    fontWeight: locale === loc.code ? 600 : 400,
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: 0,
+                    fontFamily: 'var(--font-body)',
+                  }}
+                  aria-current={locale === loc.code ? 'true' : undefined}
+                >
+                  {loc.label}
+                </button>
               </span>
-            </h2>
-            <p className="text-slate-400 max-w-lg mx-auto text-sm md:text-base">
-              AI-powered clinical decision support connecting rural patients with specialist dermatologists through intelligent telemedicine.
+            ))}
+          </div>
+
+          {/* Log in button */}
+          {/* TODO: route to /login once a unified login page is built. Currently /admin. */}
+          <button
+            id="nav-login-btn"
+            onClick={() => navigate('/admin')}
+            className="text-sm font-medium transition-all"
+            style={{
+              color: 'var(--color-text-primary)',
+              border: '1px solid var(--color-border)',
+              borderRadius: '6px',
+              padding: '6px 16px',
+              backgroundColor: 'transparent',
+              cursor: 'pointer',
+              fontFamily: 'var(--font-body)',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.backgroundColor = 'var(--color-surface-muted)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.backgroundColor = 'transparent';
+            }}
+          >
+            {t.nav.login}
+          </button>
+        </div>
+      </header>
+
+      {/* ── Hero Section ───────────────────────────────────────────────────── */}
+      <section
+        className="relative px-6 py-20 lg:py-32 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-16"
+        aria-label="Introduction"
+      >
+        {/* Copy column */}
+        <div className="flex-1 flex flex-col gap-10 max-w-xl">
+          <div className="flex flex-col gap-6">
+            <h1
+              className="text-4xl lg:text-5xl font-semibold leading-tight"
+              style={{
+                fontFamily: 'var(--font-heading)',
+                color: 'var(--color-text-primary)',
+                letterSpacing: '-0.01em',
+              }}
+            >
+              {t.hero.headline}
+            </h1>
+
+            <p
+              className="text-base lg:text-lg leading-relaxed"
+              style={{ color: 'var(--color-text-muted)', maxWidth: '38ch' }}
+            >
+              {t.hero.body}
             </p>
           </div>
 
-          {/* Role Selection Cards */}
-          <div className="flex justify-center w-full max-w-3xl animate-slide-up" style={{ animationDelay: '0.2s' }}>
-            {/* Doctor Card */}
+          {/* CTA buttons — min-w not fixed w, so they reflow in translated locales */}
+          <div className="flex flex-col sm:flex-row gap-4">
+            <button
+              id="hero-cta-patient"
+              onClick={() => navigate('/patient')}
+              className="flex items-center justify-center gap-2 min-w-[10rem] transition-all"
+              style={{
+                backgroundColor: 'var(--color-accent)',
+                color: '#FFFFFF',
+                borderRadius: '8px',
+                padding: '14px 28px',
+                fontWeight: 600,
+                fontSize: '1rem',
+                border: 'none',
+                cursor: 'pointer',
+                fontFamily: 'var(--font-body)',
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.backgroundColor = 'var(--color-accent-hover)';
+                e.currentTarget.style.transform = 'translateY(-1px)';
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.backgroundColor = 'var(--color-accent)';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              {t.hero.ctaPatient}
+              <ChevronRight className="w-4 h-4 shrink-0" />
+            </button>
 
             <button
+              id="hero-cta-doctor"
               onClick={() => navigate('/doctor')}
-              className="group relative overflow-hidden rounded-2xl border border-slate-700/50 bg-slate-800/50 backdrop-blur-sm p-8 text-left transition-all duration-300 hover:border-blue-500/50 hover:bg-slate-800/80 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-1"
+              className="flex items-center justify-center gap-2 min-w-[10rem] transition-all"
+              style={{
+                backgroundColor: 'transparent',
+                color: 'var(--color-text-primary)',
+                borderRadius: '8px',
+                padding: '14px 28px',
+                fontWeight: 600,
+                fontSize: '1rem',
+                border: '1px solid var(--color-border)',
+                cursor: 'pointer',
+                fontFamily: 'var(--font-body)',
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.backgroundColor = 'var(--color-surface-muted)';
+                e.currentTarget.style.transform = 'translateY(-1px)';
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
             >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-blue-500/10 to-transparent rounded-bl-full" />
-              <div className="relative">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center mb-5 shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/40 transition-shadow">
-                  <Stethoscope className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-white mb-2">Doctor Dashboard</h3>
-                <p className="text-sm text-slate-400 mb-6 leading-relaxed">
-                  Dual-stream consultation, AI-assisted diagnosis, vitals monitoring, and prescription management for physicians.
-                </p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {['Dual Stream', 'AI Analysis', 'Prescriptions'].map(tag => (
-                    <span key={tag} className="text-[10px] font-medium px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2 text-blue-400 group-hover:gap-3 transition-all">
-                  <span className="text-sm font-semibold">Open Dashboard</span>
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </div>
+              {t.hero.ctaDoctor}
             </button>
           </div>
+        </div>
 
-          {/* Feature highlights */}
-          <div className="flex flex-wrap justify-center gap-8 mt-12 animate-slide-up" style={{ animationDelay: '0.4s' }}>
+        {/* Hero visual — IoT device + dual-cam UI illustration */}
+        <div className="flex-1 w-full flex justify-center lg:justify-end">
+          <img
+            src="/images/hero-device.jpg"
+            alt="PHMDS IoT vitals device connected to a laptop showing dual camera feeds and live vitals"
+            className="w-full max-w-xl rounded-2xl"
+            style={{
+              border: '1px solid var(--color-border)',
+              boxShadow: '0 4px 24px 0 rgba(27,58,52,0.08)',
+            }}
+          />
+        </div>
+      </section>
+
+      {/* ── Features Section ───────────────────────────────────────────────── */}
+      <section
+        id="features"
+        className="py-24"
+        style={{ backgroundColor: 'var(--color-surface)' }}
+      >
+        <div className="max-w-5xl mx-auto px-6">
+          {/* Section heading — left-aligned, short accent rule, no centered decorative bar */}
+          <div className="mb-16">
+            <div
+              className="w-8 h-0.5 mb-4"
+              style={{ backgroundColor: 'var(--color-accent)' }}
+              aria-hidden="true"
+            />
+            <h2
+              className="text-3xl font-semibold"
+              style={{
+                fontFamily: 'var(--font-heading)',
+                color: 'var(--color-text-primary)',
+              }}
+            >
+              {t.features.sectionHeading}
+            </h2>
+          </div>
+
+          {/* ── Tier 1: Technical differentiators — full-row layout, no card chrome ── */}
+          <div className="flex flex-col gap-0">
+            {/* Dual-Stream WebRTC */}
+            <div
+              className="flex flex-col md:flex-row items-start gap-10 py-12"
+              style={{ borderBottom: '1px solid var(--color-border)' }}
+            >
+              <div
+                className="flex items-center justify-center shrink-0 w-16 h-16 rounded-xl"
+                style={{
+                  backgroundColor: 'var(--color-surface-muted)',
+                  border: '1px solid var(--color-border)',
+                }}
+                aria-hidden="true"
+              >
+                <Video className="w-7 h-7" style={{ color: 'var(--color-text-primary)' }} />
+              </div>
+              <div className="flex flex-col gap-3">
+                <h3
+                  className="text-xl font-semibold"
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    color: 'var(--color-text-primary)',
+                  }}
+                >
+                  {t.features.tier1.webrtc.heading}
+                </h3>
+                <p
+                  className="text-base leading-relaxed max-w-prose"
+                  style={{ color: 'var(--color-text-muted)' }}
+                >
+                  {t.features.tier1.webrtc.description}
+                </p>
+              </div>
+            </div>
+
+            {/* Live Vitals */}
+            <div className="flex flex-col md:flex-row items-start gap-10 py-12">
+              <div
+                className="flex items-center justify-center shrink-0 w-16 h-16 rounded-xl"
+                style={{
+                  backgroundColor: 'var(--color-surface-muted)',
+                  border: '1px solid var(--color-border)',
+                }}
+                aria-hidden="true"
+              >
+                <Activity className="w-7 h-7" style={{ color: 'var(--color-text-primary)' }} />
+              </div>
+              <div className="flex flex-col gap-3">
+                <h3
+                  className="text-xl font-semibold"
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    color: 'var(--color-text-primary)',
+                  }}
+                >
+                  {t.features.tier1.vitals.heading}
+                </h3>
+                <p
+                  className="text-base leading-relaxed max-w-prose"
+                  style={{ color: 'var(--color-text-muted)' }}
+                >
+                  {t.features.tier1.vitals.description}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Tier 2: Supporting features — 2-column list, no card chrome ── */}
+          <div
+            className="mt-4 pt-12 grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-10"
+            style={{ borderTop: '1px solid var(--color-border)' }}
+          >
             {[
-              { icon: <Brain className="w-4 h-4" />, label: 'YOLO AI Analysis' },
-              { icon: <Wifi className="w-4 h-4" />, label: 'IoT Vitals' },
-              { icon: <Activity className="w-4 h-4" />, label: 'Sensor Trust Score' },
-              { icon: <Shield className="w-4 h-4" />, label: 'Edge Computing' },
-            ].map(f => (
-              <div key={f.label} className="flex items-center gap-2 text-slate-500">
-                {f.icon}
-                <span className="text-xs font-medium">{f.label}</span>
+              { icon: <FileText className="w-5 h-5" />, ...t.features.tier2.intake },
+              { icon: <Wifi className="w-5 h-5" />, ...t.features.tier2.rural },
+              { icon: <Bot className="w-5 h-5" />, ...t.features.tier2.ai },
+              { icon: <FilePlus className="w-5 h-5" />, ...t.features.tier2.rx },
+            ].map((item, i) => (
+              <div key={i} className="flex gap-4">
+                <div
+                  className="shrink-0 mt-0.5"
+                  style={{ color: 'var(--color-text-muted)' }}
+                  aria-hidden="true"
+                >
+                  {item.icon}
+                </div>
+                <div>
+                  <h4
+                    className="font-semibold text-sm mb-1"
+                    style={{
+                      color: 'var(--color-text-primary)',
+                      fontFamily: 'var(--font-body)',
+                    }}
+                  >
+                    {item.heading}
+                  </h4>
+                  <p
+                    className="text-sm leading-relaxed"
+                    style={{ color: 'var(--color-text-muted)' }}
+                  >
+                    {item.description}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
-        </main>
+        </div>
+      </section>
 
-        {/* Footer */}
-        <footer className="text-center py-4 text-xs text-slate-600">
-          PHMDS v1.0 — Primary Healthcare Medical Decision Support System
-        </footer>
-      </div>
+      {/* ── How It Works ───────────────────────────────────────────────────── */}
+      <section
+        id="how-it-works"
+        className="py-24"
+        style={{ backgroundColor: 'var(--color-bg)' }}
+      >
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="mb-16">
+            <div
+              className="w-8 h-0.5 mb-4"
+              style={{ backgroundColor: 'var(--color-accent)' }}
+              aria-hidden="true"
+            />
+            <h2
+              className="text-3xl font-semibold"
+              style={{
+                fontFamily: 'var(--font-heading)',
+                color: 'var(--color-text-primary)',
+              }}
+            >
+              {t.howItWorks.sectionHeading}
+            </h2>
+          </div>
+
+          <div className="relative flex flex-col md:flex-row justify-between items-start md:items-start gap-8 md:gap-4">
+            {/* Connector line between steps */}
+            <div
+              className="hidden md:block absolute top-5 left-[8%] right-[8%] h-px -z-0"
+              style={{ backgroundColor: 'var(--color-border)' }}
+              aria-hidden="true"
+            />
+
+            {t.howItWorks.steps.map((step) => (
+              <div
+                key={step.num}
+                className="flex flex-row md:flex-col items-start md:items-center md:text-center gap-5 md:gap-4 flex-1 relative z-10"
+              >
+                {/* Number circle — accent outline on bg, no neon glow */}
+                <div
+                  className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-semibold text-base"
+                  style={{
+                    backgroundColor: 'var(--color-bg)',
+                    border: '2px solid var(--color-accent)',
+                    color: 'var(--color-accent)',
+                    fontFamily: 'var(--font-body)',
+                  }}
+                  aria-label={`Step ${step.num}`}
+                >
+                  {step.num}
+                </div>
+                <div className="text-left md:text-center max-w-[12rem]">
+                  <h4
+                    className="font-semibold text-base mb-2"
+                    style={{
+                      color: 'var(--color-text-primary)',
+                      fontFamily: 'var(--font-body)',
+                    }}
+                  >
+                    {step.title}
+                  </h4>
+                  <p
+                    className="text-sm leading-relaxed"
+                    style={{ color: 'var(--color-text-muted)' }}
+                  >
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Stats / Impact ─────────────────────────────────────────────────── */}
+      {/*
+       * TODO: Confirm these figures are real pilot data before presenting to the
+       * review committee. Currently labeled as "Pilot estimates" in the UI.
+       * If confirmed, remove the footnote.
+       */}
+      <section
+        id="impact"
+        className="py-16"
+        style={{ backgroundColor: 'var(--color-surface-muted)' }}
+      >
+        <div className="max-w-5xl mx-auto px-6">
+          <div
+            className="grid grid-cols-1 md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x"
+            style={{ borderColor: 'var(--color-border)' }}
+          >
+            {t.stats.items.map((item, i) => (
+              <div
+                key={i}
+                className="py-10 px-6 text-center"
+                style={{
+                  borderColor: 'var(--color-border)',
+                }}
+              >
+                <div
+                  className="text-4xl lg:text-5xl font-bold mb-2 tracking-tight"
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    color: 'var(--color-text-primary)',
+                  }}
+                >
+                  {item.value}
+                </div>
+                <div
+                  className="text-sm font-medium"
+                  style={{ color: 'var(--color-accent)' }}
+                >
+                  {item.label}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Footnote — visible qualification of pilot status */}
+          <p
+            className="text-center text-xs mt-6"
+            style={{ color: 'var(--color-text-muted)' }}
+          >
+            {t.stats.footnote}
+          </p>
+        </div>
+      </section>
+
+      {/* ── Footer ─────────────────────────────────────────────────────────── */}
+      <footer
+        className="py-12 px-6"
+        style={{
+          backgroundColor: 'var(--color-surface)',
+          borderTop: '1px solid var(--color-border)',
+        }}
+      >
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+          {/* Attribution */}
+          <div className="flex flex-col gap-1">
+            <span
+              className="font-semibold text-base"
+              style={{
+                color: 'var(--color-text-primary)',
+                fontFamily: 'var(--font-heading)',
+              }}
+            >
+              PHMDS
+            </span>
+            <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+              {t.footer.attribution}
+            </span>
+            <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+              {t.footer.university}
+            </span>
+          </div>
+
+          {/* Links */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-8">
+            {/* Onboarding videos — placeholder until video URLs are ready */}
+            <a
+              href="#onboarding-videos"
+              className="text-sm font-medium flex items-center gap-1.5 transition-colors"
+              style={{ color: 'var(--color-text-muted)' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'var(--color-text-primary)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'var(--color-text-muted)')}
+            >
+              {t.footer.onboardingLink}
+            </a>
+            <a
+              href={`mailto:${t.footer.contact}`}
+              className="text-sm font-medium flex items-center gap-1.5 transition-colors"
+              style={{ color: 'var(--color-text-muted)' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'var(--color-text-primary)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'var(--color-text-muted)')}
+            >
+              <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+              {t.footer.contact}
+            </a>
+          </div>
+
+          {/* Copyright */}
+          <div className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+            {t.footer.copyright}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

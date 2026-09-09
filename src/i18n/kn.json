@@ -1,0 +1,93 @@
+{
+  "_meta": {
+    "locale": "kn",
+    "status": "stub — English fallback values used",
+    "notes": "TODO: All values below need translation by a native Kannada speaker. Do NOT machine-translate. CTA verbs are marked HUMAN_REVIEW_REQUIRED and must not ship translated without native review. Kannada strings are typically 20-40% longer than English equivalents — ensure layout reflows rather than clipping before enabling this locale."
+  },
+  "nav": {
+    "wordmark": "PHMDS",
+    "features": "Features",
+    "howItWorks": "How it works",
+    "impact": "Impact",
+    "login": "Log in",
+    "langSelector": "EN · हिन्दी · ಕನ್ನಡ"
+  },
+  "hero": {
+    "headline": "Bringing a doctor's consultation to villages that don't have one.",
+    "body": "PHMDS connects rural ASHA workers and patients with specialist doctors through live vitals monitoring, AI-assisted intake, and dual-stream secure video.",
+    "ctaPatient": "I'm a patient",
+    "ctaDoctor": "I'm a doctor"
+  },
+  "features": {
+    "sectionHeading": "What the system does",
+    "tier1": {
+      "webrtc": {
+        "heading": "Dual-Stream WebRTC",
+        "description": "Two simultaneous video channels — one for the patient's face, one for a dermatoscope or wound camera — so the doctor sees both views without switching feeds. Designed for 3G-range connections with adaptive bitrate."
+      },
+      "vitals": {
+        "heading": "Live Vitals from IoT Devices",
+        "description": "A 3D-printed edge device captures SpO₂, heart rate, temperature, and ECG waveform in real time. Values appear on the doctor's panel before and during the call, not entered manually."
+      }
+    },
+    "tier2": {
+      "intake": {
+        "heading": "Smart Intake",
+        "description": "AI-generated symptom questions, answered by the patient before the call, surfaced to the doctor in a structured summary."
+      },
+      "rural": {
+        "heading": "Rural-Optimised Connectivity",
+        "description": "Adaptive video compression and offline-tolerant edge processing for low-bandwidth village networks."
+      },
+      "ai": {
+        "heading": "Clinical AI Assistant",
+        "description": "Real-time differential suggestions and drug-interaction checks shown alongside the consultation, not interrupting it."
+      },
+      "rx": {
+        "heading": "E-Prescriptions",
+        "description": "Signed digital prescriptions generated at the end of each consult, sent to the patient and logged in the system."
+      }
+    }
+  },
+  "howItWorks": {
+    "sectionHeading": "How it works",
+    "steps": [
+      {
+        "num": 1,
+        "title": "Check In",
+        "desc": "Patient arrives at the ASHA clinic. ASHA worker registers them and starts the IoT vitals capture — SpO₂, ECG, temperature — without a doctor present yet."
+      },
+      {
+        "num": 2,
+        "title": "AI Intake",
+        "desc": "Dynamic symptom questions are generated for this specific patient and answered locally. The doctor receives a structured intake summary before the call starts."
+      },
+      {
+        "num": 3,
+        "title": "Consult",
+        "desc": "Specialist doctor joins via dual-stream video. Live vitals and the patient's camera feed appear side by side. Consultation is recorded with consent."
+      },
+      {
+        "num": 4,
+        "title": "Prescribe",
+        "desc": "Doctor issues a signed digital prescription in-app. It is logged, sent to the patient, and available for any follow-up visit."
+      }
+    ]
+  },
+  "stats": {
+    "sectionId": "impact",
+    "footnote": "Pilot estimates — figures to be updated post-deployment.",
+    "items": [
+      { "value": "1,200+", "label": "Patients served" },
+      { "value": "40+",    "label": "Specialist doctors" },
+      { "value": "12",     "label": "Rural clinics" }
+    ]
+  },
+  "footer": {
+    "attribution": "A capstone project by Team PHMDS",
+    "university": "PES University, Bengaluru",
+    "contact": "phmds-capstone@pes.edu",
+    "onboardingLink": "Onboarding videos",
+    "copyright": "© 2026 PHMDS. All rights reserved."
+  }
+}
