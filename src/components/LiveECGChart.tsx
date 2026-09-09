@@ -28,6 +28,21 @@ export default function LiveECGChart({ className = "" }: LiveECGChartProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const parent = canvas.parentElement;
+    if (!parent) return;
+
+    // Make canvas resolution match display size dynamically
+    const resizeCanvas = () => {
+      if (canvas.width !== parent.clientWidth) canvas.width = parent.clientWidth;
+      if (canvas.height !== parent.clientHeight) canvas.height = parent.clientHeight;
+    };
+    
+    resizeCanvas();
+    const observer = new ResizeObserver(() => {
+      resizeCanvas();
+    });
+    observer.observe(parent);
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -116,25 +131,58 @@ export default function LiveECGChart({ className = "" }: LiveECGChartProps) {
       ctx.fillStyle = "#34d399"; // emerald-400
       ctx.fill();
 
+      // Draw dynamic max/min labels to show dynamic scaling (moved down to avoid overlap)
+      ctx.fillStyle = "rgba(148, 163, 184, 0.7)"; // slate-400
+      ctx.font = "10px monospace";
+      ctx.fillText(`${max.toFixed(1)}mV`, 10, 35);
+      ctx.fillText(`${min.toFixed(1)}mV`, 10, canvas.height - 15);
+
       animationId = requestAnimationFrame(draw);
     };
 
     draw();
 
-    return () => cancelAnimationFrame(animationId);
+    return () => {
+      cancelAnimationFrame(animationId);
+      observer.disconnect();
+    };
   }, []);
 
+  const handleSaveECG = () => {
+    // In a real app, this would capture the canvas as an image and save it to the DB or trigger a download
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const link = document.createElement("a");
+      link.download = `ECG_Snapshot_${new Date().toISOString()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+  };
+
   return (
-    <div className={`relative bg-slate-950 rounded-xl border border-slate-800 overflow-hidden ${className}`}>
+    <div className={`relative bg-slate-950 rounded-xl border border-slate-800 overflow-visible group ${className}`}>
       <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
-        <Activity className="w-4 h-4 text-emerald-500" />
+        <Activity className="w-4 h-4 text-emerald-500 group-hover:animate-pulse" />
         <span className="text-xs font-bold text-emerald-500 tracking-wider">LIVE ECG</span>
       </div>
+      
+      {/* Floating Save Button - visible on hover */}
+      <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <button 
+           onClick={handleSaveECG}
+           className="bg-emerald-600/90 hover:bg-emerald-500 text-white text-[10px] font-bold py-1.5 px-3 rounded-lg flex items-center gap-1.5 shadow-lg backdrop-blur-sm transition-transform active:scale-95 cursor-pointer"
+        >
+          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export ECG
+        </button>
+      </div>
+
+      {/* Ensure canvas is absolutely positioned to strictly follow the wrapper size without pushing it */}
       <canvas
         ref={canvasRef}
-        width={800}
-        height={200}
-        className="w-full h-full object-fill"
+        className="absolute inset-0 w-full h-full object-fill rounded-xl"
       />
     </div>
   );

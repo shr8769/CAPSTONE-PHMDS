@@ -1,0 +1,522 @@
+src\components\Doctorportal.tsx:      <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 text-slate-100">
+src\components\Doctorportal.tsx:        <Card className="p-8 max-w-md w-full bg-slate-900 border border-slate-800 shadow-2xl rounded-2xl space-y-6">
+src\components\Doctorportal.tsx:          <div className="text-center space-y-2">
+src\components\Doctorportal.tsx:            <div className="h-14 w-14 rounded-2xl bg-teal-500/10 border border-teal-500/30 text-teal-400 flex items-center justify-center mx-auto mb-3 shadow-inner">
+src\components\Doctorportal.tsx:            <h2 className="text-lg font-bold text-slate-100 tracking-tight">Tele-Dermatology Medical Console</h2>
+src\components\Doctorportal.tsx:            <p className="text-xs text-slate-400 leading-relaxed">
+src\components\Doctorportal.tsx:              <Activity className="h-6 w-6 text-teal-400 animate-spin" />
+src\components\Doctorportal.tsx:              <span className="text-xs font-semibold text-slate-400">Verifying Medical Credentials & Licensing...</span>
+src\components\Doctorportal.tsx:                <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
+src\components\Doctorportal.tsx:                  className="w-full text-center tracking-widest uppercase font-mono bg-slate-950 border border-slate-700 text-sm font-bold text-teal-400 rounded-xl p-3.5 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none transition"
+src\components\Doctorportal.tsx:              <Button onClick={verifyDoctorCredentials} className="w-full bg-teal-600 hover:bg-teal-500 py-3.5 font-bold rounded-xl text-xs flex items-center justify-center gap-2 text-white shadow-md">
+src\components\Doctorportal.tsx:              <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+src\components\Doctorportal.tsx:                <span className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> HIPAA / DISHA Compliant</span>
+src\components\Doctorportal.tsx:                <span className="font-mono text-slate-600">v3.8.2</span>
+src\components\Doctorportal.tsx:    <div className="h-[calc(100vh-56px)] flex flex-col bg-slate-950 text-slate-100 overflow-hidden font-sans">
+src\components\Doctorportal.tsx:      <header className="h-12 shrink-0 border-b border-slate-800/80 bg-slate-900/90 px-4 flex items-center justify-between backdrop-blur-md z-10">
+src\components\Doctorportal.tsx:          <div className="h-7 w-7 rounded-lg bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400">
+src\components\Doctorportal.tsx:              <span className="text-xs font-bold text-slate-100">{currentDoctor.name}</span>
+src\components\Doctorportal.tsx:              <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-mono border border-slate-700">
+src\components\Doctorportal.tsx:            <p className="text-[10px] text-slate-400">{currentDoctor.specialty || "Dermatology"} • Tele-PHMDS Primary Workstation</p>
+src\components\Doctorportal.tsx:            <div className="flex items-center gap-2 px-2.5 py-1 bg-rose-500/10 border border-rose-500/30 rounded-lg">
+src\components\Doctorportal.tsx:              <div className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+src\components\Doctorportal.tsx:              <span className="text-[11px] font-mono font-bold text-rose-300">Live Encounter: {formatTimer(sessionTimer)}</span>
+src\components\Doctorportal.tsx:          <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/60">
+src\components\Doctorportal.tsx:            <Wifi className="w-3.5 h-3.5 text-emerald-400" />
+src\components\Doctorportal.tsx:            <span className="text-slate-600">•</span>
+src\components\Doctorportal.tsx:            <span className="text-emerald-400 font-semibold">WebRTC 1080p</span>
+src\components\Doctorportal.tsx:          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+src\components\Doctorportal.tsx:            <Lock className="w-3.5 h-3.5 text-slate-500" />
+src\components\Doctorportal.tsx:            <span className="text-[10px] text-slate-400">E2E Encrypted</span>
+src\components\Doctorportal.tsx:        <aside className="w-[300px] shrink-0 border-r border-slate-800/80 flex flex-col bg-slate-900/60 doctor-sidebar overflow-hidden">
+src\components\Doctorportal.tsx:            <div className="p-3.5 border-b border-slate-800/80 bg-teal-950/20">
+src\components\Doctorportal.tsx:                <span className="text-[10px] font-bold text-teal-400 uppercase tracking-wider flex items-center gap-1.5">
+src\components\Doctorportal.tsx:                  <User className="w-3.5 h-3.5 text-teal-400" /> Active EMR Chart
+src\components\Doctorportal.tsx:                <Badge variant="outline" className="text-[9px] border-emerald-500/40 text-emerald-400 bg-emerald-500/10 px-1.5 py-0">
+src\components\Doctorportal.tsx:                  <p className="text-xs font-bold text-slate-100">{activeConsultation.patient?.name || activeConsultation.patientName || "Test Patient (OCR Demo)"}</p>
+src\components\Doctorportal.tsx:                  <p className="text-[11px] text-slate-400">
+src\components\Doctorportal.tsx:                  <p className="text-[10px] font-mono text-teal-400 mt-1">
+src\components\Doctorportal.tsx:                <div className="grid grid-cols-2 gap-1.5 text-[10px] bg-slate-950/60 p-2 rounded-lg border border-slate-800">
+src\components\Doctorportal.tsx:                    <span className="text-slate-500">BP:</span>
+src\components\Doctorportal.tsx:                    <span className="font-mono font-semibold text-slate-300">{activeConsultation.patient?.bp || "120/80"}</span>
+src\components\Doctorportal.tsx:                    <span className="text-slate-500">SpO2:</span>
+src\components\Doctorportal.tsx:                    <span className="font-mono font-semibold text-emerald-400">{activeConsultation.patient?.spo2 || "99%"}</span>
+src\components\Doctorportal.tsx:                    <span className="text-slate-500">Pulse:</span>
+src\components\Doctorportal.tsx:                    <span className="font-mono font-semibold text-slate-300">{activeConsultation.patient?.pulse || "76 bpm"}</span>
+src\components\Doctorportal.tsx:                    <span className="text-slate-500">Temp:</span>
+src\components\Doctorportal.tsx:                    <span className="font-mono font-semibold text-slate-300">{activeConsultation.patient?.temp || "98.4 °F"}</span>
+src\components\Doctorportal.tsx:                      <span key={s} className="text-[9px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">
+src\components\Doctorportal.tsx:                    className="flex-1 text-[10px] h-7 border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300"
+src\components\Doctorportal.tsx:                      className="flex-1 text-[10px] h-7 bg-rose-600 hover:bg-rose-500 text-white font-medium"
+src\components\Doctorportal.tsx:            <div className="p-3.5 border-b border-slate-800/80 bg-slate-900/40">
+src\components\Doctorportal.tsx:              <div className="flex items-center gap-2 text-slate-400 text-xs">
+src\components\Doctorportal.tsx:                <User className="w-4 h-4 text-slate-500" />
+src\components\Doctorportal.tsx:              <p className="text-[11px] text-slate-500 mt-1">Accept a request below to load patient EHR and vital telemetry.</p>
+src\components\Doctorportal.tsx:              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+src\components\Doctorportal.tsx:                className="w-full bg-slate-950 border border-slate-800 text-xs rounded-lg pl-8 pr-3 py-1.5 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-teal-500"
+src\components\Doctorportal.tsx:                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+src\components\Doctorportal.tsx:                  <ClipboardList className="h-3.5 w-3.5 text-teal-400" /> Incoming Triage ({filteredQueue.length})
+src\components\Doctorportal.tsx:                <span className="text-[9px] px-1.5 py-0.2 rounded bg-teal-500/10 text-teal-400 border border-teal-500/20 font-bold">
+src\components\Doctorportal.tsx:                <div className="text-center py-6 px-2 space-y-2 border border-dashed border-slate-800 rounded-xl bg-slate-950/40">
+src\components\Doctorportal.tsx:                  <Activity className="h-5 w-5 text-slate-600 mx-auto animate-pulse" />
+src\components\Doctorportal.tsx:                  <p className="text-[11px] text-slate-400 font-medium">No incoming consultations</p>
+src\components\Doctorportal.tsx:                  <p className="text-[9px] text-slate-600">Waiting for patient triage from rural health kiosks...</p>
+src\components\Doctorportal.tsx:                      className="p-3 border border-slate-800 hover:border-teal-500/40 bg-slate-900/80 rounded-xl transition space-y-2"
+src\components\Doctorportal.tsx:                          <p className="font-semibold text-slate-100 text-xs">{item.patientName || "Patient Encounter"}</p>
+src\components\Doctorportal.tsx:                          <p className="text-[10px] text-slate-400 mt-0.5">
+src\components\Doctorportal.tsx:                        <Badge variant="info" className="text-[8px] px-1.5 py-0 font-bold bg-teal-500/10 text-teal-300 border-teal-500/30">
+src\components\Doctorportal.tsx:                            <span key={s} className="text-[8px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">
+src\components\Doctorportal.tsx:                          className="flex-1 bg-teal-600 hover:bg-teal-500 text-white text-[10px] h-7 font-semibold rounded-lg flex items-center justify-center gap-1 shadow-sm"
+src\components\Doctorportal.tsx:                          className="border-slate-700 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 text-[10px] h-7 px-2"
+src\components\Doctorportal.tsx:                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+src\components\Doctorportal.tsx:                  <Activity className="h-4 w-4 text-slate-500 animate-spin" />
+src\components\Doctorportal.tsx:                <p className="text-[10px] text-slate-500 italic py-2">No completed encounters recorded today.</p>
+src\components\Doctorportal.tsx:                    <div key={item.id} className="p-2 border border-slate-800/80 rounded-lg text-xs bg-slate-950/40 flex justify-between items-center">
+src\components\Doctorportal.tsx:                        <p className="font-medium text-slate-300 text-[11px]">{item.patientName || "Completed Patient"}</p>
+src\components\Doctorportal.tsx:                        <p className="text-[9px] text-slate-500">{item.patientVillage || "CHC Center"}</p>
+src\components\Doctorportal.tsx:                      <Badge variant="outline" className="text-[8px] border-slate-700 text-slate-400">
+src\components\Doctorportal.tsx:        <main className="flex-1 min-w-0 flex flex-col bg-slate-950 relative overflow-hidden">
+src\components\Doctorportal.tsx:            <div className="h-full flex flex-col relative bg-slate-950 animate-crossfade-in">
+src\components\Doctorportal.tsx:              <div className="h-10 border-b border-slate-800 px-4 flex items-center justify-between bg-slate-900/60 z-10">
+src\components\Doctorportal.tsx:                  <span className="text-[11px] font-bold text-slate-200 flex items-center gap-1.5 uppercase tracking-wider">
+src\components\Doctorportal.tsx:                    <Camera className="w-3.5 h-3.5 text-teal-400" />
+src\components\Doctorportal.tsx:                  <div className="h-4 w-px bg-slate-800 mx-1" />
+src\components\Doctorportal.tsx:                  <div className="flex bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-[10px]">
+src\components\Doctorportal.tsx:                        cameraSource === "ai-macro" ? "bg-teal-500/20 text-teal-300 font-bold" : "text-slate-400 hover:text-slate-200"
+src\components\Doctorportal.tsx:                        cameraSource === "patient-cam" ? "bg-teal-500/20 text-teal-300 font-bold" : "text-slate-400 hover:text-slate-200"
+src\components\Doctorportal.tsx:                    className={`px-2 py-1 rounded text-[10px] font-mono border transition flex items-center gap-1 cursor-pointer ${
+src\components\Doctorportal.tsx:                      zoomLevel > 1 ? "bg-teal-500/20 border-teal-500/40 text-teal-300" : "bg-slate-900 border-slate-800 text-slate-400"
+src\components\Doctorportal.tsx:                      showGrid ? "bg-teal-500/20 border-teal-500/40 text-teal-300" : "bg-slate-900 border-slate-800 text-slate-400"
+src\components\Doctorportal.tsx:                      highContrast ? "bg-amber-500/20 border-amber-500/40 text-amber-300" : "bg-slate-900 border-slate-800 text-slate-400"
+src\components\Doctorportal.tsx:                    className={`px-2 py-1 rounded text-[10px] font-semibold border transition cursor-pointer ${
+src\components\Doctorportal.tsx:                      frozenFrame ? "bg-rose-500/20 border-rose-500/40 text-rose-300" : "bg-slate-900 border-slate-800 text-slate-400"
+src\components\Doctorportal.tsx:              <div className="flex-1 relative bg-slate-950 overflow-hidden flex items-center justify-center">
+src\components\Doctorportal.tsx:                  <div className="w-[85%] h-[80%] rounded-2xl bg-gradient-to-br from-amber-950/20 via-slate-900 to-slate-950 border border-slate-800/80 flex items-center justify-center relative shadow-2xl overflow-hidden">
+src\components\Doctorportal.tsx:                    <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px]" />
+src\components\Doctorportal.tsx:                    <div className="w-56 h-44 rounded-[40%] bg-gradient-to-tr from-rose-900/40 via-amber-800/30 to-rose-700/20 blur-sm relative">
+src\components\Doctorportal.tsx:                      <div className="absolute inset-4 rounded-[35%] bg-rose-800/30 blur-xs" />
+src\components\Doctorportal.tsx:                      <div className="absolute -top-6 left-0 bg-teal-500 text-slate-950 px-2 py-0.5 rounded font-mono font-bold text-[10px] flex items-center gap-1.5 shadow">
+src\components\Doctorportal.tsx:                        <span className="bg-slate-950 text-teal-300 px-1 rounded text-[9px]">88.4%</span>
+src\components\Doctorportal.tsx:                    <div className="absolute top-4 left-4 bg-slate-950/80 border border-slate-800 px-3 py-1 rounded-lg text-[10px] text-slate-300 font-medium">
+src\components\Doctorportal.tsx:                      Site: <span className="text-teal-400 font-bold">Left Volar Forearm</span>
+src\components\Doctorportal.tsx:                    <div className="absolute top-4 right-4 flex items-center gap-2 bg-slate-950/80 border border-slate-800 px-3 py-1 rounded-lg text-[10px]">
+src\components\Doctorportal.tsx:                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+src\components\Doctorportal.tsx:                      <span className="text-slate-300 font-mono">YOLOv8-Derm Edge Model</span>
+src\components\Doctorportal.tsx:                <div className="absolute bottom-24 right-6 w-44 h-32 rounded-xl bg-slate-900 border-2 border-slate-700 shadow-2xl overflow-hidden z-20">
+src\components\Doctorportal.tsx:                  <div className="w-full h-full flex flex-col items-center justify-center bg-slate-800 text-slate-400 text-center p-2">
+src\components\Doctorportal.tsx:                    <User className="w-8 h-8 text-slate-500 mb-1" />
+src\components\Doctorportal.tsx:                    <p className="text-[10px] font-bold text-slate-200 truncate w-full">
+src\components\Doctorportal.tsx:                    <p className="text-[8px] text-emerald-400 flex items-center gap-1 mt-0.5">
+src\components\Doctorportal.tsx:                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Live Tele-Link
+src\components\Doctorportal.tsx:              <div className="h-28 border-t border-slate-800 bg-slate-900/90 p-3.5 px-6 grid grid-cols-3 gap-6 items-center z-10">
+src\components\Doctorportal.tsx:                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+src\components\Doctorportal.tsx:                    <span className="text-[10px] font-mono text-teal-400 font-bold">ICD-10: L20.9</span>
+src\components\Doctorportal.tsx:                      <div className="flex justify-between text-[10px] mb-0.5">
+src\components\Doctorportal.tsx:                        <span className="text-slate-200 font-medium">Atopic Dermatitis (Eczema)</span>
+src\components\Doctorportal.tsx:                        <span className="text-teal-400 font-bold font-mono">88%</span>
+src\components\Doctorportal.tsx:                      <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+src\components\Doctorportal.tsx:                        <div className="h-full rounded-full bg-teal-500" style={{ width: "88%" }} />
+src\components\Doctorportal.tsx:                      <div className="flex justify-between text-[10px] mb-0.5">
+src\components\Doctorportal.tsx:                        <span className="text-slate-400">Contact Dermatitis</span>
+src\components\Doctorportal.tsx:                        <span className="text-slate-400 font-mono">9%</span>
+src\components\Doctorportal.tsx:                      <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+src\components\Doctorportal.tsx:                        <div className="h-full rounded-full bg-slate-600" style={{ width: "9%" }} />
+src\components\Doctorportal.tsx:                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
+src\components\Doctorportal.tsx:                  <div className="grid grid-cols-5 gap-1 text-center">
+src\components\Doctorportal.tsx:                    <div className="p-1 rounded bg-slate-950 border border-slate-800">
+src\components\Doctorportal.tsx:                      <span className="text-[9px] font-bold text-slate-500 block">A</span>
+src\components\Doctorportal.tsx:                      <span className="text-[9px] text-emerald-400 font-semibold">Symm</span>
+src\components\Doctorportal.tsx:                    <div className="p-1 rounded bg-slate-950 border border-slate-800">
+src\components\Doctorportal.tsx:                      <span className="text-[9px] font-bold text-slate-500 block">B</span>
+src\components\Doctorportal.tsx:                      <span className="text-[9px] text-emerald-400 font-semibold">Reg</span>
+src\components\Doctorportal.tsx:                    <div className="p-1 rounded bg-slate-950 border border-slate-800">
+src\components\Doctorportal.tsx:                      <span className="text-[9px] font-bold text-slate-500 block">C</span>
+src\components\Doctorportal.tsx:                      <span className="text-[9px] text-amber-400 font-semibold">Diff</span>
+src\components\Doctorportal.tsx:                    <div className="p-1 rounded bg-slate-950 border border-slate-800">
+src\components\Doctorportal.tsx:                      <span className="text-[9px] font-bold text-slate-500 block">D</span>
+src\components\Doctorportal.tsx:                      <span className="text-[9px] text-emerald-400 font-semibold">&lt;6mm</span>
+src\components\Doctorportal.tsx:                    <div className="p-1 rounded bg-slate-950 border border-slate-800">
+src\components\Doctorportal.tsx:                      <span className="text-[9px] font-bold text-slate-500 block">E</span>
+src\components\Doctorportal.tsx:                      <span className="text-[9px] text-emerald-400 font-semibold">Stable</span>
+src\components\Doctorportal.tsx:                    className="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2 px-3.5 rounded-xl flex items-center gap-1.5 shadow"
+src\components\Doctorportal.tsx:                    className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-2 px-3.5 rounded-xl flex items-center gap-1.5 shadow"
+src\components\Doctorportal.tsx:            <div className="h-full bg-slate-950 overflow-hidden" key="vitals">
+src\components\Doctorportal.tsx:            <div className="h-full flex flex-col bg-slate-950 p-6 overflow-y-auto animate-panel-expand" key="prescription">
+src\components\Doctorportal.tsx:                  <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
+src\components\Doctorportal.tsx:                    <Pill className="w-5 h-5 text-blue-400" />
+src\components\Doctorportal.tsx:                  <p className="text-xs text-slate-400 mt-0.5">
+src\components\Doctorportal.tsx:                    Digitally prescribe medication or upload physical prescription scripts for AI text-to-structured Rx extraction.
+src\components\Doctorportal.tsx:                <Badge variant="outline" className="border-blue-500/40 text-blue-400 bg-blue-500/10 px-2.5 py-1 text-xs">
+src\components\Doctorportal.tsx:                    <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+src\components\Doctorportal.tsx:                      <Stethoscope className="w-4 h-4 text-blue-400" /> Digital Prescription Form
+src\components\Doctorportal.tsx:                    <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+src\components\Doctorportal.tsx:                      <Scan className="w-4 h-4 text-amber-400" /> OCR Handwritten Script Scanner
+src\components\Doctorportal.tsx:                    <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
+src\components\Doctorportal.tsx:                          className="border-2 border-dashed border-slate-700 hover:border-amber-500/60 rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition bg-slate-950/40"
+src\components\Doctorportal.tsx:                          <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
+src\components\Doctorportal.tsx:                          <p className="text-xs font-bold text-slate-200">Upload Handwritten Prescription</p>
+src\components\Doctorportal.tsx:                          <p className="text-[11px] text-slate-500 mt-1 max-w-xs">
+src\components\Doctorportal.tsx:                          <Button className="mt-3 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs h-8 px-4 rounded-lg">
+src\components\Doctorportal.tsx:                        <div className="border border-slate-800 rounded-xl p-6 text-center space-y-3 bg-slate-950/60">
+src\components\Doctorportal.tsx:                              <div className="absolute inset-0 bg-teal-500/10 animate-pulse" />
+src\components\Doctorportal.tsx:                              <div className="absolute left-0 right-0 h-0.5 bg-amber-400 animate-scan-line" />
+src\components\Doctorportal.tsx:                          <div className="flex items-center justify-center gap-2 text-xs font-semibold text-amber-300">
+src\components\Doctorportal.tsx:                            <Activity className="w-4 h-4 animate-spin text-amber-400" />
+src\components\Doctorportal.tsx:                          <p className="text-[10px] text-slate-500">Cross-referencing Jan Aushadhi generic pharmaceutical directory...</p>
+src\components\Doctorportal.tsx:                        <div className="border border-red-800 rounded-xl p-6 text-center space-y-3 bg-red-950/20">
+src\components\Doctorportal.tsx:                          <div className="w-10 h-10 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 flex items-center justify-center mx-auto">
+src\components\Doctorportal.tsx:                          <p className="text-xs font-bold text-red-400">OCR Extraction Failed</p>
+src\components\Doctorportal.tsx:                          <p className="text-[11px] text-red-300/80 max-w-xs mx-auto">
+src\components\Doctorportal.tsx:                            className="mt-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs h-8 px-4 rounded-lg"
+src\components\Doctorportal.tsx:                            <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5">
+src\components\Doctorportal.tsx:                              className="text-[10px] h-6 px-2 border-slate-700 text-slate-400 hover:text-white"
+src\components\Doctorportal.tsx:                          <div className="grid grid-cols-2 gap-2 text-xs">
+src\components\Doctorportal.tsx:                            <div className="p-2 rounded bg-slate-900 border border-slate-700">
+src\components\Doctorportal.tsx:                              <span className="text-slate-500 block text-[9px] uppercase tracking-wide">Diagnosis</span>
+src\components\Doctorportal.tsx:                              <span className="text-slate-200 font-semibold">{ocrResult.diagnosis}</span>
+src\components\Doctorportal.tsx:                            <div className="p-2 rounded bg-slate-900 border border-slate-700">
+src\components\Doctorportal.tsx:                              <span className="text-slate-500 block text-[9px] uppercase tracking-wide">Advice</span>
+src\components\Doctorportal.tsx:                              <span className="text-slate-200 font-semibold truncate block" title={ocrResult.advice}>{ocrResult.advice}</span>
+src\components\Doctorportal.tsx:                              <div key={idx} className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
+src\components\Doctorportal.tsx:                                  <span className="text-xs font-bold text-slate-200">{med.name}</span>
+src\components\Doctorportal.tsx:                                  <span className="text-[10px] font-mono text-teal-400">{med.duration}</span>
+src\components\Doctorportal.tsx:                                <div className="flex justify-between text-[10px] text-slate-400">
+src\components\Doctorportal.tsx:                            className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 rounded-lg mt-2"
+src\components\Doctorportal.tsx:                <div className="flex flex-col items-center justify-center py-16 text-center">
+src\components\Doctorportal.tsx:                  <div className="h-14 w-14 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center mb-4 text-slate-500">
+src\components\Doctorportal.tsx:                    <Pill className="h-7 w-7 text-slate-400" />
+src\components\Doctorportal.tsx:                  <p className="text-sm font-semibold text-slate-300">No Patient Encounter Selected</p>
+src\components\Doctorportal.tsx:                  <p className="text-xs text-slate-500 mt-1 max-w-sm mb-6">
+src\components\Doctorportal.tsx:                    className="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs h-8 px-4 rounded-lg"
+src\components\Doctorportal.tsx:          <div className={activePanel === "video" ? "h-full flex flex-col relative bg-slate-950 animate-crossfade-in" : "hidden"} key="video">
+src\components\Doctorportal.tsx:              <div className="w-full max-w-4xl h-full rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl relative overflow-hidden flex flex-col items-center justify-center">
+src\components\Doctorportal.tsx:                  <div className="flex flex-col items-center justify-center text-slate-500">
+src\components\Doctorportal.tsx:                    <Video className="w-10 h-10 text-teal-400 mb-4" />
+src\components\Doctorportal.tsx:                    <h3 className="text-base font-bold text-slate-200">No Consultation Selected</h3>
+src\components\Doctorportal.tsx:        <aside className="w-[300px] shrink-0 border-l border-slate-800/80 flex flex-col bg-slate-900/70 doctor-sidebar overflow-y-auto">
+src\components\Doctorportal.tsx:            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+src\components\Doctorportal.tsx:              className={`w-full rounded-2xl border p-4 text-left transition cursor-pointer ${
+src\components\Doctorportal.tsx:                  ? "bg-rose-500/10 border-rose-500/60 shadow-md ring-1 ring-rose-500/30"
+src\components\Doctorportal.tsx:                  : "bg-slate-900/90 border-slate-800 hover:border-slate-700"
+src\components\Doctorportal.tsx:              className={`w-full rounded-2xl border p-4 text-left transition cursor-pointer ${
+src\components\Doctorportal.tsx:                  ? "bg-blue-500/10 border-blue-500/60 shadow-md ring-1 ring-blue-500/30"
+src\components\Doctorportal.tsx:                  : "bg-slate-900/90 border-slate-800 hover:border-slate-700"
+src\components\Doctorportal.tsx:                    activePanel === "prescription" ? "bg-blue-500 text-white font-bold" : "bg-slate-800 text-blue-400"
+src\components\Doctorportal.tsx:                    <p className="text-xs font-bold text-slate-100">Prescription & OCR</p>
+src\components\Doctorportal.tsx:                    <p className="text-[10px] text-slate-400">Digital Rx + Script Scan</p>
+src\components\Doctorportal.tsx:                <ChevronRight className={`w-4 h-4 transition ${activePanel === "prescription" ? "text-blue-400 rotate-90" : "text-slate-600"}`} />
+src\components\Doctorportal.tsx:              <p className="text-[11px] text-slate-400 leading-relaxed">
+src\components\Doctorportal.tsx:              className={`w-full rounded-2xl border p-4 text-left transition cursor-pointer ${
+src\components\Doctorportal.tsx:                  ? "bg-indigo-500/10 border-indigo-500/60 shadow-md ring-1 ring-indigo-500/30"
+src\components\Doctorportal.tsx:                  : "bg-slate-900/90 border-slate-800 hover:border-slate-700"
+src\components\Doctorportal.tsx:                    activePanel === "video" ? "bg-indigo-500 text-white font-bold" : "bg-slate-800 text-indigo-400"
+src\components\Doctorportal.tsx:                    <p className="text-xs font-bold text-slate-100">Patient Video Feed</p>
+src\components\Doctorportal.tsx:                    <p className="text-[10px] text-slate-400">WebRTC Tele-Link</p>
+src\components\Doctorportal.tsx:                <ChevronRight className={`w-4 h-4 transition ${activePanel === "video" ? "text-indigo-400 rotate-90" : "text-slate-600"}`} />
+src\components\Doctorportal.tsx:              <p className="text-[11px] text-slate-400 leading-relaxed">
+src\components\Doctorportal.tsx:              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
+src\components\Doctorportal.tsx:                <div className="flex items-center justify-center gap-1.5 text-teal-400 font-bold text-xs mb-0.5">
+src\components\Doctorportal.tsx:                <p className="text-[10px] text-slate-500">Select any module above to expand here.</p>
+src\components\Doctorportal.tsx:                className="w-full bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold text-xs py-2.5 rounded-xl border border-slate-700 flex items-center justify-center gap-2 shadow"
+src\components\Doctorportal.tsx:                <Camera className="w-4 h-4 text-teal-400" /> Return to AI Camera View
+src\components\PatientPortal.tsx:          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Patient Portal</h1>
+src\components\PatientPortal.tsx:          <p className="text-sm text-slate-500 font-medium mt-1">
+src\components\PatientPortal.tsx:          <span className="text-[8px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded font-mono mt-1 inline-block">RBAC: patient • own data only</span>
+src\components\PatientPortal.tsx:            <Button variant="outline" onClick={resetFlow} className="text-xs py-1.5 h-8 font-semibold">
+src\components\PatientPortal.tsx:          <Badge variant="outline" className="px-3 py-1 bg-indigo-50 border-indigo-200 text-indigo-700 font-bold uppercase tracking-wider text-[10px]">
+src\components\PatientPortal.tsx:        <Card className="p-8 border border-slate-200 bg-white shadow-xl hover:shadow-2xl transition-all duration-300">
+src\components\PatientPortal.tsx:            <div className="mb-6 p-4 rounded-xl border border-indigo-100 bg-indigo-50/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs animate-slide-up shadow-sm">
+src\components\PatientPortal.tsx:                <MapPin className="h-5 w-5 text-indigo-500 shrink-0 mt-0.5" />
+src\components\PatientPortal.tsx:                  <p className="font-bold text-slate-800">
+src\components\PatientPortal.tsx:                    Running Location: <span className="text-indigo-650 font-extrabold">{weatherData.locationName}</span> (Temp: {weatherData.temp}°C, Humidity: {weatherData.humidity}%)
+src\components\PatientPortal.tsx:                  <p className="text-slate-500 font-medium mt-1">
+src\components\PatientPortal.tsx:                    <span className="font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-150 uppercase text-[9px] mr-1.5">
+src\components\PatientPortal.tsx:                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 text-[10px] uppercase shadow-sm transition active:scale-95 shrink-0 flex items-center gap-1 cursor-pointer"
+src\components\PatientPortal.tsx:          <div className="text-center max-w-2xl mx-auto mb-8">
+src\components\PatientPortal.tsx:            <h2 className="text-2xl font-bold text-slate-900">Consultation Dashboard</h2>
+src\components\PatientPortal.tsx:            <p className="text-slate-500 mt-2 text-sm leading-relaxed">
+src\components\PatientPortal.tsx:              className="group flex flex-col items-center gap-4 rounded-2xl border-2 border-slate-100 bg-white p-8 text-center transition-all duration-300 hover:border-indigo-500 hover:bg-indigo-50/50 hover:shadow-lg"
+src\components\PatientPortal.tsx:              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 transition-transform group-hover:scale-110 shadow-md">
+src\components\PatientPortal.tsx:                <h3 className="text-lg font-bold text-slate-900">New Patient Registration</h3>
+src\components\PatientPortal.tsx:                <p className="mt-2 text-xs text-slate-500 max-w-[200px] leading-normal">
+src\components\PatientPortal.tsx:              <ChevronRight className="h-5 w-5 text-slate-400 mt-2 transition-transform group-hover:translate-x-1" />
+src\components\PatientPortal.tsx:              className="group flex flex-col items-center gap-4 rounded-2xl border-2 border-slate-100 bg-white p-8 text-center transition-all duration-300 hover:border-emerald-500 hover:bg-emerald-50/50 hover:shadow-lg"
+src\components\PatientPortal.tsx:              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 transition-transform group-hover:scale-110 shadow-md">
+src\components\PatientPortal.tsx:                <h3 className="text-lg font-bold text-slate-900">Existing Patient Profile</h3>
+src\components\PatientPortal.tsx:                <p className="mt-2 text-xs text-slate-500 max-w-[200px] leading-normal">
+src\components\PatientPortal.tsx:              <ChevronRight className="h-5 w-5 text-slate-400 mt-2 transition-transform group-hover:translate-x-1" />
+src\components\PatientPortal.tsx:        <Card className="p-8 bg-white border border-slate-200 shadow-xl max-w-xl mx-auto">
+src\components\PatientPortal.tsx:            <div className="p-3 bg-emerald-100 text-emerald-700 rounded-xl">
+src\components\PatientPortal.tsx:              <h2 className="text-xl font-bold text-slate-900">Patient Database Search</h2>
+src\components\PatientPortal.tsx:              <p className="text-xs text-slate-500">Search by ID, Phone, or Aadhaar number</p>
+src\components\PatientPortal.tsx:                className="w-full rounded-xl border border-slate-200 p-4 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all pl-11 shadow-inner"
+src\components\PatientPortal.tsx:              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+src\components\PatientPortal.tsx:              <div className="flex items-start gap-2.5 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium animate-slide-up">
+src\components\PatientPortal.tsx:        <Card className="p-8 bg-white border border-slate-200 shadow-xl max-w-2xl mx-auto">
+src\components\PatientPortal.tsx:            <div className="p-3 bg-indigo-100 text-indigo-700 rounded-xl">
+src\components\PatientPortal.tsx:              <h2 className="text-xl font-bold text-slate-900">Matching Profile Verified</h2>
+src\components\PatientPortal.tsx:              <p className="text-xs text-slate-500 font-medium">Record successfully loaded from PHMDS Local Registry</p>
+src\components\PatientPortal.tsx:          <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 mb-6">
+src\components\PatientPortal.tsx:                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Patient Name</p>
+src\components\PatientPortal.tsx:                <p className="text-lg font-bold text-slate-800 mt-0.5">{matchedPatient.name}</p>
+src\components\PatientPortal.tsx:                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Patient ID</p>
+src\components\PatientPortal.tsx:                <p className="text-sm font-mono font-semibold text-indigo-600 mt-0.5">{matchedPatient.id}</p>
+src\components\PatientPortal.tsx:                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Age & Gender</p>
+src\components\PatientPortal.tsx:                <p className="text-sm font-semibold text-slate-700 mt-0.5">{matchedPatient.age} years • {matchedPatient.gender}</p>
+src\components\PatientPortal.tsx:                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Location</p>
+src\components\PatientPortal.tsx:                <p className="text-sm font-semibold text-slate-700 mt-0.5">{matchedPatient.village}, {matchedPatient.district}</p>
+src\components\PatientPortal.tsx:            <div className="border border-indigo-100 bg-indigo-50/30 rounded-2xl p-5 mb-8">
+src\components\PatientPortal.tsx:              <div className="flex items-center gap-2 text-indigo-800 font-bold text-sm mb-3">
+src\components\PatientPortal.tsx:              <div className="grid gap-3 text-xs sm:grid-cols-2">
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 uppercase font-semibold">Diagnosis:</span>{" "}
+src\components\PatientPortal.tsx:                  <span className="font-bold text-slate-700">{previousConsultation.diagnosis}</span>
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 uppercase font-semibold">Affected Area:</span>{" "}
+src\components\PatientPortal.tsx:                  <span className="font-semibold text-slate-700">{previousConsultation.intake?.bodyParts.join(", ")}</span>
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 uppercase font-semibold">Prescribed Treatment:</span>{" "}
+src\components\PatientPortal.tsx:                      <span key={idx} className="bg-white border border-indigo-100 px-2 py-0.5 rounded text-indigo-700 font-medium">
+src\components\PatientPortal.tsx:            <div className="p-4 bg-slate-100 rounded-xl text-center text-xs text-slate-500 mb-8">
+src\components\PatientPortal.tsx:          <div className="text-center border-t border-slate-200 pt-6">
+src\components\PatientPortal.tsx:            <h3 className="text-base font-bold text-slate-800 mb-4">Did the skin symptoms improve since the last visit?</h3>
+src\components\PatientPortal.tsx:                className="flex flex-col items-center justify-center p-4 rounded-xl border border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50 transition-all font-bold group shadow-sm hover:shadow"
+src\components\PatientPortal.tsx:                <div className="p-2 bg-emerald-100 rounded-full mb-2 text-emerald-600 transition-transform group-hover:scale-110">
+src\components\PatientPortal.tsx:                <span className="text-xs">Yes, Better</span>
+src\components\PatientPortal.tsx:                className="flex flex-col items-center justify-center p-4 rounded-xl border border-amber-200 bg-white text-amber-800 hover:bg-amber-50 transition-all font-bold group shadow-sm hover:shadow"
+src\components\PatientPortal.tsx:                <div className="p-2 bg-amber-100 rounded-full mb-2 text-amber-600 transition-transform group-hover:scale-110">
+src\components\PatientPortal.tsx:                <span className="text-xs">About Same</span>
+src\components\PatientPortal.tsx:                className="flex flex-col items-center justify-center p-4 rounded-xl border border-rose-200 bg-white text-rose-800 hover:bg-rose-50 transition-all font-bold group shadow-sm hover:shadow animate-pulse"
+src\components\PatientPortal.tsx:                <div className="p-2 bg-rose-100 rounded-full mb-2 text-rose-600 transition-transform group-hover:scale-110">
+src\components\PatientPortal.tsx:                <span className="text-xs">No, Worse</span>
+src\components\PatientPortal.tsx:        <Card className="p-8 bg-white border border-slate-200 shadow-xl max-w-xl mx-auto">
+src\components\PatientPortal.tsx:            <div className="p-3 bg-rose-100 text-rose-700 rounded-xl">
+src\components\PatientPortal.tsx:              <h2 className="text-xl font-bold text-slate-900">Contextual Flare-Up Intake</h2>
+src\components\PatientPortal.tsx:              <p className="text-xs text-slate-500">Documenting change in previous eczema condition</p>
+src\components\PatientPortal.tsx:              <label className="block text-sm font-bold text-slate-800 mb-2">Has the rash spread to other body areas?</label>
+src\components\PatientPortal.tsx:                  className={`flex-1 py-2.5 rounded-lg border font-bold text-xs transition-all ${
+src\components\PatientPortal.tsx:                      ? "bg-rose-500 border-rose-600 text-white shadow-md"
+src\components\PatientPortal.tsx:                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+src\components\PatientPortal.tsx:                  className={`flex-1 py-2.5 rounded-lg border font-bold text-xs transition-all ${
+src\components\PatientPortal.tsx:                      ? "bg-slate-800 border-slate-950 text-white shadow-md"
+src\components\PatientPortal.tsx:                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+src\components\PatientPortal.tsx:              <label className="block text-sm font-bold text-slate-800 mb-2">Did previous medication cause skin irritation?</label>
+src\components\PatientPortal.tsx:                  className={`flex-1 py-2.5 rounded-lg border font-bold text-xs transition-all ${
+src\components\PatientPortal.tsx:                      ? "bg-rose-500 border-rose-600 text-white shadow-md"
+src\components\PatientPortal.tsx:                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+src\components\PatientPortal.tsx:                  className={`flex-1 py-2.5 rounded-lg border font-bold text-xs transition-all ${
+src\components\PatientPortal.tsx:                      ? "bg-slate-800 border-slate-950 text-white shadow-md"
+src\components\PatientPortal.tsx:                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+src\components\PatientPortal.tsx:                  className="w-full rounded-lg border border-slate-200 p-3 text-xs focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 animate-slide-up"
+src\components\PatientPortal.tsx:              <label className="block text-sm font-bold text-slate-800 mb-3">Are there any new symptoms developed recently?</label>
+src\components\PatientPortal.tsx:                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold border transition-all ${
+src\components\PatientPortal.tsx:                          ? "bg-rose-55 border-rose-200 text-rose-700 shadow-inner scale-95"
+src\components\PatientPortal.tsx:                          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+src\components\PatientPortal.tsx:        <Card className="p-6 bg-white border border-slate-200 shadow-xl max-w-3xl mx-auto">
+src\components\PatientPortal.tsx:            <div className="p-3 bg-indigo-100 text-indigo-700 rounded-xl">
+src\components\PatientPortal.tsx:              <h2 className="text-xl font-bold text-slate-900">New Patient Registration</h2>
+src\components\PatientPortal.tsx:              <p className="text-xs text-slate-500 font-medium">Record demographic details of incoming patient</p>
+src\components\PatientPortal.tsx:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Patient ID</label>
+src\components\PatientPortal.tsx:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+src\components\PatientPortal.tsx:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Full Name *</label>
+src\components\PatientPortal.tsx:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+src\components\PatientPortal.tsx:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Age (Years) *</label>
+src\components\PatientPortal.tsx:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+src\components\PatientPortal.tsx:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Gender</label>
+src\components\PatientPortal.tsx:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-semibold focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 bg-white transition-all shadow-sm"
+src\components\PatientPortal.tsx:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Contact Number *</label>
+src\components\PatientPortal.tsx:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+src\components\PatientPortal.tsx:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Primary Language *</label>
+src\components\PatientPortal.tsx:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+src\components\PatientPortal.tsx:                <ul className="absolute left-0 right-0 top-full mt-1.5 max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl z-50 py-1.5 divide-y divide-slate-50 animate-slide-up">
+src\components\PatientPortal.tsx:                        className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-indigo-55 hover:text-indigo-700 cursor-pointer transition-colors"
+src\components\PatientPortal.tsx:                    <li className="px-4 py-2.5 text-xs text-slate-400">No language matching "{languageSearch}"</li>
+src\components\PatientPortal.tsx:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Village *</label>
+src\components\PatientPortal.tsx:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+src\components\PatientPortal.tsx:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">District / Town *</label>
+src\components\PatientPortal.tsx:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+src\components\PatientPortal.tsx:        <Card className="p-6 bg-white border border-slate-200 shadow-xl max-w-3xl mx-auto">
+src\components\PatientPortal.tsx:              <h3 className="text-lg font-bold text-slate-900 mb-2">Where is the skin issue located?</h3>
+src\components\PatientPortal.tsx:              <p className="text-xs text-slate-505 mb-6 font-medium">Select all regions where skin lesions, rashes, or irritation are present.</p>
+src\components\PatientPortal.tsx:                          ? "bg-indigo-50 border-indigo-500 text-indigo-750 shadow-md scale-98"
+src\components\PatientPortal.tsx:                          : "bg-white border-slate-100 text-slate-600 hover:border-slate-200 hover:bg-slate-50"
+src\components\PatientPortal.tsx:                      <span className="text-2xl mb-1">
+src\components\PatientPortal.tsx:                      <span className="text-xs">{part}</span>
+src\components\PatientPortal.tsx:                        <div className="absolute top-2 right-2 h-4 w-4 bg-indigo-500 text-white rounded-full flex items-center justify-center text-[10px]">
+src\components\PatientPortal.tsx:              <h3 className="text-lg font-bold text-slate-900 mb-2">How long has the skin condition existed?</h3>
+src\components\PatientPortal.tsx:              <p className="text-xs text-slate-505 mb-6 font-medium">Input duration and select corresponding time unit.</p>
+src\components\PatientPortal.tsx:              <div className="flex flex-col gap-4 max-w-md mx-auto p-4 bg-slate-50 rounded-xl border border-slate-200">
+src\components\PatientPortal.tsx:                    className="flex-1 rounded-xl border border-slate-200 p-3.5 text-sm font-semibold focus:outline-none focus:border-indigo-500 bg-white shadow-inner"
+src\components\PatientPortal.tsx:                    className="w-1/3 rounded-xl border border-slate-200 p-3.5 text-sm font-semibold focus:outline-none focus:border-indigo-500 bg-white shadow-sm"
+src\components\PatientPortal.tsx:              <h3 className="text-lg font-bold text-slate-900 mb-2">Adaptive Clinical Observations</h3>
+src\components\PatientPortal.tsx:              <p className="text-xs text-slate-505 mb-6 font-medium">Questions adapt dynamically based on your selected body regions: {intake.bodyParts.join(", ")}</p>
+src\components\PatientPortal.tsx:                    <div key={part} className="border border-indigo-100 rounded-xl bg-indigo-50/10 p-5">
+src\components\PatientPortal.tsx:                        <Badge variant="info" className="text-[10px] font-bold uppercase tracking-wider">{part} details</Badge>
+src\components\PatientPortal.tsx:                              <span className="text-xs font-semibold text-slate-700">{q}</span>
+src\components\PatientPortal.tsx:                                  className={`px-4 py-1.5 rounded-lg border font-bold text-[10px] tracking-wide transition-all ${
+src\components\PatientPortal.tsx:                                      ? "bg-indigo-650 border-indigo-700 text-white shadow-sm"
+src\components\PatientPortal.tsx:                                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+src\components\PatientPortal.tsx:                                  className={`px-4 py-1.5 rounded-lg border font-bold text-[10px] tracking-wide transition-all ${
+src\components\PatientPortal.tsx:                                      ? "bg-slate-800 border-slate-900 text-white shadow-sm"
+src\components\PatientPortal.tsx:                                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+src\components\PatientPortal.tsx:              <h3 className="text-lg font-bold text-slate-900 mb-2">What symptoms is the patient experiencing?</h3>
+src\components\PatientPortal.tsx:              <p className="text-xs text-slate-505 mb-6 font-medium">Select all applicable symptoms present on the skin.</p>
+src\components\PatientPortal.tsx:                      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold border-2 transition-all ${
+src\components\PatientPortal.tsx:                          ? "bg-emerald-50 border-emerald-500 text-emerald-700 shadow-sm scale-98"
+src\components\PatientPortal.tsx:                          : "bg-white border-slate-100 text-slate-600 hover:border-slate-200 hover:bg-slate-50"
+src\components\PatientPortal.tsx:                <h3 className="text-lg font-bold text-slate-900 mb-2">Medical History & Prior Treatments</h3>
+src\components\PatientPortal.tsx:                <p className="text-xs text-slate-505 font-medium">Capture prior intervention efforts and systemic indicators.</p>
+src\components\PatientPortal.tsx:                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Fever Indicator</span>
+src\components\PatientPortal.tsx:                      className={`flex-1 py-3 rounded-xl border-2 font-bold text-xs transition-all ${
+src\components\PatientPortal.tsx:                          ? "bg-indigo-650 border-indigo-700 text-white shadow-md"
+src\components\PatientPortal.tsx:                          : "bg-white border-slate-100 text-slate-600 hover:bg-slate-50"
+src\components\PatientPortal.tsx:                      className={`flex-1 py-3 rounded-xl border-2 font-bold text-xs transition-all ${
+src\components\PatientPortal.tsx:                          ? "bg-slate-800 border-slate-950 text-white shadow-md"
+src\components\PatientPortal.tsx:                          : "bg-white border-slate-100 text-slate-600 hover:bg-slate-50"
+src\components\PatientPortal.tsx:                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Known Allergies</span>
+src\components\PatientPortal.tsx:                    className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:outline-none focus:border-indigo-500 bg-white shadow-sm"
+src\components\PatientPortal.tsx:                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Family Disease History</span>
+src\components\PatientPortal.tsx:                    className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:outline-none focus:border-indigo-500 bg-white shadow-sm"
+src\components\PatientPortal.tsx:                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Previous Treatment Attempted</span>
+src\components\PatientPortal.tsx:                    className="w-full rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:outline-none focus:border-indigo-500 bg-white shadow-sm"
+src\components\PatientPortal.tsx:                        className="text-[10px] bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200/50 transition-colors"
+src\components\PatientPortal.tsx:          <Card className="p-12 text-center bg-rose-50 border border-rose-200 shadow-xl max-w-xl mx-auto rounded-2xl">
+src\components\PatientPortal.tsx:            <AlertCircle className="h-16 w-16 text-rose-500 mx-auto mb-6" />
+src\components\PatientPortal.tsx:            <h2 className="text-2xl font-bold text-rose-800 mb-2">Intake Module Offline</h2>
+src\components\PatientPortal.tsx:            <p className="text-rose-600 font-medium mb-8">The dynamic intake module has been temporarily disabled by the clinic administration for maintenance.</p>
+src\components\PatientPortal.tsx:            <Button className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-8 py-3" onClick={() => setStep("new-patient")}>
+src\components\PatientPortal.tsx:        <Card className="p-8 bg-white border border-slate-200 shadow-xl max-w-4xl mx-auto">
+src\components\PatientPortal.tsx:              <div className="p-3 bg-indigo-100 text-indigo-700 rounded-xl">
+src\components\PatientPortal.tsx:                <h2 className="text-xl font-bold text-slate-900">Clinical Intake Report</h2>
+src\components\PatientPortal.tsx:                <p className="text-xs text-slate-505 font-medium">Verify the formatted medical record before doctor matching</p>
+src\components\PatientPortal.tsx:            <Badge variant="outline" className="bg-emerald-50 border-emerald-200 text-emerald-700 font-bold px-3 py-1 text-[10px] uppercase">
+src\components\PatientPortal.tsx:            <div className="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 relative overflow-hidden">
+src\components\PatientPortal.tsx:              <div className="absolute top-0 right-0 w-16 h-16 bg-slate-200/10 rounded-bl-full flex items-center justify-center font-bold text-2xl text-slate-300">
+src\components\PatientPortal.tsx:              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4 uppercase tracking-wider flex items-center gap-2">
+src\components\PatientPortal.tsx:                <User className="h-4 w-4 text-indigo-500" /> Patient Profile
+src\components\PatientPortal.tsx:              <div className="space-y-3.5 text-xs">
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 font-semibold uppercase">Full Name</span>
+src\components\PatientPortal.tsx:                  <span className="font-bold text-slate-800">{patient.name}</span>
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 font-semibold uppercase">Patient ID</span>
+src\components\PatientPortal.tsx:                  <span className="font-mono font-bold text-indigo-600">{patient.id || "AUTO-GEN"}</span>
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 font-semibold uppercase">Age & Gender</span>
+src\components\PatientPortal.tsx:                  <span className="font-bold text-slate-800">{patient.age} Yrs • {patient.gender}</span>
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 font-semibold uppercase">Contact Phone</span>
+src\components\PatientPortal.tsx:                  <span className="font-bold text-slate-800">{patient.phone}</span>
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 font-semibold uppercase">Preferred Language</span>
+src\components\PatientPortal.tsx:                  <span className="font-bold text-slate-850 bg-indigo-50 border border-indigo-100 text-indigo-700 px-2 py-0.5 rounded">
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 font-semibold uppercase">Home Village</span>
+src\components\PatientPortal.tsx:                  <span className="font-bold text-slate-800">{patient.village}</span>
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 font-semibold uppercase">District Region</span>
+src\components\PatientPortal.tsx:                  <span className="font-bold text-slate-800">{patient.district}</span>
+src\components\PatientPortal.tsx:            <div className="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 relative overflow-hidden">
+src\components\PatientPortal.tsx:              <div className="absolute top-0 right-0 w-16 h-16 bg-slate-200/10 rounded-bl-full flex items-center justify-center font-bold text-2xl text-slate-300">
+src\components\PatientPortal.tsx:              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4 uppercase tracking-wider flex items-center gap-2">
+src\components\PatientPortal.tsx:                <Sparkles className="h-4 w-4 text-emerald-500" /> Intake Details
+src\components\PatientPortal.tsx:              <div className="space-y-4 text-xs">
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 font-semibold uppercase">Affected Regions</span>
+src\components\PatientPortal.tsx:                      <span key={part} className="bg-indigo-50 border border-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full font-bold">
+src\components\PatientPortal.tsx:                    <span className="text-slate-400 font-semibold uppercase">Onset Duration</span>
+src\components\PatientPortal.tsx:                    <p className="font-bold text-slate-800 mt-1">{intake.duration} {intake.durationUnit}</p>
+src\components\PatientPortal.tsx:                    <span className="text-slate-400 font-semibold uppercase">Fever Status</span>
+src\components\PatientPortal.tsx:                    <p className={`font-bold mt-1 ${intake.fever ? "text-rose-600" : "text-emerald-600"}`}>
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 font-semibold uppercase">Documented Symptoms</span>
+src\components\PatientPortal.tsx:                      <span key={sym} className="bg-emerald-50 border border-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-md font-bold">
+src\components\PatientPortal.tsx:                  <span className="text-slate-400 font-semibold uppercase">Previous Ointments/Treatments Applied</span>
+src\components\PatientPortal.tsx:                  <p className="font-semibold text-slate-700 mt-1.5 leading-relaxed bg-white border border-slate-100 p-2.5 rounded-lg italic">
+src\components\PatientPortal.tsx:                    <span className="text-slate-400 font-semibold uppercase">Drug/Environmental Allergies</span>
+src\components\PatientPortal.tsx:                    <p className="font-bold text-rose-705 mt-1">{intake.allergies}</p>
+src\components\PatientPortal.tsx:              <div className="border border-indigo-100 bg-indigo-50/20 rounded-2xl p-5 md:col-span-2">
+src\components\PatientPortal.tsx:                <h4 className="text-xs font-bold text-indigo-800 uppercase tracking-wide mb-3 flex items-center gap-1.5">
+src\components\PatientPortal.tsx:                <div className="grid gap-2 text-xs sm:grid-cols-2">
+src\components\PatientPortal.tsx:                        <span className="text-slate-500 font-medium">{parts[0]}</span>
+src\components\PatientPortal.tsx:                        <span className={`font-bold ${parts[1] === "Yes" ? "text-indigo-650" : "text-slate-450"}`}>{parts[1]}</span>
+src\components\PatientPortal.tsx:              <div className="border border-emerald-100 bg-emerald-50/20 rounded-2xl p-5 md:col-span-2">
+src\components\PatientPortal.tsx:                <h4 className="text-xs font-bold text-emerald-800 uppercase tracking-wide mb-3 flex items-center gap-1.5">
+src\components\PatientPortal.tsx:                <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600">
+src\components\PatientPortal.tsx:                      outcomeImprovement === "better" ? "bg-emerald-100 text-emerald-800" : 
+src\components\PatientPortal.tsx:                      outcomeImprovement === "same" ? "bg-amber-100 text-amber-800" : 
+src\components\PatientPortal.tsx:                      "bg-rose-100 text-rose-800"
+src\components\PatientPortal.tsx:                      <div className="w-[1px] bg-slate-200 self-stretch my-0.5" />
+src\components\PatientPortal.tsx:                      <div>Last Diagnosis: <span className="font-bold text-slate-705">{previousConsultation.diagnosis}</span></div>
+src\components\PatientPortal.tsx:        <Card className="p-8 bg-white border border-slate-200 shadow-xl max-w-xl mx-auto relative overflow-hidden">
+src\components\PatientPortal.tsx:            <div className="text-center py-6 flex flex-col items-center">
+src\components\PatientPortal.tsx:                <div className="absolute w-20 h-20 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-600 shadow-md">
+src\components\PatientPortal.tsx:              <h2 className="text-xl font-bold text-slate-900">Routing Consultation Request...</h2>
+src\components\PatientPortal.tsx:              <p className="text-xs text-indigo-550 font-semibold tracking-wider uppercase mt-1">Ride-Hailing Match Engine Active</p>
+src\components\PatientPortal.tsx:                  <span className="text-[10px] font-bold text-slate-400 uppercase">Search Progress</span>
+src\components\PatientPortal.tsx:                  <span className="text-xs font-bold text-indigo-650">{matchingProgress}%</span>
+src\components\PatientPortal.tsx:                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+src\components\PatientPortal.tsx:                    className="h-2 bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300 ease-out"
+src\components\PatientPortal.tsx:              <div className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 mt-6 text-left font-mono text-[10px] text-emerald-400 leading-relaxed shadow-inner max-h-40 overflow-y-auto">
+src\components\PatientPortal.tsx:                  <p key={index} className="mb-1.5 animate-slide-up last:font-bold last:text-white">
+src\components\PatientPortal.tsx:              <div className="text-center flex flex-col items-center mb-6">
+src\components\PatientPortal.tsx:                <div className="w-16 h-16 rounded-full bg-emerald-100 border border-emerald-205 flex items-center justify-center text-emerald-600 mb-3 shadow-sm">
+src\components\PatientPortal.tsx:                <h2 className="text-xl font-bold text-slate-900">Assigned Consultation Doctor</h2>
+src\components\PatientPortal.tsx:                <p className="text-xs text-slate-505 mt-1">Optimum clinician match found for the patient profile</p>
+src\components\PatientPortal.tsx:                <div className="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 shadow-sm relative overflow-hidden group">
+src\components\PatientPortal.tsx:                  <div className="absolute right-4 top-4 bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold px-3 py-1 rounded-full text-[10px] tracking-wide uppercase">
+src\components\PatientPortal.tsx:                    <div className="h-16 w-16 rounded-xl bg-slate-200 border border-slate-300 flex items-center justify-center font-bold text-2xl text-slate-505 shadow-inner shrink-0 transition-transform group-hover:scale-105">
+src\components\PatientPortal.tsx:                      <h3 className="font-extrabold text-slate-900 text-base">{assignedDoctor.name}</h3>
+src\components\PatientPortal.tsx:                      <p className="text-xs text-indigo-650 font-bold tracking-wide mt-0.5">{assignedDoctor.specialty} Specialist</p>
+src\components\PatientPortal.tsx:                      <div className="flex items-center gap-4 mt-2.5 text-slate-500 text-[10px] font-semibold">
+src\components\PatientPortal.tsx:                        <div className="w-1 h-1 bg-slate-300 rounded-full" />
+src\components\PatientPortal.tsx:                  <div className="mt-5 border-t border-slate-200/70 pt-4 text-xs text-slate-600 space-y-2">
+src\components\PatientPortal.tsx:                      <span className="font-medium text-slate-400">Supported Languages</span>
+src\components\PatientPortal.tsx:                      <span className="font-bold text-slate-800">{assignedDoctor.languages.join(", ")}</span>
+src\components\PatientPortal.tsx:                      <span className="font-medium text-slate-400">Current Doctor Queue</span>
+src\components\PatientPortal.tsx:                      <span className="font-bold text-slate-800">
+src\components\PatientPortal.tsx:                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium flex items-center gap-2">
+src\components\PatientPortal.tsx:                  <button onClick={() => setSubmissionError(null)} className="text-rose-400 hover:text-rose-600 font-bold">✕</button>
+src\components\PatientPortal.tsx:          <Card className="p-4 bg-gradient-to-r from-indigo-900 to-indigo-950 text-white border-0 shadow-lg rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+src\components\PatientPortal.tsx:              <div className="h-10 w-10 rounded-full bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+src\components\PatientPortal.tsx:                <h3 className="font-extrabold text-sm tracking-tight text-indigo-50">Active Video Consultation Room</h3>
+src\components\PatientPortal.tsx:                <p className="text-[10px] text-indigo-300 font-semibold uppercase tracking-wider">
+src\components\PatientPortal.tsx:                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+src\components\PatientPortal.tsx:                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+src\components\PatientPortal.tsx:              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/50 border border-emerald-900/50 px-2 py-0.5 rounded uppercase tracking-wider">
+src\components\PatientPortal.tsx:                className="py-1 h-7 text-[10px] font-bold border-indigo-800 text-indigo-300 bg-indigo-950/20 hover:bg-indigo-900/40 uppercase"
+src\components\PatientPortal.tsx:            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold flex items-center gap-2 animate-slide-up">
+src\components\PatientPortal.tsx:              <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+src\components\PatientPortal.tsx:            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-700 font-medium flex items-center gap-2 animate-slide-up">
+src\components\PatientPortal.tsx:              <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+src\components\PatientPortal.tsx:                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Patient Local Camera Feed</span>
+src\components\PatientPortal.tsx:                    <div className="aspect-video bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center text-slate-400 shadow-inner">
+src\components\PatientPortal.tsx:                      <VideoOff className="h-12 w-12 text-slate-500 mb-4" />
+src\components\PatientPortal.tsx:                      <h3 className="font-bold text-slate-300">WebRTC Disabled</h3>
+src\components\PatientPortal.tsx:                      <p className="text-xs mt-1">Video calling is currently offline.</p>
+src\components\PatientPortal.tsx:                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Incoming Doctor Stream</span>
+src\components\PatientPortal.tsx:                  <Card className="relative flex aspect-video items-center justify-center overflow-hidden bg-slate-950 border border-slate-800 shadow-xl rounded-2xl group">
+src\components\PatientPortal.tsx:                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-indigo-950/40 to-slate-950 text-slate-350">
+src\components\PatientPortal.tsx:                        <div className="absolute w-32 h-32 rounded-full bg-indigo-500/5 animate-pulse duration-3000" />
+src\components\PatientPortal.tsx:                        <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-slate-800 border-2 border-indigo-500 text-white shadow-2xl mb-3">
+src\components\PatientPortal.tsx:                          <span className="text-2xl">👤</span>
+src\components\PatientPortal.tsx:                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+src\components\PatientPortal.tsx:                            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+src\components\PatientPortal.tsx:                        <div className="text-center z-10">
+src\components\PatientPortal.tsx:                          <h4 className="font-extrabold text-sm text-slate-200">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</h4>
+src\components\PatientPortal.tsx:                          <p className="text-[9px] text-indigo-400 font-bold tracking-widest uppercase mt-0.5">Dermatology Tele-Consultant</p>
+src\components\PatientPortal.tsx:                          <p className="text-[10px] text-slate-500 mt-2 bg-slate-900/80 px-2.5 py-0.5 rounded-full border border-slate-800 font-medium">
+src\components\PatientPortal.tsx:                                className="w-0.5 bg-indigo-400 rounded-full animate-pulse"
+src\components\PatientPortal.tsx:                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 text-slate-350 select-none">
+src\components\PatientPortal.tsx:                        <div className="p-3.5 rounded-full bg-slate-850 border border-slate-800 mb-2">
+src\components\PatientPortal.tsx:                          <VideoOff className="h-8 w-8 text-rose-500" />
+src\components\PatientPortal.tsx:                        <h4 className="font-extrabold text-xs text-slate-300">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</h4>
+src\components\PatientPortal.tsx:                        <p className="text-[9px] text-slate-500 tracking-wider uppercase mt-0.5">Camera feed disabled by remote user</p>
+src\components\PatientPortal.tsx:                        <p className="text-[10px] text-slate-550 mt-2 bg-slate-950 px-2.5 py-0.5 rounded-full border border-slate-800 font-bold">
+src\components\PatientPortal.tsx:              <Card className="p-4 bg-white border border-slate-200 shadow-sm flex flex-col gap-3">
+src\components\PatientPortal.tsx:                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+src\components\PatientPortal.tsx:                  <Volume2 className="h-4 w-4 text-indigo-500" /> Consult Assistant Speech-to-Text Transcript
+src\components\PatientPortal.tsx:                <div className="bg-slate-50 rounded-xl p-3 border border-slate-105 min-h-[80px] max-h-28 overflow-y-auto text-xs text-slate-400 leading-relaxed flex items-center justify-center italic">
+src\components\PatientPortal.tsx:                <Card className="p-6 bg-slate-100 border border-slate-200 shadow-sm text-center">
+src\components\PatientPortal.tsx:                  <Activity className="h-8 w-8 text-slate-400 mx-auto mb-3" />
+src\components\PatientPortal.tsx:                  <h3 className="font-bold text-slate-700">Vitals Monitor Offline</h3>
+src\components\PatientPortal.tsx:                  <p className="text-xs text-slate-500 mt-1">IoT telemetry has been disabled.</p>
+src\components\PatientPortal.tsx:              <Card className="p-5 bg-white border border-slate-200 shadow-sm space-y-4">
+src\components\PatientPortal.tsx:                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide pb-2 border-b border-slate-100">
+src\components\PatientPortal.tsx:                <div className="space-y-3 text-xs">
+src\components\PatientPortal.tsx:                    <span className="text-slate-400 font-semibold">Consultation ID:</span>
+src\components\PatientPortal.tsx:                    <span className="font-mono font-bold text-slate-700">{currentSession ? currentSession.id : "—"}</span>
+src\components\PatientPortal.tsx:                    <span className="text-slate-400 font-semibold">Matched Doctor:</span>
+src\components\PatientPortal.tsx:                    <span className="font-bold text-slate-700">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</span>
+src\components\PatientPortal.tsx:                    <span className="text-slate-400 font-semibold">Running Region:</span>
+src\components\PatientPortal.tsx:                    <span className="font-bold text-slate-700">{patient.district || "—"}</span>
+src\components\PatientPortal.tsx:                    <div className="p-3 bg-amber-50/50 border border-amber-100 rounded-xl text-[11px] text-amber-800 leading-relaxed font-medium">
+src\components\PatientPortal.tsx:                    className="w-full font-bold py-3.5 border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl text-xs flex items-center justify-center gap-2"

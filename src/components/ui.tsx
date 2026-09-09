@@ -12,7 +12,7 @@ export function Badge({ children, variant = 'default', className = '' }: {
     warning: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
     critical: 'bg-rose-500/10 text-rose-400 border border-rose-500/20',
     info: 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20',
-    outline: 'border border-slate-700 text-slate-400 bg-transparent',
+    outline: 'border border-slate-700 text-slate-300 bg-transparent',
   };
   return (
     <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${variants[variant]} ${className}`}>
@@ -30,7 +30,7 @@ export function Card({ children, className = '', onClick }: {
   return (
     <div
       onClick={onClick}
-      className={`bg-slate-900 border border-slate-800 p-6 ${onClick ? 'cursor-pointer hover:border-indigo-500/50 transition-colors' : ''} ${className}`}
+      className={`bg-slate-900 border border-slate-700 p-6 ${onClick ? 'cursor-pointer hover:border-indigo-500/50 transition-colors' : ''} ${className}`}
     >
       {children}
     </div>
@@ -106,7 +106,7 @@ export function StepIndicator({ steps, current }: { steps: string[]; current: nu
     <div className="flex flex-col gap-4 w-full">
       {steps.map((step, i) => (
         <div key={step} className={`relative pl-4 border-l-2 py-1 ${i <= current ? 'border-emerald-500' : 'border-slate-800'}`}>
-          <span className={`label-editorial ${i === current ? 'text-emerald-400' : i < current ? 'text-slate-300' : 'text-slate-600'}`}>
+          <span className={`label-editorial ${i === current ? 'text-emerald-400' : i < current ? 'text-slate-300' : 'text-slate-500'}`}>
             {i + 1}. {step}
           </span>
         </div>
@@ -139,9 +139,9 @@ export function VitalCard({ label, value, unit, sts, icon, color = 'emerald' }: 
       </div>
       <div>
         <span className="text-3xl font-black tabular-nums tracking-tight text-white">{value}</span>
-        <span className="text-xs font-bold text-slate-500 ml-1">{unit}</span>
+        <span className="text-xs font-bold text-slate-400 ml-1">{unit}</span>
       </div>
-      <div className="flex items-center gap-2 pt-3 border-t border-slate-800">
+      <div className="flex items-center gap-2 pt-3 border-t border-slate-700">
         <STSGauge value={sts} label="" size={24} />
         <span className="label-editorial">STS CONFIDENCE</span>
       </div>
@@ -160,15 +160,16 @@ export function Button({
 }: {
   children: React.ReactNode;
   className?: string;
-  variant?: "primary" | "ghost" | "destructive";
+  variant?: "primary" | "secondary" | "ghost" | "destructive";
   onClick?: () => void;
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
 }) {
   const variants = {
-    primary: "bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 border border-indigo-500",
+    primary: "bg-emerald-600 text-white hover:bg-emerald-500 active:bg-emerald-700 border border-emerald-500",
+    secondary: "bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 border border-indigo-500",
     ghost: "bg-transparent text-slate-300 hover:text-white hover:bg-slate-800 border border-transparent",
-    destructive: "bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/30",
+    destructive: "bg-rose-500 text-white hover:bg-rose-600 border border-rose-500",
   };
 
   return (
@@ -193,8 +194,8 @@ export function Skeleton({ className = '' }: { className?: string }) {
 // EMPTY STATE - Opinionated editorial layout. No "No data found".
 export function EmptyState({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
-    <div className="tension-border border-slate-800 pl-6 py-4 flex flex-col gap-3">
-      <div className="text-slate-500">
+    <div className="tension-border border-slate-700 pl-6 py-4 flex flex-col gap-3">
+      <div className="text-slate-400">
         {icon}
       </div>
       <h3 className="text-sm font-bold text-white uppercase tracking-widest">{title}</h3>
@@ -212,7 +213,7 @@ export function SectionTitle({
   subtitle?: string;
 }) {
   return (
-    <div className="mb-8 border-b border-slate-800 pb-4">
+    <div className="mb-8 border-b border-slate-700 pb-4">
       {subtitle && (
         <p className="label-editorial mb-2 text-indigo-400">
           {subtitle}

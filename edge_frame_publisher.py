@@ -69,18 +69,41 @@ class UDPReceiver:
     def _draw_detections(self, frame: np.ndarray, detections: list, fps: float) -> np.ndarray:
         for det in detections:
             box = det.get("box", {})
-            x = int(box.get("x", 0))
-            y = int(box.get("y", 0))
+            center_x = int(box.get("x", 0))
+            center_y = int(box.get("y", 0))
             w = int(box.get("w", 0))
             h = int(box.get("h", 0))
             
+            # Convert center coordinates to top-left and bottom-right
+            x1 = int(center_x - w / 2)
+            y1 = int(center_y - h / 2)
+            x2 = int(center_x + w / 2)
+            y2 = int(center_y + h / 2)
+            
             label = det.get("label", "Unknown")
             conf = det.get("confidence", 0.0)
+            
+            # Format text as label(confidence) like df(88)
+            conf_val = int(conf * 100) if conf <= 1.0 else int(conf)
+            text = f"{label}({conf_val})"
 
-            # Draw box and label
-            cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
-            cv2.putText(frame, f"{label} {conf:.1f}%", (x, max(0, y - 10)),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
+            # Orange color in BGR is (0, 140, 255)
+            color = (0, 140, 255)
+            
+            # Draw main bounding box
+            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 3)
+            
+            # Calculate text size for the background rectangle
+            font = cv2.FONT_HERSHEY_SIMPLEX
+            font_scale = 0.6
+            thickness = 2
+            (text_w, text_h), baseline = cv2.getTextSize(text, font, font_scale, thickness)
+            
+            # Draw filled rectangle for label background
+            cv2.rectangle(frame, (x1, max(0, y1 - text_h - 10)), (x1 + text_w + 10, max(0, y1)), color, -1)
+            
+            # Draw white text over the orange background
+            cv2.putText(frame, text, (x1 + 5, max(0, y1 - 5)), font, font_scale, (255, 255, 255), thickness)
                         
         cv2.putText(frame, f"UDP FPS: {fps:.1f}", (10, 30),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 0), 2)
@@ -111,6 +134,7 @@ class UDPReceiver:
                         # Fallback: maybe the node is sending raw base64 string directly
                         b64 = decoded_packet
                         detections = []
+                        payload = {} # Ensure payload exists to prevent UnboundLocalError
 
                     if getattr(b64, 'startswith', None) and b64.startswith("data:image"):
                         b64 = b64.split(",", 1)[-1]
@@ -129,7 +153,6 @@ class UDPReceiver:
                     fps = 1.0 / delta
                     self.prev_time = curr_time
 
-                    detections = payload.get("detections", [])
                     if isinstance(detections, str):
                         try:
                             detections = json.loads(detections)
@@ -181,12 +204,14 @@ async def run_sender(args: argparse.Namespace) -> None:
                 if ser.in_waiting > 0:
                     line = ser.readline().decode('utf-8', errors='ignore').strip()
                     if line:
+                        print(f"[RAW SERIAL DEBUG]: '{line}'")
                         try:
                             val = float(line)
+                            print(f"[Sensor ECG] Valid float parsed: {val}")
                             # Push to Firebase asynchronously to not block
                             asyncio.create_task(asyncio.to_thread(sensor_ref.set, {'val': val, 'ts': time.time()}))
-                        except:
-                            pass
+                        except Exception as e:
+                            print(f"[Sensor ECG ERROR] Could not parse float: {e}")
                 else:
                     await asyncio.sleep(0.01)
             except Exception:
@@ -217,17 +242,18 @@ async def run_sender(args: argparse.Namespace) -> None:
         while not stop_event.is_set():
             frame = await shared_buffer.get_frame()
             
-            # Preserve aspect ratio while scaling height down to 240
-            h, w = frame.shape[:2]
-            scale = 240.0 / h
-            new_w = int(w * scale)
-            small = cv2.resize(frame, (new_w, 240))
-            _, buf = cv2.imencode('.jpg', small, [cv2.IMWRITE_JPEG_QUALITY, 40])
+            # Encode the full resolution frame exactly as it comes from Node-RED
+            _, buf = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
             b64 = base64.b64encode(buf).decode('utf-8')
             
             # Start background write if previous is done, to avoid lagging behind
             if write_task is None or write_task.done():
                 write_task = asyncio.create_task(asyncio.to_thread(_do_write, b64))
+                
+            # Local OpenCV preview window
+            cv2.imshow('Node-RED Incoming Feed (Local Laptop View)', frame)
+            if cv2.waitKey(1) & 0xFF == ord('q'):
+                break
                 
             await asyncio.sleep(0.1)  # Max 10 FPS
 
@@ -245,6 +271,7 @@ async def run_sender(args: argparse.Namespace) -> None:
         serial_task.cancel()
         relay_task.cancel()
         udp_task.cancel()
+        cv2.destroyAllWindows()
         print("[*] Stream stopped. Goodbye!")
 
 

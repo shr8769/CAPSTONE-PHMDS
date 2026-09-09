@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { Card, Badge, Button } from "@/components/ui";
 import type { Vitals } from "@/types";
-import { listenToVitalsFromFirebase } from "@/utils/firebase";
+import { listenToVitalsFromFirebase, db } from "@/utils/firebase";
+import { doc, onSnapshot } from "firebase/firestore";
 import LiveECGChart from "./LiveECGChart";
 
 interface PatientVitalsViewProps {
@@ -40,7 +41,7 @@ export default function PatientVitalsView({ activeConsultation, expanded = false
   // Listen to Firebase vitals stream
   useEffect(() => {
     if (!sessionId) return;
-    const unsubscribe = listenToVitalsFromFirebase(sessionId, (v) => {
+    const unsubscribeVitals = listenToVitalsFromFirebase(sessionId, (v) => {
       if (v) {
         setFirebaseVitals(v);
         if (v.heartRate) setHeartRate(v.heartRate);
@@ -48,7 +49,25 @@ export default function PatientVitalsView({ activeConsultation, expanded = false
         if (v.temperature) setTemp(v.temperature);
       }
     });
-    return () => unsubscribe();
+    
+    // Listen to high-frequency live_sensor stream from edge_frame_publisher
+    // Hardcoded to 'default_session' for the edge Python script demo
+    const sensorRef = doc(db, "live_sensor", "default_session");
+    const unsubscribeSensor = onSnapshot(sensorRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        if (data && typeof data.val === "number") {
+          // Dispatch to LiveECGChart
+          const event = new CustomEvent("telemetry", { detail: data.val });
+          window.dispatchEvent(event);
+        }
+      }
+    });
+    
+    return () => {
+      unsubscribeVitals();
+      unsubscribeSensor();
+    };
   }, [sessionId]);
 
   // Subtle real-time heart rate and plethysmograph fluctuation for realism
@@ -285,17 +304,21 @@ export default function PatientVitalsView({ activeConsultation, expanded = false
         </div>
       </div>
 
-      {/* Simulated Live PPG / ECG Waveform Graph */}
-      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 mb-6 space-y-3">
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span className="text-xs font-bold text-slate-200">Real-Time Plethysmograph Waveform (Lead II)</span>
+      {/* Simulated Live PPG / ECG Waveform Graph - True Floating Window on Hover */}
+      <div className="relative h-44 mb-6 z-10 hover:z-50 group">
+        {/* Absolute wrapper that grows in size on hover without affecting page layout flow */}
+        <div className="absolute inset-0 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col transition-all duration-300 ease-out group-hover:-inset-y-16 group-hover:-inset-x-6 group-hover:bg-slate-950 group-hover:border-emerald-500/50 group-hover:shadow-[0_30px_60px_rgba(16,185,129,0.2)]">
+          <div className="flex justify-between items-center mb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span className="text-xs font-bold text-slate-200">Real-Time Plethysmograph Waveform (Lead II)</span>
+            </div>
+            <span className="text-[11px] font-mono text-slate-500">Sweep Speed: 25mm/s • 1mV/cm</span>
           </div>
-          <span className="text-[11px] font-mono text-slate-500">Sweep Speed: 25mm/s • 1mV/cm</span>
-        </div>
 
-        <LiveECGChart className="h-28 w-full" />
+          {/* Canvas expands to fill the growing wrapper */}
+          <LiveECGChart className="flex-1 w-full" />
+        </div>
       </div>
 
       {/* Clinical Notes & Telemetry Audit Log */}

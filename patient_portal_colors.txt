@@ -1,0 +1,301 @@
+680:          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Patient Portal</h1>
+681:          <p className="text-sm text-slate-500 font-medium mt-1">
+684:          <span className="text-[8px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded font-mono mt-1 inline-block">RBAC: patient • own data only</span>
+689:            <Button variant="outline" onClick={resetFlow} className="text-xs py-1.5 h-8 font-semibold">
+693:          <Badge variant="outline" className="px-3 py-1 bg-indigo-50 border-indigo-200 text-indigo-700 font-bold uppercase tracking-wider text-[10px]">
+701:        <Card className="p-8 border border-slate-200 bg-white shadow-xl hover:shadow-2xl transition-all duration-300">
+704:            <div className="mb-6 p-4 rounded-xl border border-indigo-100 bg-indigo-50/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs animate-slide-up shadow-sm">
+706:                <MapPin className="h-5 w-5 text-indigo-500 shrink-0 mt-0.5" />
+708:                  <p className="font-bold text-slate-800">
+709:                    Running Location: <span className="text-indigo-650 font-extrabold">{weatherData.locationName}</span> (Temp: {weatherData.temp}°C, Humidity: {weatherData.humidity}%)
+711:                  <p className="text-slate-500 font-medium mt-1">
+712:                    <span className="font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-150 uppercase text-[9px] mr-1.5">
+722:                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 text-[10px] uppercase shadow-sm transition active:scale-95 shrink-0 flex items-center gap-1 cursor-pointer"
+729:          <div className="text-center max-w-2xl mx-auto mb-8">
+730:            <h2 className="text-2xl font-bold text-slate-900">Consultation Dashboard</h2>
+731:            <p className="text-slate-500 mt-2 text-sm leading-relaxed">
+739:              className="group flex flex-col items-center gap-4 rounded-2xl border-2 border-slate-100 bg-white p-8 text-center transition-all duration-300 hover:border-indigo-500 hover:bg-indigo-50/50 hover:shadow-lg"
+741:              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 transition-transform group-hover:scale-110 shadow-md">
+745:                <h3 className="text-lg font-bold text-slate-900">New Patient Registration</h3>
+746:                <p className="mt-2 text-xs text-slate-500 max-w-[200px] leading-normal">
+750:              <ChevronRight className="h-5 w-5 text-slate-400 mt-2 transition-transform group-hover:translate-x-1" />
+755:              className="group flex flex-col items-center gap-4 rounded-2xl border-2 border-slate-100 bg-white p-8 text-center transition-all duration-300 hover:border-emerald-500 hover:bg-emerald-50/50 hover:shadow-lg"
+757:              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 transition-transform group-hover:scale-110 shadow-md">
+761:                <h3 className="text-lg font-bold text-slate-900">Existing Patient Profile</h3>
+762:                <p className="mt-2 text-xs text-slate-500 max-w-[200px] leading-normal">
+766:              <ChevronRight className="h-5 w-5 text-slate-400 mt-2 transition-transform group-hover:translate-x-1" />
+774:        <Card className="p-8 bg-white border border-slate-200 shadow-xl max-w-xl mx-auto">
+776:            <div className="p-3 bg-emerald-100 text-emerald-700 rounded-xl">
+780:              <h2 className="text-xl font-bold text-slate-900">Patient Database Search</h2>
+781:              <p className="text-xs text-slate-500">Search by ID, Phone, or Aadhaar number</p>
+792:                className="w-full rounded-xl border border-slate-200 p-4 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all pl-11 shadow-inner"
+794:              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+798:              <div className="flex items-start gap-2.5 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium animate-slide-up">
+818:        <Card className="p-8 bg-white border border-slate-200 shadow-xl max-w-2xl mx-auto">
+820:            <div className="p-3 bg-indigo-100 text-indigo-700 rounded-xl">
+824:              <h2 className="text-xl font-bold text-slate-900">Matching Profile Verified</h2>
+825:              <p className="text-xs text-slate-500 font-medium">Record successfully loaded from PHMDS Local Registry</p>
+830:          <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 mb-6">
+833:                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Patient Name</p>
+834:                <p className="text-lg font-bold text-slate-800 mt-0.5">{matchedPatient.name}</p>
+837:                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Patient ID</p>
+838:                <p className="text-sm font-mono font-semibold text-indigo-600 mt-0.5">{matchedPatient.id}</p>
+841:                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Age & Gender</p>
+842:                <p className="text-sm font-semibold text-slate-700 mt-0.5">{matchedPatient.age} years • {matchedPatient.gender}</p>
+845:                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Location</p>
+846:                <p className="text-sm font-semibold text-slate-700 mt-0.5">{matchedPatient.village}, {matchedPatient.district}</p>
+853:            <div className="border border-indigo-100 bg-indigo-50/30 rounded-2xl p-5 mb-8">
+854:              <div className="flex items-center gap-2 text-indigo-800 font-bold text-sm mb-3">
+858:              <div className="grid gap-3 text-xs sm:grid-cols-2">
+860:                  <span className="text-slate-400 uppercase font-semibold">Diagnosis:</span>{" "}
+861:                  <span className="font-bold text-slate-700">{previousConsultation.diagnosis}</span>
+864:                  <span className="text-slate-400 uppercase font-semibold">Affected Area:</span>{" "}
+865:                  <span className="font-semibold text-slate-700">{previousConsultation.intake?.bodyParts.join(", ")}</span>
+868:                  <span className="text-slate-400 uppercase font-semibold">Prescribed Treatment:</span>{" "}
+871:                      <span key={idx} className="bg-white border border-indigo-100 px-2 py-0.5 rounded text-indigo-700 font-medium">
+880:            <div className="p-4 bg-slate-100 rounded-xl text-center text-xs text-slate-500 mb-8">
+886:          <div className="text-center border-t border-slate-200 pt-6">
+887:            <h3 className="text-base font-bold text-slate-800 mb-4">Did the skin symptoms improve since the last visit?</h3>
+891:                className="flex flex-col items-center justify-center p-4 rounded-xl border border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50 transition-all font-bold group shadow-sm hover:shadow"
+893:                <div className="p-2 bg-emerald-100 rounded-full mb-2 text-emerald-600 transition-transform group-hover:scale-110">
+896:                <span className="text-xs">Yes, Better</span>
+901:                className="flex flex-col items-center justify-center p-4 rounded-xl border border-amber-200 bg-white text-amber-800 hover:bg-amber-50 transition-all font-bold group shadow-sm hover:shadow"
+903:                <div className="p-2 bg-amber-100 rounded-full mb-2 text-amber-600 transition-transform group-hover:scale-110">
+906:                <span className="text-xs">About Same</span>
+911:                className="flex flex-col items-center justify-center p-4 rounded-xl border border-rose-200 bg-white text-rose-800 hover:bg-rose-50 transition-all font-bold group shadow-sm hover:shadow animate-pulse"
+913:                <div className="p-2 bg-rose-100 rounded-full mb-2 text-rose-600 transition-transform group-hover:scale-110">
+916:                <span className="text-xs">No, Worse</span>
+925:        <Card className="p-8 bg-white border border-slate-200 shadow-xl max-w-xl mx-auto">
+927:            <div className="p-3 bg-rose-100 text-rose-700 rounded-xl">
+931:              <h2 className="text-xl font-bold text-slate-900">Contextual Flare-Up Intake</h2>
+932:              <p className="text-xs text-slate-500">Documenting change in previous eczema condition</p>
+939:              <label className="block text-sm font-bold text-slate-800 mb-2">Has the rash spread to other body areas?</label>
+944:                  className={`flex-1 py-2.5 rounded-lg border font-bold text-xs transition-all ${
+946:                      ? "bg-rose-500 border-rose-600 text-white shadow-md"
+947:                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+955:                  className={`flex-1 py-2.5 rounded-lg border font-bold text-xs transition-all ${
+957:                      ? "bg-slate-800 border-slate-950 text-white shadow-md"
+958:                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+968:              <label className="block text-sm font-bold text-slate-800 mb-2">Did previous medication cause skin irritation?</label>
+973:                  className={`flex-1 py-2.5 rounded-lg border font-bold text-xs transition-all ${
+975:                      ? "bg-rose-500 border-rose-600 text-white shadow-md"
+976:                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+984:                  className={`flex-1 py-2.5 rounded-lg border font-bold text-xs transition-all ${
+986:                      ? "bg-slate-800 border-slate-950 text-white shadow-md"
+987:                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+1000:                  className="w-full rounded-lg border border-slate-200 p-3 text-xs focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 animate-slide-up"
+1007:              <label className="block text-sm font-bold text-slate-800 mb-3">Are there any new symptoms developed recently?</label>
+1020:                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold border transition-all ${
+1022:                          ? "bg-rose-55 border-rose-200 text-rose-700 shadow-inner scale-95"
+1023:                          : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+1049:        <Card className="p-6 bg-white border border-slate-200 shadow-xl max-w-3xl mx-auto">
+1051:            <div className="p-3 bg-indigo-100 text-indigo-700 rounded-xl">
+1055:              <h2 className="text-xl font-bold text-slate-900">New Patient Registration</h2>
+1056:              <p className="text-xs text-slate-500 font-medium">Record demographic details of incoming patient</p>
+1063:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Patient ID</label>
+1066:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+1074:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Full Name *</label>
+1078:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+1086:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Age (Years) *</label>
+1091:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+1099:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Gender</label>
+1101:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-semibold focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 bg-white transition-all shadow-sm"
+1113:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Contact Number *</label>
+1117:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+1125:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Primary Language *</label>
+1129:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+1142:                <ul className="absolute left-0 right-0 top-full mt-1.5 max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-2xl z-50 py-1.5 divide-y divide-slate-50 animate-slide-up">
+1152:                        className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-indigo-55 hover:text-indigo-700 cursor-pointer transition-colors"
+1158:                    <li className="px-4 py-2.5 text-xs text-slate-400">No language matching "{languageSearch}"</li>
+1166:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">Village *</label>
+1170:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+1183:              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide">District / Town *</label>
+1187:                className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition-all shadow-sm"
+1230:        <Card className="p-6 bg-white border border-slate-200 shadow-xl max-w-3xl mx-auto">
+1242:              <h3 className="text-lg font-bold text-slate-900 mb-2">Where is the skin issue located?</h3>
+1243:              <p className="text-xs text-slate-505 mb-6 font-medium">Select all regions where skin lesions, rashes, or irritation are present.</p>
+1255:                          ? "bg-indigo-50 border-indigo-500 text-indigo-750 shadow-md scale-98"
+1256:                          : "bg-white border-slate-100 text-slate-600 hover:border-slate-200 hover:bg-slate-50"
+1259:                      <span className="text-2xl mb-1">
+1262:                      <span className="text-xs">{part}</span>
+1264:                        <div className="absolute top-2 right-2 h-4 w-4 bg-indigo-500 text-white rounded-full flex items-center justify-center text-[10px]">
+1296:              <h3 className="text-lg font-bold text-slate-900 mb-2">How long has the skin condition existed?</h3>
+1297:              <p className="text-xs text-slate-505 mb-6 font-medium">Input duration and select corresponding time unit.</p>
+1299:              <div className="flex flex-col gap-4 max-w-md mx-auto p-4 bg-slate-50 rounded-xl border border-slate-200">
+1306:                    className="flex-1 rounded-xl border border-slate-200 p-3.5 text-sm font-semibold focus:outline-none focus:border-indigo-500 bg-white shadow-inner"
+1310:                    className="w-1/3 rounded-xl border border-slate-200 p-3.5 text-sm font-semibold focus:outline-none focus:border-indigo-500 bg-white shadow-sm"
+1345:              <h3 className="text-lg font-bold text-slate-900 mb-2">Adaptive Clinical Observations</h3>
+1346:              <p className="text-xs text-slate-505 mb-6 font-medium">Questions adapt dynamically based on your selected body regions: {intake.bodyParts.join(", ")}</p>
+1354:                    <div key={part} className="border border-indigo-100 rounded-xl bg-indigo-50/10 p-5">
+1356:                        <Badge variant="info" className="text-[10px] font-bold uppercase tracking-wider">{part} details</Badge>
+1366:                              <span className="text-xs font-semibold text-slate-700">{q}</span>
+1371:                                  className={`px-4 py-1.5 rounded-lg border font-bold text-[10px] tracking-wide transition-all ${
+1373:                                      ? "bg-indigo-650 border-indigo-700 text-white shadow-sm"
+1374:                                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+1382:                                  className={`px-4 py-1.5 rounded-lg border font-bold text-[10px] tracking-wide transition-all ${
+1384:                                      ? "bg-slate-800 border-slate-900 text-white shadow-sm"
+1385:                                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+1414:              <h3 className="text-lg font-bold text-slate-900 mb-2">What symptoms is the patient experiencing?</h3>
+1415:              <p className="text-xs text-slate-505 mb-6 font-medium">Select all applicable symptoms present on the skin.</p>
+1425:                      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold border-2 transition-all ${
+1427:                          ? "bg-emerald-50 border-emerald-500 text-emerald-700 shadow-sm scale-98"
+1428:                          : "bg-white border-slate-100 text-slate-600 hover:border-slate-200 hover:bg-slate-50"
+1462:                <h3 className="text-lg font-bold text-slate-900 mb-2">Medical History & Prior Treatments</h3>
+1463:                <p className="text-xs text-slate-505 font-medium">Capture prior intervention efforts and systemic indicators.</p>
+1469:                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Fever Indicator</span>
+1474:                      className={`flex-1 py-3 rounded-xl border-2 font-bold text-xs transition-all ${
+1476:                          ? "bg-indigo-650 border-indigo-700 text-white shadow-md"
+1477:                          : "bg-white border-slate-100 text-slate-600 hover:bg-slate-50"
+1485:                      className={`flex-1 py-3 rounded-xl border-2 font-bold text-xs transition-all ${
+1487:                          ? "bg-slate-800 border-slate-950 text-white shadow-md"
+1488:                          : "bg-white border-slate-100 text-slate-600 hover:bg-slate-50"
+1498:                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Known Allergies</span>
+1503:                    className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:outline-none focus:border-indigo-500 bg-white shadow-sm"
+1509:                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Family Disease History</span>
+1514:                    className="rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:outline-none focus:border-indigo-500 bg-white shadow-sm"
+1520:                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Previous Treatment Attempted</span>
+1526:                    className="w-full rounded-xl border border-slate-200 p-3.5 text-sm font-medium focus:outline-none focus:border-indigo-500 bg-white shadow-sm"
+1536:                        className="text-[10px] bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200/50 transition-colors"
+1557:          <Card className="p-12 text-center bg-rose-50 border border-rose-200 shadow-xl max-w-xl mx-auto rounded-2xl">
+1558:            <AlertCircle className="h-16 w-16 text-rose-500 mx-auto mb-6" />
+1559:            <h2 className="text-2xl font-bold text-rose-800 mb-2">Intake Module Offline</h2>
+1560:            <p className="text-rose-600 font-medium mb-8">The dynamic intake module has been temporarily disabled by the clinic administration for maintenance.</p>
+1561:            <Button className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-8 py-3" onClick={() => setStep("new-patient")}>
+1570:        <Card className="p-8 bg-white border border-slate-200 shadow-xl max-w-4xl mx-auto">
+1573:              <div className="p-3 bg-indigo-100 text-indigo-700 rounded-xl">
+1577:                <h2 className="text-xl font-bold text-slate-900">Clinical Intake Report</h2>
+1578:                <p className="text-xs text-slate-505 font-medium">Verify the formatted medical record before doctor matching</p>
+1582:            <Badge variant="outline" className="bg-emerald-50 border-emerald-200 text-emerald-700 font-bold px-3 py-1 text-[10px] uppercase">
+1590:            <div className="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 relative overflow-hidden">
+1591:              <div className="absolute top-0 right-0 w-16 h-16 bg-slate-200/10 rounded-bl-full flex items-center justify-center font-bold text-2xl text-slate-300">
+1594:              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4 uppercase tracking-wider flex items-center gap-2">
+1595:                <User className="h-4 w-4 text-indigo-500" /> Patient Profile
+1598:              <div className="space-y-3.5 text-xs">
+1600:                  <span className="text-slate-400 font-semibold uppercase">Full Name</span>
+1601:                  <span className="font-bold text-slate-800">{patient.name}</span>
+1604:                  <span className="text-slate-400 font-semibold uppercase">Patient ID</span>
+1605:                  <span className="font-mono font-bold text-indigo-600">{patient.id || "AUTO-GEN"}</span>
+1608:                  <span className="text-slate-400 font-semibold uppercase">Age & Gender</span>
+1609:                  <span className="font-bold text-slate-800">{patient.age} Yrs • {patient.gender}</span>
+1612:                  <span className="text-slate-400 font-semibold uppercase">Contact Phone</span>
+1613:                  <span className="font-bold text-slate-800">{patient.phone}</span>
+1616:                  <span className="text-slate-400 font-semibold uppercase">Preferred Language</span>
+1617:                  <span className="font-bold text-slate-850 bg-indigo-50 border border-indigo-100 text-indigo-700 px-2 py-0.5 rounded">
+1622:                  <span className="text-slate-400 font-semibold uppercase">Home Village</span>
+1623:                  <span className="font-bold text-slate-800">{patient.village}</span>
+1626:                  <span className="text-slate-400 font-semibold uppercase">District Region</span>
+1627:                  <span className="font-bold text-slate-800">{patient.district}</span>
+1633:            <div className="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 relative overflow-hidden">
+1634:              <div className="absolute top-0 right-0 w-16 h-16 bg-slate-200/10 rounded-bl-full flex items-center justify-center font-bold text-2xl text-slate-300">
+1637:              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2 mb-4 uppercase tracking-wider flex items-center gap-2">
+1638:                <Sparkles className="h-4 w-4 text-emerald-500" /> Intake Details
+1641:              <div className="space-y-4 text-xs">
+1643:                  <span className="text-slate-400 font-semibold uppercase">Affected Regions</span>
+1646:                      <span key={part} className="bg-indigo-50 border border-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full font-bold">
+1655:                    <span className="text-slate-400 font-semibold uppercase">Onset Duration</span>
+1656:                    <p className="font-bold text-slate-800 mt-1">{intake.duration} {intake.durationUnit}</p>
+1659:                    <span className="text-slate-400 font-semibold uppercase">Fever Status</span>
+1660:                    <p className={`font-bold mt-1 ${intake.fever ? "text-rose-600" : "text-emerald-600"}`}>
+1667:                  <span className="text-slate-400 font-semibold uppercase">Documented Symptoms</span>
+1670:                      <span key={sym} className="bg-emerald-50 border border-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-md font-bold">
+1678:                  <span className="text-slate-400 font-semibold uppercase">Previous Ointments/Treatments Applied</span>
+1679:                  <p className="font-semibold text-slate-700 mt-1.5 leading-relaxed bg-white border border-slate-100 p-2.5 rounded-lg italic">
+1686:                    <span className="text-slate-400 font-semibold uppercase">Drug/Environmental Allergies</span>
+1687:                    <p className="font-bold text-rose-705 mt-1">{intake.allergies}</p>
+1695:              <div className="border border-indigo-100 bg-indigo-50/20 rounded-2xl p-5 md:col-span-2">
+1696:                <h4 className="text-xs font-bold text-indigo-800 uppercase tracking-wide mb-3 flex items-center gap-1.5">
+1699:                <div className="grid gap-2 text-xs sm:grid-cols-2">
+1704:                        <span className="text-slate-500 font-medium">{parts[0]}</span>
+1705:                        <span className={`font-bold ${parts[1] === "Yes" ? "text-indigo-650" : "text-slate-450"}`}>{parts[1]}</span>
+1715:              <div className="border border-emerald-100 bg-emerald-50/20 rounded-2xl p-5 md:col-span-2">
+1716:                <h4 className="text-xs font-bold text-emerald-800 uppercase tracking-wide mb-3 flex items-center gap-1.5">
+1719:                <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600">
+1723:                      outcomeImprovement === "better" ? "bg-emerald-100 text-emerald-800" : 
+1724:                      outcomeImprovement === "same" ? "bg-amber-100 text-amber-800" : 
+1725:                      "bg-rose-100 text-rose-800"
+1732:                      <div className="w-[1px] bg-slate-200 self-stretch my-0.5" />
+1733:                      <div>Last Diagnosis: <span className="font-bold text-slate-705">{previousConsultation.diagnosis}</span></div>
+1766:        <Card className="p-8 bg-white border border-slate-200 shadow-xl max-w-xl mx-auto relative overflow-hidden">
+1769:            <div className="text-center py-6 flex flex-col items-center">
+1774:                <div className="absolute w-20 h-20 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-600 shadow-md">
+1779:              <h2 className="text-xl font-bold text-slate-900">Routing Consultation Request...</h2>
+1780:              <p className="text-xs text-indigo-550 font-semibold tracking-wider uppercase mt-1">Ride-Hailing Match Engine Active</p>
+1784:                  <span className="text-[10px] font-bold text-slate-400 uppercase">Search Progress</span>
+1785:                  <span className="text-xs font-bold text-indigo-650">{matchingProgress}%</span>
+1787:                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+1789:                    className="h-2 bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300 ease-out"
+1796:              <div className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 mt-6 text-left font-mono text-[10px] text-emerald-400 leading-relaxed shadow-inner max-h-40 overflow-y-auto">
+1798:                  <p key={index} className="mb-1.5 animate-slide-up last:font-bold last:text-white">
+1807:              <div className="text-center flex flex-col items-center mb-6">
+1808:                <div className="w-16 h-16 rounded-full bg-emerald-100 border border-emerald-205 flex items-center justify-center text-emerald-600 mb-3 shadow-sm">
+1811:                <h2 className="text-xl font-bold text-slate-900">Assigned Consultation Doctor</h2>
+1812:                <p className="text-xs text-slate-505 mt-1">Optimum clinician match found for the patient profile</p>
+1816:                <div className="border border-slate-200 rounded-2xl p-6 bg-slate-50/50 shadow-sm relative overflow-hidden group">
+1817:                  <div className="absolute right-4 top-4 bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold px-3 py-1 rounded-full text-[10px] tracking-wide uppercase">
+1822:                    <div className="h-16 w-16 rounded-xl bg-slate-200 border border-slate-300 flex items-center justify-center font-bold text-2xl text-slate-505 shadow-inner shrink-0 transition-transform group-hover:scale-105">
+1826:                      <h3 className="font-extrabold text-slate-900 text-base">{assignedDoctor.name}</h3>
+1827:                      <p className="text-xs text-indigo-650 font-bold tracking-wide mt-0.5">{assignedDoctor.specialty} Specialist</p>
+1829:                      <div className="flex items-center gap-4 mt-2.5 text-slate-500 text-[10px] font-semibold">
+1831:                        <div className="w-1 h-1 bg-slate-300 rounded-full" />
+1837:                  <div className="mt-5 border-t border-slate-200/70 pt-4 text-xs text-slate-600 space-y-2">
+1839:                      <span className="font-medium text-slate-400">Supported Languages</span>
+1840:                      <span className="font-bold text-slate-800">{assignedDoctor.languages.join(", ")}</span>
+1843:                      <span className="font-medium text-slate-400">Current Doctor Queue</span>
+1844:                      <span className="font-bold text-slate-800">
+1853:                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium flex items-center gap-2">
+1855:                  <button onClick={() => setSubmissionError(null)} className="text-rose-400 hover:text-rose-600 font-bold">✕</button>
+1875:          <Card className="p-4 bg-gradient-to-r from-indigo-900 to-indigo-950 text-white border-0 shadow-lg rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+1877:              <div className="h-10 w-10 rounded-full bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+1881:                <h3 className="font-extrabold text-sm tracking-tight text-indigo-50">Active Video Consultation Room</h3>
+1882:                <p className="text-[10px] text-indigo-300 font-semibold uppercase tracking-wider">
+1889:                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+1890:                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+1892:              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/50 border border-emerald-900/50 px-2 py-0.5 rounded uppercase tracking-wider">
+1897:                className="py-1 h-7 text-[10px] font-bold border-indigo-800 text-indigo-300 bg-indigo-950/20 hover:bg-indigo-900/40 uppercase"
+1907:            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold flex items-center gap-2 animate-slide-up">
+1908:              <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+1913:            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-700 font-medium flex items-center gap-2 animate-slide-up">
+1914:              <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+1926:                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Patient Local Camera Feed</span>
+1930:                    <div className="aspect-video bg-slate-900 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center text-slate-400 shadow-inner">
+1931:                      <VideoOff className="h-12 w-12 text-slate-500 mb-4" />
+1932:                      <h3 className="font-bold text-slate-300">WebRTC Disabled</h3>
+1933:                      <p className="text-xs mt-1">Video calling is currently offline.</p>
+1940:                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Incoming Doctor Stream</span>
+1941:                  <Card className="relative flex aspect-video items-center justify-center overflow-hidden bg-slate-950 border border-slate-800 shadow-xl rounded-2xl group">
+1944:                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-indigo-950/40 to-slate-950 text-slate-350">
+1945:                        <div className="absolute w-32 h-32 rounded-full bg-indigo-500/5 animate-pulse duration-3000" />
+1946:                        <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-slate-800 border-2 border-indigo-500 text-white shadow-2xl mb-3">
+1947:                          <span className="text-2xl">👤</span>
+1949:                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+1950:                            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+1953:                        <div className="text-center z-10">
+1954:                          <h4 className="font-extrabold text-sm text-slate-200">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</h4>
+1955:                          <p className="text-[9px] text-indigo-400 font-bold tracking-widest uppercase mt-0.5">Dermatology Tele-Consultant</p>
+1956:                          <p className="text-[10px] text-slate-500 mt-2 bg-slate-900/80 px-2.5 py-0.5 rounded-full border border-slate-800 font-medium">
+1966:                                className="w-0.5 bg-indigo-400 rounded-full animate-pulse"
+1978:                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900 text-slate-350 select-none">
+1979:                        <div className="p-3.5 rounded-full bg-slate-850 border border-slate-800 mb-2">
+1980:                          <VideoOff className="h-8 w-8 text-rose-500" />
+1982:                        <h4 className="font-extrabold text-xs text-slate-300">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</h4>
+1983:                        <p className="text-[9px] text-slate-500 tracking-wider uppercase mt-0.5">Camera feed disabled by remote user</p>
+1984:                        <p className="text-[10px] text-slate-550 mt-2 bg-slate-950 px-2.5 py-0.5 rounded-full border border-slate-800 font-bold">
+1994:              <Card className="p-4 bg-white border border-slate-200 shadow-sm flex flex-col gap-3">
+1995:                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+1996:                  <Volume2 className="h-4 w-4 text-indigo-500" /> Consult Assistant Speech-to-Text Transcript
+1998:                <div className="bg-slate-50 rounded-xl p-3 border border-slate-105 min-h-[80px] max-h-28 overflow-y-auto text-xs text-slate-400 leading-relaxed flex items-center justify-center italic">
+2009:                <Card className="p-6 bg-slate-100 border border-slate-200 shadow-sm text-center">
+2010:                  <Activity className="h-8 w-8 text-slate-400 mx-auto mb-3" />
+2011:                  <h3 className="font-bold text-slate-700">Vitals Monitor Offline</h3>
+2012:                  <p className="text-xs text-slate-500 mt-1">IoT telemetry has been disabled.</p>
+2016:              <Card className="p-5 bg-white border border-slate-200 shadow-sm space-y-4">
+2017:                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide pb-2 border-b border-slate-100">
+2020:                <div className="space-y-3 text-xs">
+2022:                    <span className="text-slate-400 font-semibold">Consultation ID:</span>
+2023:                    <span className="font-mono font-bold text-slate-700">{currentSession ? currentSession.id : "—"}</span>
+2026:                    <span className="text-slate-400 font-semibold">Matched Doctor:</span>
+2027:                    <span className="font-bold text-slate-700">Dr. {assignedDoctor.name.replace(/^Dr\.\s*/i, '')}</span>
+2030:                    <span className="text-slate-400 font-semibold">Running Region:</span>
+2031:                    <span className="font-bold text-slate-700">{patient.district || "—"}</span>
+2034:                    <div className="p-3 bg-amber-50/50 border border-amber-100 rounded-xl text-[11px] text-amber-800 leading-relaxed font-medium">
+2042:                    className="w-full font-bold py-3.5 border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl text-xs flex items-center justify-center gap-2"

@@ -119,7 +119,7 @@ export default function PatientPage() {
       <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 flex flex-col items-center justify-center p-4 relative overflow-hidden">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-indigo-500/8 rounded-full blur-3xl pointer-events-none" />
         <div className="mb-8 text-center z-10">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-500 to-indigo-700 text-white shadow-2xl shadow-indigo-500/20">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-500 to-emerald-700 text-white shadow-2xl shadow-emerald-500/20">
             <Stethoscope className="h-8 w-8" />
           </div>
           <h1 className="text-3xl font-black text-white tracking-tight">PHMDS Patient Portal</h1>
@@ -146,7 +146,7 @@ export default function PatientPage() {
               </div>
               {!otpSent ? (
                 <Button type="button" onClick={handleSendOtp} disabled={phone.length !== 10 || otpSending}
-                  className="w-full bg-indigo-600 hover:bg-indigo-700 font-bold text-xs py-3 flex items-center justify-center gap-1.5">
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 font-bold text-xs py-3 flex items-center justify-center gap-1.5">
                   {otpSending ? (
                     <><Activity className="h-3.5 w-3.5 animate-spin" /> Sending OTP...</>
                   ) : (
@@ -169,7 +169,7 @@ export default function PatientPage() {
                       className="w-full bg-slate-950/60 border border-slate-700 text-slate-100 rounded-xl px-4 py-3 text-sm text-center text-2xl tracking-[0.4em] font-mono focus:border-indigo-500 focus:outline-none transition-colors placeholder:text-sm placeholder:tracking-normal" />
                   </div>
                   <Button type="button" onClick={handleVerifyOtp}
-                    className="w-full bg-indigo-600 hover:bg-indigo-700 font-bold text-xs py-3 flex items-center justify-center gap-1.5">
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 font-bold text-xs py-3 flex items-center justify-center gap-1.5">
                     {authLoading ? <Activity className="h-3.5 w-3.5 animate-spin" /> : <LogIn className="h-3.5 w-3.5" />}
                     {authLoading ? "Verifying..." : "Verify OTP & Login"}
                   </Button>
@@ -192,7 +192,7 @@ export default function PatientPage() {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-500 to-indigo-700 text-white shadow-md">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-500 to-emerald-700 text-white shadow-md">
               <Stethoscope className="h-4.5 w-4.5" />
             </div>
             <div>
