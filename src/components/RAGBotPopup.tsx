@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   Stethoscope,
   X,
@@ -295,7 +297,30 @@ export default function RAGBotPopup({ activePatient }: RAGBotPopupProps) {
                             : "bg-slate-950 border border-slate-800 text-slate-200 rounded-bl-none shadow-md border-l-2 border-l-teal-400"
                         }`}
                       >
-                        <div className="whitespace-pre-wrap">{msg.content}</div>
+                        <div className="prose prose-invert prose-sm max-w-none">
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              h1: ({ ...props }) => <h1 className="text-base font-bold mt-2 mb-1" {...props} />,
+                              h2: ({ ...props }) => <h2 className="text-sm font-bold mt-1.5 mb-1" {...props} />,
+                              h3: ({ ...props }) => <h3 className="text-xs font-bold mt-1 mb-0.5" {...props} />,
+                              p: ({ ...props }) => <p className="mb-1.5 text-inherit" {...props} />,
+                              ul: ({ ...props }) => <ul className="list-disc list-inside mb-1.5 space-y-0.5 text-inherit" {...props} />,
+                              ol: ({ ...props }) => <ol className="list-decimal list-inside mb-1.5 space-y-0.5 text-inherit" {...props} />,
+                              li: ({ ...props }) => <li className="text-inherit" {...props} />,
+                              strong: ({ ...props }) => <strong className="font-bold text-teal-300" {...props} />,
+                              em: ({ ...props }) => <em className="italic text-slate-300" {...props} />,
+                              code: ({ ...props }) => <code className="bg-slate-900 px-1 py-0.5 rounded text-sky-300 font-mono text-[10px]" {...props} />,
+                              blockquote: ({ ...props }) => <blockquote className="border-l-2 border-teal-500 pl-2 my-1.5 italic text-slate-300" {...props} />,
+                              table: ({ ...props }) => <table className="w-full text-[10px] border-collapse border border-slate-700" {...props} />,
+                              th: ({ ...props }) => <th className="border border-slate-700 px-2 py-1 bg-slate-900 font-bold" {...props} />,
+                              td: ({ ...props }) => <td className="border border-slate-700 px-2 py-1" {...props} />,
+                              a: ({ ...props }) => <a className="text-sky-400 hover:underline" target="_blank" rel="noopener noreferrer" {...props} />
+                            }}
+                          >
+                            {msg.content}
+                          </ReactMarkdown>
+                        </div>
 
                         {/* Local PDF Document Citations */}
                         {msg.localSources && msg.localSources.length > 0 && (

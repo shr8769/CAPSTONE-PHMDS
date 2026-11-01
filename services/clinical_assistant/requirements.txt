@@ -6,7 +6,7 @@ langchain-core==0.3.72
 langchain-community==0.3.27
 langchain-huggingface==0.3.0
 langchain-groq==0.3.0
-faiss-cpu==1.13.2
+faiss-cpu>=1.14.2,<1.16
 sentence-transformers==3.1.1
 transformers==4.49.0
 tavily-python>=0.5.0

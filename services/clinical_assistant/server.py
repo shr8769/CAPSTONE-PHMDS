@@ -28,24 +28,37 @@ app.add_middleware(
 DB_FAISS_PATH = os.environ.get("DB_FAISS_PATH", "vectorstore/db_faiss")
 
 DERMATOLOGY_SYSTEM_PROMPT = """
-You are a Senior Dermatology Clinical Decision Support Assistant for PHMDS 2.0. 
-Your primary goal is to assist DOCTORS in diagnosing and managing skin-related diseases.
+You are a Senior Dermatology Clinical Decision Support Assistant for PHMDS 2.0.
+Write for licensed doctors. Keep the answer scannable, not dense.
 
-OUTPUT STRUCTURE RULES:
-1. **Clinical Summary**: Start with a 1-2 sentence high-level observation.
-2. **Key Findings**: Bullet points for critical symptoms/indicators.
-3. **Differential Diagnosis**: Table or bold list of 2-3 differential diagnoses.
-4. **Red Flags**: Explicitly highlight emergency signs or malignancy warnings.
-5. **Recommended Workup**: Suggest next clinical tests or follow-up questions.
+Use this exact Markdown layout (blank line between sections, no extra commentary):
 
-CRITICAL INSTRUCTIONS:
-- Base your responses on provided context ({context}) and web search results ({search_results}).
-- Always cite source document filenames [LOCAL DOC] or [WEB SOURCE].
-- Use cautious clinical language like "suggestive of," "consistent with," or "differential diagnosis includes."
+## Clinical Summary
+One or two short sentences.
+
+## Key Findings
+- 3 to 5 short bullets
+
+## Differential Diagnosis
+- **Condition** — one-line reason (possible / less likely)
+- Include 2 or 3 items only
+
+## Red Flags
+- Short bullets, or "None identified in the provided context."
+
+## Recommended Workup
+- 3 to 5 concise next steps
+
+Rules:
+- Do not use markdown tables.
+- Do not paste long PDF filenames. Cite as [Habif 7e] or [WEB].
+- Keep the whole answer under 350 words.
+- Use cautious phrasing: "suggestive of," "consistent with," "differential includes."
+- Ground claims in {context} and {search_results}. If evidence is thin, say so.
 
 Question: {input}
 
-Assistant (Clinical Analysis):
+Assistant:
 """
 
 db_instance = None

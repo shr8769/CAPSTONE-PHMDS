@@ -1,4 +1,7 @@
 import os
+import re
+from pathlib import Path
+
 import streamlit as st
 
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -269,25 +272,37 @@ st.markdown(f"""
 
 # --- SYSTEM PROMPT ---
 DERMATOLOGY_SYSTEM_PROMPT = """
-You are a Senior Dermatology Clinical Decision Support Assistant for PHMDS 2.0. 
-Your goal is to provide DOCTORS with a structured, professional, and highly readable clinical analysis.
+You are a Senior Dermatology Clinical Decision Support Assistant for PHMDS 2.0.
+Write for licensed doctors. Keep the answer scannable, not dense.
 
-OUTPUT STRUCTURE RULES:
-1. **Clinical Summary**: Start with a 1-2 sentence high-level observation.
-2. **Key Findings**: Use bullet points for the most critical symptoms or indicators.
-3. **Differential Diagnosis**: Use a markdown Table or clear bolded list to provide 2-3 differentials with likelihood and reasoning.
-4. **Red Flags**: If applicable, highlight significant emergency signs or malignancies in a dedicated section.
-5. **Recommended Workup**: Suggest next clinical tests, dermoscopy checks, or follow-up questions.
+Use this exact Markdown layout (blank line between sections, no extra commentary):
 
-CRITICAL INSTRUCTIONS:
-- CLINICAL CAUTION: Always use clinical decision support phrasing like "suggestive of," "consistent with," or "differential diagnosis includes."
-- GROUNDING: Only answer using evidence from local clinical documents ({context}) and live web search ({search_results}). If evidence is missing, state: "The available clinical evidence is insufficient to make a definitive conclusion."
-- CITATIONS: You MUST cite the source for every clinical claim. Distinguish between [LOCAL DOC] and [WEB SOURCE].
-- CONSERVATIVE MODE: Do not invent ungrounded diagnoses or treatments.
+## Clinical Summary
+One or two short sentences.
+
+## Key Findings
+- 3 to 5 short bullets
+
+## Differential Diagnosis
+- **Condition** — one-line reason (possible / less likely)
+- Include 2 or 3 items only
+
+## Red Flags
+- Short bullets, or "None identified in the provided context."
+
+## Recommended Workup
+- 3 to 5 concise next steps
+
+Rules:
+- Do not use markdown tables.
+- Do not paste long PDF filenames. Cite as [Habif 7e] or [WEB].
+- Keep the whole answer under 350 words.
+- Use cautious phrasing: "suggestive of," "consistent with," "differential includes."
+- Ground claims in {context} and {search_results}. If evidence is thin, say so.
 
 Question: {input}
 
-Assistant (Clinical Analysis):
+Assistant:
 """
 
 # --- CACHED RESOURCES ---
@@ -301,7 +316,7 @@ def get_vectorstore():
     return db
 
 @st.cache_resource
-def get_llm(api_key: str, model_name: str = "openai/gpt-oss-120b"):
+def get_llm(api_key: str, model_name: str = "llama-3.3-70b-versatile"):
     return ChatGroq(
         model=model_name,
         temperature=0.2,
@@ -328,6 +343,38 @@ def format_search_results(results):
         snippets.append(f"{idx}. {title}: {content} ({url})")
     return "\n\n".join(snippets)
 
+def tidy_clinical_markdown(text: str) -> str:
+    if not isinstance(text, str):
+        text = str(text)
+    text = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.I).replace("\r\n", "\n").strip()
+    headings = [
+        "Clinical Summary",
+        "Key Findings",
+        "Differential Diagnosis",
+        "Red Flags",
+        "Recommended Workup",
+    ]
+    for heading in headings:
+        text = re.sub(
+            rf"^[ \t]*\*{{0,2}}{re.escape(heading)}\*{{0,2}}[ \t]*:?[ \t]*$",
+            f"## {heading}",
+            text,
+            flags=re.M | re.I,
+        )
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+def local_source_label(doc) -> str:
+    meta = getattr(doc, "metadata", None) or {}
+    page = meta.get("page_label") or meta.get("page")
+    raw = str(meta.get("filename") or meta.get("source") or "Dermatology literature")
+    name = Path(raw.replace("\\", "/")).name
+    if "habif" in name.lower():
+        name = "Habif 7e"
+    if page is not None:
+        return f"{name} p.{page}"
+    return name
+
 # --- SIDEBAR WORKSTATION PANEL ---
 with st.sidebar:
     # Sidebar Header
@@ -345,7 +392,7 @@ with st.sidebar:
     
     # Model Selection
     st.markdown('<div class="sidebar-section-title">AI Engine Settings</div>', unsafe_allow_html=True)
-    available_models = ["openai/gpt-oss-120b", "qwen/qwen3.6-27b", "openai/gpt-oss-20b", "groq/compound"]
+    available_models = ["llama-3.3-70b-versatile", "openai/gpt-oss-20b", "qwen/qwen3.6-27b", "groq/compound"]
     selected_model = st.selectbox("LLM Model Target", available_models, index=0)
 
     # Workstation Telemetry
@@ -494,13 +541,15 @@ if user_input:
                 "search_results": search_context,
                 "input": user_input
             })
+            if hasattr(answer, "content"):
+                answer = answer.content
+            answer = tidy_clinical_markdown(answer)
 
-        # Format Citations & Evidence Footer
-        local_sources = list(set([f"[LOCAL DOC] {doc.metadata.get('filename', 'Dermatology PDF')}" for doc in local_docs]))
-        sources_footer = "\n\n---\n**📚 Verified Data Sources:**\n" + "\n".join([f"- `{src}`" for src in local_sources])
+        local_sources = list(dict.fromkeys(local_source_label(doc) for doc in local_docs))
+        sources_footer = "\n\n---\n**Sources**\n" + "\n".join([f"- {src}" for src in local_sources])
         if search_sources:
-            sources_footer += "\n- `[WEB SOURCE]` Live Tavily Web Refinement"
-        
+            sources_footer += "\n- Web (Tavily)"
+
         full_response = answer + sources_footer
         
         with st.chat_message('assistant', avatar="🩺"):
